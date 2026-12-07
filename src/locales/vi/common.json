@@ -1797,6 +1797,20 @@
       "personalBest": "Kỷ lục cá nhân",
       "newRecord": "Kỷ lục mới!",
       "previous": "Kỷ lục trước"
+    },
+    "fastLane": {
+      "forecast": {
+        "story": "Lập lộ trình cho xe chở đồ trong nhà kính. Chọn một làn có đèn xanh ở mọi lượt.",
+        "two": "Đọc cả hai lượt từ trên xuống. Làn nào luôn có đèn xanh?",
+        "three": "Hai làn có thể cùng bắt đầu bằng đèn xanh. Hãy xem cả ba lượt rồi chọn.",
+        "exit": "Làn nào có đèn xanh suốt cả ba lượt?",
+        "lane": "Làn {{lane}}",
+        "turn": "Lượt {{turn}}",
+        "safe": "Xanh",
+        "caution": "Vàng",
+        "blocked": "Đỏ",
+        "missed": "Làn {{lane}}, lượt {{turn}}: {{signal}}. Hãy tìm làn có đèn xanh ở mọi lượt."
+      }
     }
   },
   "avatar": {
@@ -2567,5 +2581,17 @@
       "quantum": "Nhìn bài toán. Chạm vào đáp án bạn cho là đúng.",
       "choice": "Chọn một đáp án. Bạn có thể chạm hoặc dùng bàn phím."
     }
+  },
+  "weeklyEvidence": {
+    "title": "Tiến độ lớp · 7 ngày qua",
+    "class": "Lớp",
+    "active": "Học sinh có hoạt động",
+    "games": "Hoạt động trò chơi đã hoàn thành",
+    "participation": "Học sinh đã hoàn thành trò chơi",
+    "share": "{{students}} trên {{roster}} ({{percent}}%)",
+    "definition": "Học sinh có hoạt động là học sinh đã lưu tiến độ hoặc hoàn thành một hoạt động. Mỗi hoạt động trò chơi được ghi nhận một lần cho mỗi học sinh, kể cả khi chơi lại. Bao gồm cả những hoạt động ngoài bài tập của lớp.",
+    "noRoster": "Lớp này chưa có học sinh ghi danh.",
+    "error": "Không thể tải tiến độ của lớp.",
+    "loading": "Đang tải tiến độ của lớp…"
   }
 }

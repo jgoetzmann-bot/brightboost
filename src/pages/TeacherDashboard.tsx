@@ -2,9 +2,17 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useApi, ApiError } from "../services/api";
+import WeeklyEvidence from "../components/TeacherDashboard/WeeklyEvidence";
 import MainContent from "../components/TeacherDashboard/MainContent";
 import { Lesson } from "../components/TeacherDashboard/types";
-import { Rocket, School, Share2, PlayCircle, BarChart3, CheckCircle2 } from "lucide-react";
+import {
+  Rocket,
+  School,
+  Share2,
+  PlayCircle,
+  BarChart3,
+  CheckCircle2,
+} from "lucide-react";
 
 const TeacherDashboard: React.FC = () => {
   const { t } = useTranslation();
@@ -76,10 +84,9 @@ const TeacherDashboard: React.FC = () => {
   const handleEditLesson = async (lesson: Lesson) => {
     setIsLoading(true);
     try {
-      const updatedLesson = await api.put(
-        `/teacher/courses/${lesson.id}`,
-        { name: lesson.title } as Record<string, unknown>,
-      );
+      const updatedLesson = await api.put(`/teacher/courses/${lesson.id}`, {
+        name: lesson.title,
+      } as Record<string, unknown>);
       setLessonsData((prevLessons) =>
         prevLessons.map((existingLesson) =>
           String(existingLesson.id) === String(lesson.id)
@@ -106,7 +113,8 @@ const TeacherDashboard: React.FC = () => {
       await api.delete(`/teacher/courses/${lessonId}`);
     } catch (err) {
       // Treat 404 as success — the class is already gone
-      const is404 = (err instanceof ApiError && err.status === 404) ||
+      const is404 =
+        (err instanceof ApiError && err.status === 404) ||
         (err instanceof Error && /404/.test(err.message));
       if (!is404) {
         console.error("Failed to delete lesson:", err);
@@ -123,22 +131,46 @@ const TeacherDashboard: React.FC = () => {
   };
 
   const gettingStartedSteps = [
-    { icon: School, label: t("teacher.getStarted.step1"), to: "/teacher/classes" },
-    { icon: Share2, label: t("teacher.getStarted.step2"), to: "/teacher/classes" },
-    { icon: PlayCircle, label: t("teacher.getStarted.step3"), to: "/teacher/classes" },
-    { icon: BarChart3, label: t("teacher.getStarted.step4"), to: "/teacher/dashboard" },
+    {
+      icon: School,
+      label: t("teacher.getStarted.step1"),
+      to: "/teacher/classes",
+    },
+    {
+      icon: Share2,
+      label: t("teacher.getStarted.step2"),
+      to: "/teacher/classes",
+    },
+    {
+      icon: PlayCircle,
+      label: t("teacher.getStarted.step3"),
+      to: "/teacher/classes",
+    },
+    {
+      icon: BarChart3,
+      label: t("teacher.getStarted.step4"),
+      to: "/teacher/dashboard",
+    },
   ];
 
   return (
     <>
       {isLoading && (
-        <div className="flex-grow p-6 text-center" aria-live="polite" aria-busy="true">
+        <div
+          className="flex-grow p-6 text-center"
+          aria-live="polite"
+          aria-busy="true"
+        >
           <div className="h-8 bg-gray-300 animate-pulse w-1/3 mx-auto mb-4 rounded" />
           <div className="h-4 bg-gray-200 animate-pulse w-2/3 mx-auto rounded" />
         </div>
       )}
       {error && (
-        <div className="flex-grow p-6 text-center" role="alert" aria-live="polite">
+        <div
+          className="flex-grow p-6 text-center"
+          role="alert"
+          aria-live="polite"
+        >
           <p className="text-xl text-red-500 mt-4">{error}</p>
           <button
             onClick={fetchLessons}
@@ -180,13 +212,16 @@ const TeacherDashboard: React.FC = () => {
         </div>
       )}
       {!isLoading && !error && lessonsData.length > 0 && (
-        <MainContent
-          lessonsData={lessonsData}
-          setLessonsData={setLessonsData}
-          onAddLesson={handleAddLesson}
-          onEditLesson={handleEditLesson}
-          onDeleteLesson={handleDeleteLesson}
-        />
+        <>
+          <WeeklyEvidence courses={lessonsData} />
+          <MainContent
+            lessonsData={lessonsData}
+            setLessonsData={setLessonsData}
+            onAddLesson={handleAddLesson}
+            onEditLesson={handleEditLesson}
+            onDeleteLesson={handleDeleteLesson}
+          />
+        </>
       )}
     </>
   );

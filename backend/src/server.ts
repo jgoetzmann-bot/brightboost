@@ -38,6 +38,9 @@ import { classroomResponseGuard } from "./utils/classroomResponseGuard";
 import { preventHpp, nocache } from "./utils/security";
 import { notifySlack } from "./utils/slack";
 import { shutdownAnalytics } from "./services/analytics";
+import { startHttpServer, shutdownGraceMs } from "./services/httpLifecycle";
+import prisma from "./utils/prisma";
+
 import { sharedEngineProbeLabel } from "./sharedEngineProbe";
 
 const app = express();
@@ -296,24 +299,22 @@ process.on("uncaughtException", (err) => {
   process.exit(1);
 });
 
-// Flush queued PostHog events on graceful shutdown so trailing captures land.
-async function gracefulShutdown(signal: string) {
-  console.log(`[server] ${signal} received — flushing analytics`);
-  await shutdownAnalytics();
-  process.exit(0);
-}
-process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
-process.on("SIGINT", () => gracefulShutdown("SIGINT"));
-
 const port = process.env.PORT ? Number(process.env.PORT) : 3000;
 if (process.env.NODE_ENV !== "test") {
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-    const commit = process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? "unknown";
-    notifySlack(
-      "#deployments",
-      `🚀 Bright Boost deployed successfully — commit ${commit}`,
-    );
+  startHttpServer(app, {
+    port,
+    graceMs: shutdownGraceMs(process.env.SHUTDOWN_GRACE_MS),
+    flushAnalytics: shutdownAnalytics,
+    disconnectDatabase: () => prisma.$disconnect(),
+    onListening: () => {
+      console.log(`Server running on port ${port}`);
+      const commit =
+        process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? "unknown";
+      notifySlack(
+        "#deployments",
+        `🚀 Bright Boost deployed successfully — commit ${commit}`,
+      );
+    },
   });
 }
 

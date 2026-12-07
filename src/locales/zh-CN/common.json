@@ -1880,7 +1880,19 @@
       "nextTurnLabel": "第二排是下一个路口的信号灯",
       "seeResults": "查看结果",
       "roundOf": "第{{n}}轮，共{{total}}轮",
-      "nextRound": "下一轮"
+      "nextRound": "下一轮",
+      "forecast": {
+        "story": "为温室小车规划路线。选一条每一轮都是绿灯的车道。",
+        "two": "从上往下看这两轮。哪条车道一直是绿灯？",
+        "three": "两条车道一开始都可能是绿灯。看完三轮再选。",
+        "exit": "哪条车道三轮都是绿灯？",
+        "lane": "车道 {{lane}}",
+        "turn": "第 {{turn}} 轮",
+        "safe": "绿灯",
+        "caution": "黄灯",
+        "blocked": "红灯",
+        "missed": "车道 {{lane}}，第 {{turn}} 轮：{{signal}}。找一条每一轮都是绿灯的车道。"
+      }
     },
     "qualifyTuneRace": {
       "title": "测试、调整、再比赛",
@@ -2672,5 +2684,17 @@
       "quantum": "看看数学题，轻点你认为正确的答案。",
       "choice": "选择一个答案，可以轻点，也可以使用键盘。"
     }
+  },
+  "weeklyEvidence": {
+    "title": "班级学习进度 · 过去 7 天",
+    "class": "班级",
+    "active": "活跃学生人数",
+    "games": "已完成的游戏活动数",
+    "participation": "完成游戏的学生占比",
+    "share": "{{roster}} 人中有 {{students}} 人（{{percent}}%）",
+    "definition": "活跃学生指保存过进度或完成过活动的学生。每名学生的每项游戏活动只计一次，重复游玩不重复计数。统计也包括班级作业以外的活动。",
+    "noRoster": "这个班级还没有学生。",
+    "error": "无法加载班级学习进度。",
+    "loading": "正在加载班级学习进度…"
   }
 }

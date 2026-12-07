@@ -2,7 +2,19 @@ import { Router, Request, Response } from "express";
 import prisma from "../utils/prisma";
 import { requireAuth, requireRole } from "../utils/auth";
 
+import { weeklyClassEvidence } from "../services/weeklyClassEvidence";
+
 const router = Router();
+router.get(
+  "/teacher/courses/:courseId/weekly-evidence",
+  requireAuth,
+  requireRole("teacher"),
+  async (req, res) => {
+    const result = await weeklyClassEvidence(req.params.courseId, req.user!.id);
+    if (!result) return res.status(404).json({ error: "Course not found" });
+    res.set("Cache-Control", "private, no-store").json(result);
+  },
+);
 
 // ---------------------------------------------------------------------------
 // GET /api/teacher/reports/impact — Aggregate impact metrics

@@ -434,6 +434,15 @@ async function safeJson(res: Response) {
   }
 }
 
+export interface WeeklyEvidenceSummary {
+  windowStart: string;
+  windowEnd: string;
+  rosterSize: number;
+  activeStudents: number;
+  gameCompletions: number;
+  studentsWithGameFinish: number;
+}
+
 export const api = {
   getSpecialtyStatus: async () => {
     const res = await fetch(join(API_BASE, "/avatar/specialty-status"), {
@@ -626,6 +635,34 @@ export const api = {
       throw new Error(t("api.apiRequestFailed"));
     }
     return { id: data.id, gradeBand: data.gradeBand };
+  },
+
+  getWeeklyEvidence: async (
+    courseId: string,
+    signal?: AbortSignal,
+  ): Promise<WeeklyEvidenceSummary> => {
+    const res = await fetch(
+      join(
+        API_BASE,
+        `/teacher/courses/${encodeURIComponent(courseId)}/weekly-evidence`,
+      ),
+      { headers: getHeaders(), signal },
+    );
+    const data = await readApiJson(res);
+    if (
+      !data ||
+      ![
+        data.rosterSize,
+        data.activeStudents,
+        data.gameCompletions,
+        data.studentsWithGameFinish,
+      ].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+      data.activeStudents > data.rosterSize ||
+      data.studentsWithGameFinish > data.activeStudents ||
+      data.studentsWithGameFinish > data.gameCompletions
+    )
+      throw new Error("Invalid weekly evidence");
+    return data;
   },
 
   getCourseAssignments: async (courseId: string, signal?: AbortSignal) => {

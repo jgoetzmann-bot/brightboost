@@ -1787,6 +1787,87 @@
       "movesLabel": "Moves",
       "controlsHint": "Arrow keys to move • Space to wait"
     },
+    "dataDash": {
+      "title": "Data Dash: Sort & Discover",
+      "briefingStory": "Your greenhouse team sent a data drop. Sort plant cards, infer hidden rules, and use chart evidence to support a claim.",
+      "chapterLabel": "Life Science Data",
+      "tipOneAttribute": "Use one attribute per sort rule",
+      "tipGroupShare": "Look for what all cards in a group share",
+      "tipChartEvidence": "Use chart counts as evidence",
+      "controlsKeyboard": "Use Tab to select a card, then choose a bin or answer with Enter or Space.",
+      "controlsSelect": "Select a card, then choose a bin or answer.",
+      "controlsEvidence": "Use attributes as evidence.",
+      "phaseA": "Phase A: Sort by Attribute",
+      "phaseB": "Phase B: Infer the Rule",
+      "phaseC": "Phase C: Read the Chart",
+      "sortRuleLead": "Rule: Sort all cards by",
+      "cardDetails": "Bed {{bed}} • Sun: {{sun}} • Water: {{water}} • Leaf: {{leaf}} • Seed: {{seed}} • Growth: {{growth}}",
+      "assignedBin": "Assigned bin:",
+      "placeInBin": "Place in \"{{value}}\" bin",
+      "hint": "Hint",
+      "submitPhaseA": "Submit Phase A",
+      "submitPhaseB": "Submit Phase B",
+      "completeMission": "Complete Mission",
+      "inferPrompt": "Scientists grouped these cards with a hidden rule. Which attribute did they use?",
+      "groupLabel": "Group {{group}}",
+      "chartIntro": "Chart from your Phase A sort ({{rule}}):",
+      "chartRow": "{{value}}: {{count}}",
+      "attributes": {
+        "sunlightNeed": "Sunlight need",
+        "waterNeed": "Water need",
+        "leafType": "Leaf type",
+        "seedType": "Seed type",
+        "growthSpeed": "Growth speed"
+      },
+      "values": {
+        "sunlightNeed": {
+          "full": "full",
+          "partial": "partial",
+          "shade": "shade"
+        },
+        "waterNeed": {
+          "low": "low",
+          "medium": "medium",
+          "high": "high"
+        },
+        "leafType": {
+          "broad": "broad",
+          "needle": "needle",
+          "frond": "frond"
+        },
+        "seedType": {
+          "pod": "pod",
+          "cone": "cone",
+          "spore": "spore"
+        },
+        "growthSpeed": {
+          "slow": "slow",
+          "medium": "medium",
+          "fast": "fast"
+        }
+      },
+      "plants": {
+        "bean": "Bean",
+        "fern": "Fern",
+        "pine": "Pine",
+        "pea": "Pea",
+        "moss": "Moss",
+        "spruce": "Spruce",
+        "sunflower": "Sunflower",
+        "hosta": "Hosta"
+      },
+      "chart": {
+        "claimPrompt": "Which claim is best supported by the chart?",
+        "claimFullSun": "Most plants need full sunlight.",
+        "claimShade": "Most plants need shade.",
+        "claimPartialSun": "All plants need partial sunlight.",
+        "evidencePrompt": "What evidence best supports your claim?",
+        "evidenceFullSunBar": "The full-sun bar is tallest.",
+        "evidenceFernFronds": "Fern has frond leaves.",
+        "evidenceBedA": "Plant bed A has three cards.",
+        "mostPlantsPrompt": "Which \"{{rule}}\" group has the most plants?"
+      }
+    },
     "moveMeasure": {
       "title": "Move, Measure & Improve",
       "chapterLabel": "Body Lab",
@@ -1908,6 +1989,18 @@
       "finish": "Finish"
     },
     "fastLane": {
+      "forecast": {
+        "story": "Plan a route for the greenhouse cart. Pick one lane that stays green through the whole forecast.",
+        "two": "Read both turns from top to bottom. Which lane stays green?",
+        "three": "Two lanes may start green. Check all three turns before you choose.",
+        "exit": "Which lane stays green for all three turns?",
+        "lane": "Lane {{lane}}",
+        "turn": "Turn {{turn}}",
+        "safe": "Green",
+        "caution": "Yellow",
+        "blocked": "Red",
+        "missed": "Lane {{lane}}, turn {{turn}}: {{signal}}. Look for green at every turn."
+      },
       "title": "Fast Lane Signals",
       "chapterLabel": "Signal School",
       "introDesc": "Deliver the science supplies safely! Read the signals and pick the best lane.",
@@ -3619,5 +3712,17 @@
       "quantum": "Look at the math puzzle. Tap the answer you think is right.",
       "choice": "Choose one answer. You can try it by tapping or using the keyboard."
     }
+  },
+  "weeklyEvidence": {
+    "title": "Class progress · Last 7 days",
+    "class": "Class",
+    "active": "Active learners",
+    "games": "Game activities finished",
+    "participation": "Roster who finished a game",
+    "share": "{{students}} of {{roster}} ({{percent}}%)",
+    "definition": "Active means a learner saved progress or finished an activity. Each recorded game activity counts once per learner, including replays. This includes work outside class assignments.",
+    "noRoster": "This class has no enrolled learners yet.",
+    "error": "Class progress could not be loaded.",
+    "loading": "Loading class progress…"
   }
 }

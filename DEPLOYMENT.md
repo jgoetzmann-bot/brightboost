@@ -1,4 +1,4 @@
-> **Canonical for:** deployment. Last verified against code: 2026-09-01; seed wipe guard 2026-10-27.
+> **Canonical for:** deployment. Last verified against code: 2026-09-01; seed wipe guard 2026-10-27; HTTP shutdown 2026-12-02.
 
 # BrightBoost Deployment Guide
 
@@ -50,6 +50,8 @@
 | `SMTP_USER`                 | Optional    | SMTP username                                                                                |
 | `SMTP_PASS`                 | Optional    | SMTP password                                                                                |
 | `MAIL_FROM`                 | Optional    | From address for emails                                                                      |
+
+On SIGTERM or SIGINT the API stops accepting new requests and lets active requests finish before flushing analytics and disconnecting Prisma. The total budget is 8 seconds by default; set `SHUTDOWN_GRACE_MS` (100–120000 ms) below the host's termination grace period. Work still pending at the deadline is disconnected and the process exits nonzero. Student completion retries use the same attempt ID.
 
 ## First-time Railway + Supabase setup
 

@@ -1843,6 +1843,18 @@
       "finish": "Terminar"
     },
     "fastLane": {
+      "forecast": {
+        "story": "Planea una ruta para el carrito del invernadero. Elige un carril que siga en verde en todos los turnos.",
+        "two": "Lee los dos turnos de arriba abajo. ¿Qué carril sigue en verde?",
+        "three": "Dos carriles pueden empezar en verde. Revisa los tres turnos antes de elegir.",
+        "exit": "¿Qué carril sigue en verde los tres turnos?",
+        "lane": "Carril {{lane}}",
+        "turn": "Turno {{turn}}",
+        "safe": "Verde",
+        "caution": "Amarillo",
+        "blocked": "Rojo",
+        "missed": "Carril {{lane}}, turno {{turn}}: {{signal}}. Busca el verde en todos los turnos."
+      },
       "title": "Señales de Carril",
       "introDesc": "¡Entrega los materiales de ciencia! Lee las señales y elige el mejor carril.",
       "letsGo": "¡Vamos!",
@@ -3409,5 +3421,17 @@
       "quantum": "Mira el problema de matemáticas. Toca la respuesta que creas correcta.",
       "choice": "Elige una respuesta. Puedes tocarla o usar el teclado."
     }
+  },
+  "weeklyEvidence": {
+    "title": "Progreso de la clase · Últimos 7 días",
+    "class": "Clase",
+    "active": "Estudiantes activos",
+    "games": "Actividades de juego completadas",
+    "participation": "Estudiantes que completaron un juego",
+    "share": "{{students}} de {{roster}} ({{percent}} %)",
+    "definition": "Se considera activo a quien guardó su progreso o terminó una actividad. Cada actividad de juego registrada cuenta una vez por estudiante, aunque se repita. Se incluye el trabajo fuera de las tareas de la clase.",
+    "noRoster": "Esta clase aún no tiene estudiantes inscritos.",
+    "error": "No se pudo cargar el progreso de la clase.",
+    "loading": "Cargando el progreso de la clase…"
   }
 }

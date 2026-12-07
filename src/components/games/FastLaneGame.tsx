@@ -1,5 +1,5 @@
 /**
- * Fast Lane Signals — AI + Biotech lane-switching game for K-2.
+ * Fast Lane Signals — AI + Biotech lane-switching game for K–2 and grades 3–5.
  *
  * Turn-based: a road signal appears on each of 3 lanes, the learner
  * picks the safest lane, and the cart moves there. Phases progress
@@ -15,7 +15,13 @@ import "./shared/game-effects.css";
 import { pickLocale } from "@/utils/localizedContent";
 
 // ── Types ─────────────────────────────────────────────────────────────────
-type Signal = "safe" | "blocked" | "caution";
+import { getGradeBand, type GradeBand } from "./gradeBandContent";
+import {
+  forecastRows,
+  upperForecast,
+  type LaneState,
+  type Signal,
+} from "./fastLaneForecast";
 type GamePhase =
   | "intro"
   | "practice"
@@ -24,11 +30,6 @@ type GamePhase =
   | "challenge"
   | "exitTicket"
   | "celebration";
-interface LaneState {
-  current: [Signal, Signal, Signal];
-  next?: [Signal, Signal, Signal];
-}
-
 // ── Constants ─────────────────────────────────────────────────────────────
 const SIGNAL_ICONS: Record<Signal, string> = {
   safe: "\u2705",
@@ -102,7 +103,14 @@ const indicesWhere = (
  * The whole tie is returned so equally good picks earn equal credit.
  */
 export function bestLanes(state: LaneState): number[] {
-  const { current, next } = state;
+  const { current, next, later } = state;
+  if (later && next) {
+    const staysGreen = indicesWhere(
+      current,
+      (s, i) => s === "safe" && next[i] === "safe" && later[i] === "safe",
+    );
+    if (staysGreen.length) return staysGreen;
+  }
   if (next) {
     const bothSafe = indicesWhere(
       current,
@@ -161,17 +169,69 @@ export function buildFastLaneCompletionPayload(params: {
 }
 
 // ── Shared lane display ───────────────────────────────────────────────────
+function forecastSignalLabel(
+  signal: Signal,
+  t: (key: string) => string,
+): string {
+  switch (signal) {
+    case "safe":
+      return t("games.fastLane.forecast.safe");
+    case "caution":
+      return t("games.fastLane.forecast.caution");
+    case "blocked":
+      return t("games.fastLane.forecast.blocked");
+  }
+}
+
 function LaneRow({
   state,
   chosenLane,
   feedbackType,
   onPick,
+  forecast = false,
 }: {
   state: LaneState;
   chosenLane: number | null;
   feedbackType: "correct" | "partial" | "wrong";
   onPick: (i: number) => void;
+  forecast?: boolean;
 }) {
+  const { t } = useTranslation();
+  if (forecast) {
+    const rows = forecastRows(state);
+    return (
+      <div className="grid grid-cols-3 gap-2 mx-auto max-w-md">
+        {LANE_LABELS.map((lane, i) => {
+          const name = t("games.fastLane.forecast.lane", { lane });
+          const sequence = rows.map((row) => forecastSignalLabel(row[i], t));
+          return (
+            <button
+              key={lane}
+              type="button"
+              disabled={chosenLane !== null}
+              aria-label={name + ": " + sequence.join(", ")}
+              onClick={() => onPick(i)}
+              className={`min-h-[44px] min-w-0 rounded-xl border-2 p-1 sm:p-2 focus-visible:outline focus-visible:outline-2 ${chosenLane === i ? "border-blue-600 bg-blue-50" : "border-slate-200 bg-white"}`}
+            >
+              <strong>{name}</strong>
+              {rows.map((row, turn) => (
+                <span
+                  key={turn}
+                  className={`my-1 flex flex-col rounded border py-1 text-sm ${SIGNAL_COLORS[row[i]]}`}
+                >
+                  <span>
+                    {t("games.fastLane.forecast.turn", { turn: turn + 1 })}
+                  </span>
+                  <span aria-hidden="true">{SIGNAL_ICONS[row[i]]}</span>
+                  <span>{sequence[turn]}</span>
+                </span>
+              ))}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="flex gap-4 justify-center">
       {state.current.map((signal, i) => (
@@ -221,6 +281,7 @@ function FeedbackBar({
   if (!feedback) return null;
   return (
     <div
+      role="status"
       className={`text-center py-3 rounded-xl font-bold text-sm ${
         feedbackType === "correct"
           ? "bg-green-100 text-green-800 bounce-in"
@@ -235,7 +296,14 @@ function FeedbackBar({
 }
 
 // ── Core Game Component ───────────────────────────────────────────────────
-function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
+function FastLaneCore({
+  onFinish,
+  band,
+}: {
+  onFinish: (r: GameResult) => void;
+  band: GradeBand;
+}) {
+  const advanced = band === "g3_5";
   const { t } = useTranslation();
   const [phase, setPhase] = useState<GamePhase>("intro");
   const [roundIndex, setRoundIndex] = useState(0);
@@ -260,19 +328,26 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
     return 0;
   }, [phase]);
 
-  const setupRound = useCallback((p: GamePhase) => {
-    setChosenLane(null);
-    setFeedback(null);
-    if (p === "practice") setLaneState({ current: generateLanes(false) });
-    else if (p === "signals") setLaneState({ current: generateLanes(true) });
-    else if (p === "lookAhead") setLaneState(generateLookAhead());
-    else if (p === "challenge")
-      setLaneState({
-        current: generateLanes(true),
-        next: Math.random() > 0.4 ? generateLanes(true) : undefined,
-      });
-    else if (p === "exitTicket") setLaneState(generateLookAhead());
-  }, []);
+  const setupRound = useCallback(
+    (p: GamePhase, index = 0) => {
+      setChosenLane(null);
+      setFeedback(null);
+      if (advanced && p !== "intro" && p !== "celebration") {
+        setLaneState(upperForecast(p, index, Math.floor(Math.random() * 3)));
+        return;
+      }
+      if (p === "practice") setLaneState({ current: generateLanes(false) });
+      else if (p === "signals") setLaneState({ current: generateLanes(true) });
+      else if (p === "lookAhead") setLaneState(generateLookAhead());
+      else if (p === "challenge")
+        setLaneState({
+          current: generateLanes(true),
+          next: Math.random() > 0.4 ? generateLanes(true) : undefined,
+        });
+      else if (p === "exitTicket") setLaneState(generateLookAhead());
+    },
+    [advanced],
+  );
 
   const advancePhase = useCallback(
     (next: GamePhase) => {
@@ -292,7 +367,19 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
       setScore((s) => s + scorePick(signal, isBest));
       setTotalRounds((r) => r + 1);
 
-      if (signal === "safe") {
+      if (advanced && !isBest) {
+        setStreak(0);
+        setFeedbackType(signal === "blocked" ? "wrong" : "partial");
+        const rows = forecastRows(laneState);
+        const turn = rows.findIndex((row) => row[laneIdx] !== "safe");
+        setFeedback(
+          t("games.fastLane.forecast.missed", {
+            lane: LANE_LABELS[laneIdx],
+            turn: turn + 1,
+            signal: forecastSignalLabel(rows[turn][laneIdx], t),
+          }),
+        );
+      } else if (signal === "safe") {
         setCorrectCount((c) => c + 1);
         setStreak((s) => {
           const ns = s + 1;
@@ -327,7 +414,7 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
         );
       }
     },
-    [chosenLane, laneState, t],
+    [chosenLane, laneState, t, advanced],
   );
 
   const handleNext = useCallback(() => {
@@ -338,7 +425,7 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
         advancePhase(PHASE_ORDER[idx + 1]);
     } else {
       setRoundIndex(next);
-      setupRound(phase);
+      setupRound(phase, next);
     }
   }, [roundIndex, roundsForPhase, phase, advancePhase, setupRound]);
 
@@ -363,10 +450,12 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
           {t("games.fastLane.title", { defaultValue: "Fast Lane Signals" })}
         </h2>
         <p className="text-lg text-slate-600 max-w-md mx-auto">
-          {t("games.fastLane.introDesc", {
-            defaultValue:
-              "Read the road signals and pick the safest lane to deliver your science supplies!",
-          })}
+          {advanced
+            ? t("games.fastLane.forecast.story")
+            : t("games.fastLane.introDesc", {
+                defaultValue:
+                  "Read the road signals and pick the safest lane to deliver your science supplies!",
+              })}
         </p>
         <button
           className="bounce-in px-10 py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xl font-bold rounded-2xl shadow-lg shadow-blue-500/25 hover:scale-105 active:scale-95 transition-transform"
@@ -426,12 +515,14 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
             {t("games.fastLane.exitTitle", { defaultValue: "Final Check!" })}
           </h3>
           <p className="text-sm text-slate-500 mt-1">
-            {t("games.fastLane.exitPrompt", {
-              defaultValue: "Which lane is safest?",
-            })}
+            {advanced
+              ? t("games.fastLane.forecast.exit")
+              : t("games.fastLane.exitPrompt", {
+                  defaultValue: "Which lane is safest?",
+                })}
           </p>
         </div>
-        {laneState.next && (
+        {laneState.next && !advanced && (
           <p className="text-center text-xs text-slate-400">
             {t("games.fastLane.nextTurnLabel", {
               defaultValue: "Next turn signals shown below",
@@ -443,6 +534,7 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
           chosenLane={chosenLane}
           feedbackType={feedbackType}
           onPick={handlePick}
+          forecast={advanced}
         />
         <FeedbackBar feedback={feedback} feedbackType={feedbackType} />
         {chosenLane !== null && (
@@ -513,8 +605,16 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
           )}
         </div>
       </div>
-      <p className="text-center text-sm text-slate-500">{phaseHint[phase]}</p>
-      {laneState.next && (
+      <p className="text-center text-sm text-slate-500">
+        {advanced
+          ? t(
+              laneState.later
+                ? "games.fastLane.forecast.three"
+                : "games.fastLane.forecast.two",
+            )
+          : phaseHint[phase]}
+      </p>
+      {laneState.next && !advanced && (
         <p className="text-center text-xs text-slate-400">
           {t("games.fastLane.nextTurnLabel", {
             defaultValue: "Next turn signals shown below",
@@ -526,6 +626,7 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
         chosenLane={chosenLane}
         feedbackType={feedbackType}
         onPick={handlePick}
+        forecast={advanced}
       />
       <FeedbackBar feedback={feedback} feedbackType={feedbackType} />
       {chosenLane !== null && (
@@ -544,13 +645,15 @@ function FastLaneCore({ onFinish }: { onFinish: (r: GameResult) => void }) {
 
 // ── Main Export ────────────────────────────────────────────────────────────
 export default function FastLaneGame({
+  config,
   onComplete,
 }: {
   config?: unknown;
   onComplete?: (result: GameResult) => void;
 }) {
   const { t } = useTranslation();
-  // TODO: add translation keys for the story, tips in briefing
+  const band = getGradeBand(config);
+  const advanced = band === "g3_5";
   const briefing: MissionBriefing = {
     title: pickLocale(
       {
@@ -561,27 +664,31 @@ export default function FastLaneGame({
       },
       "Fast Lane Signals",
     ),
-    story: pickLocale(
-      {
-        en: "Deliver the science supplies safely! Read the road signals and choose the best lane.",
-      },
-      "Deliver the science supplies safely! Read the road signals and choose the best lane.",
-    ),
+    story: advanced
+      ? t("games.fastLane.forecast.story")
+      : pickLocale(
+          {
+            en: "Deliver the science supplies safely! Read the road signals and choose the best lane.",
+          },
+          "Deliver the science supplies safely! Read the road signals and choose the best lane.",
+        ),
     icon: "\uD83D\uDEA6",
-    tips: pickLocale(
-      {
-        en: [
-          "Green means safe",
-          "Red means blocked",
-          "Yellow means watch out \u2014 it might close!",
-        ],
-      },
-      [
-        "Green means safe",
-        "Red means blocked",
-        "Yellow means watch out \u2014 it might close!",
-      ],
-    ),
+    tips: advanced
+      ? [t("games.fastLane.forecast.two"), t("games.fastLane.forecast.three")]
+      : pickLocale(
+          {
+            en: [
+              "Green means safe",
+              "Red means blocked",
+              "Yellow means watch out \u2014 it might close!",
+            ],
+          },
+          [
+            "Green means safe",
+            "Red means blocked",
+            "Yellow means watch out \u2014 it might close!",
+          ],
+        ),
     chapterLabel: t("games.fastLane.chapterLabel", {
       defaultValue: "Signal School",
     }),
@@ -590,12 +697,12 @@ export default function FastLaneGame({
   return (
     <GameShell
       gameKey="fast_lane"
-      title="Fast Lane Signals"
+      title={briefing.title}
       briefing={briefing}
       onComplete={onComplete ?? (() => {})}
     >
       {({ onFinish, reducedEffects: _reducedEffects }) => (
-        <FastLaneCore onFinish={onFinish} />
+        <FastLaneCore key={band} band={band} onFinish={onFinish} />
       )}
     </GameShell>
   );

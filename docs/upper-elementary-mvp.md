@@ -1,4 +1,4 @@
-> **Canonical for:** grade-band module catalog and class assignments. Last verified against code: 2026-11-24.
+> **Canonical for:** grade-band module catalog and class assignments. Last verified against code: 2026-11-24; Fast Lane and weekly evidence 2026-12-02.
 
 # Upper-Elementary MVP — Grade 3-5 Expansion
 
@@ -139,6 +139,10 @@ npx prisma db seed
 - **First playable G3-5 module is now live:** `Data Dash: Sort & Discover` (`g35-data-dash-sort-discover`) as a concrete Module → Unit → Lesson → Activity experience.
 - The four remaining upper-elementary labs are planning-only configs in `ModuleVariant.contentConfig` and are not yet playable React games.
 - In class detail, open **Assign class modules** to add, remove or move a playable module. The student dashboard groups **Class assignments** by class in teacher order. A module opens through existing grade, release and specialty gates. The five adaptive foundation games have distinct grade 3–5 assignments; Data Dash also links to its own published module. Config-only labs are not offered.
+
+Fast Lane Signals completes the five grade-adaptive Set 2 games. K–2 uses the original signal choices; grades 3–5 compares two- and three-turn forecasts and picks a lane that stays green throughout.
+
+The teacher dashboard’s weekly class progress card uses the current roster and the later of enrollment time or seven days ago. A saved progress update or dated finish counts as activity. A recorded finish for a game activity counts once per learner and activity, even on replay; quiz completions and checkpoints alone do not count as game finishes. There is no inferred start count or assignment-completion rate.
 
 ## Localization Coverage Note
 
