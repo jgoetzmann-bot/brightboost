@@ -11,12 +11,15 @@ import type { ActivityFinishResult, StudioCompletion } from "../gameRegistry";
 import GreatWorkStudio from "./GreatWorkStudio";
 import { createStudioShelf } from "./studioShelf";
 
+import { getGradeBand } from "../gradeBandContent";
 type ActivityProps = {
+  config?: { gradeBand?: string };
   onComplete?: (result: StudioCompletion) => ActivityFinishResult;
 };
 
 function ClassStudio({
   studentId,
+  config,
   onComplete,
 }: ActivityProps & { studentId: string }) {
   const { t } = useTranslation();
@@ -64,7 +67,8 @@ function ClassStudio({
     );
   return (
     <GreatWorkStudio
-      key={courseId}
+      key={JSON.stringify([courseId, getGradeBand(config)])}
+      band={getGradeBand(config)}
       shelf={shelf}
       onFinish={({ id, revision }) =>
         onComplete?.({

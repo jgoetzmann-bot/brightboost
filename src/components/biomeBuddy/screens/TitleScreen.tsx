@@ -14,6 +14,7 @@ const BAND_FALLBACK: Record<Band, string> = {
 };
 
 export interface TitleScreenProps {
+  classBand?: Band;
   gallery: SavedBuddy[];
   resumeName: string | null;
   onResume: () => void;
@@ -24,6 +25,7 @@ export interface TitleScreenProps {
 }
 
 export default function TitleScreen({
+  classBand,
   gallery,
   resumeName,
   onResume,
@@ -73,7 +75,7 @@ export default function TitleScreen({
           })}
         </h3>
         <div className="flex flex-wrap justify-center gap-3 w-full">
-          {BANDS.map((band) => (
+          {(classBand ? [classBand] : BANDS).map((band) => (
             <button
               key={band}
               type="button"

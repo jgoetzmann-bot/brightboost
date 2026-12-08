@@ -81,6 +81,26 @@ describe("BiomeBuddyGame loop", () => {
     vi.restoreAllMocks();
   });
 
+  it("earns class completion after reviewing a changed build; an unchanged test does not count", () => {
+    const earned = vi.fn();
+    render(<BiomeBuddyGame classBand="k2" onMilestone={earned} />);
+    startGuided();
+    chooseBiome("Earth");
+    fireEvent.click(button("Test it! 🔬"));
+    const finishReport = () => {
+      const report = within(screen.getByRole("dialog"));
+      while (report.queryByRole("button", { name: "Next ▶" }))
+        fireEvent.click(report.getByRole("button", { name: "Next ▶" }));
+      fireEvent.click(report.getByRole("button", { name: "Got it!" }));
+    };
+    finishReport();
+    expect(earned).not.toHaveBeenCalled();
+    pick("Movement", "Fins");
+    fireEvent.click(button("Test it! 🔬"));
+    expect(earned).not.toHaveBeenCalled();
+    finishReport();
+    expect(earned).toHaveBeenCalledTimes(1);
+  });
   it("does not create a draft just by viewing the title", () => {
     render(<BiomeBuddyGame />);
     expect(screen.getByText("What will you build?")).toBeInTheDocument();

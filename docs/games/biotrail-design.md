@@ -2,7 +2,7 @@
 
 > **Canonical for:** the first advanced Biotech game and specialty-choice release. Last verified against code: 2026-09-06.
 
-The owner selected the final three Set 3 games separately and will connect them later. This work preserves those placeholders and hidden-module gates. After all canonical Set 3 activities are completed, invite the learner to choose AI/ML, Quantum, or Biotech. Preview the visual theme before the existing permanent, server-validated choice. Keep school navigation and assignments in their familiar places.
+All five core Mastery games are published. Completing Set 3 opens the permanent specialty choice; BioTrail belongs to Biotech, SparBots: Training Tower to AI/ML, and Qubit Cove to Quantum. Qubit Cove’s featured public demo does not award classroom credit.
 
 ## First advanced game
 
@@ -36,7 +36,7 @@ Both suits can finish every field. The alternative routes keep experimentation r
 
 The game has a gated curriculum module and uses the existing activity-completion pipeline. The specialty theme reads server state, never a URL or local preference. A developer-only preview exercises the same screen/game without changing student records. Production release needs the normal reviewed merge and a curriculum-only seed through the repository's authorized process; never run the demo-account seed against production merely to install this module.
 
-The completion receipt offers the specialty choice as its next action once the server confirms all five Set 3 activities. An invitation remains in the student shell until the learner chooses; existing assignments and navigation remain available. `/student/specialty` and `/student/advanced` render the choice or the saved specialty hub. The existing permanent-choice API is retained, with an explicit confirmation dialog. AI/ML and Quantum receive themed hubs with honest coming-soon states; this release implements the Biotech game only.
+The completion receipt offers the specialty choice as its next action once the server confirms all five Set 3 activities. An invitation remains in the student shell until the learner chooses; existing assignments and navigation remain available. `/student/specialty` and `/student/advanced` render the choice or the saved specialty hub. The existing permanent-choice API is retained, with an explicit confirmation dialog. Each hub opens its own specialty game.
 
 `prisma/seedAdvanced.cjs` and its backend mirror export a repeatable curriculum-only helper. It creates `advanced-biotech-biotrail` → `biotrail-field-lab` → `biotrail`, registered as `gameKey: biotrail`. No schema migration is needed. Do not mark Set 3 complete to demonstrate the feature: use the development-only `/dev/advanced` route or the separate offline preview.
 

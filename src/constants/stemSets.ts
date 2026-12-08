@@ -11,8 +11,6 @@ export {
   STEM_SET_1_IDS,
   STEM_SET_2_IDS,
   STEM_SET_3_IDS,
-  STEM_SET_3_PLACEHOLDER_IDS,
-  isStemSet3Placeholder,
 } from "@shared/progression/stemSetIds";
 export type {
   StemSet1GameId,
@@ -85,28 +83,26 @@ export const STEM_SET_2_PERKS: Record<StemSet2GameId, string> = {
 
 // ---------------------------------------------------------------------------
 // Set 3 — Mastery ("mastery through making"; completion gates specialization)
-// track-maker and echo-avenue are implemented but GATED from students via
-// the shared HIDDEN_MODULE_SLUGS; Great Work is available, and two slots remain. The
-// ID list itself lives in shared/progression/stemSetIds.ts. See #676, #855.
 // ---------------------------------------------------------------------------
-// Partial until all five Set 3 games exist — placeholders have no name/strand.
-export const STEM_SET_3_NAMES: Partial<Record<StemSet3GameId, string>> = {
+export const STEM_SET_3_NAMES: Record<StemSet3GameId, string> = {
   "track-maker": "Boost Track Builder",
   "great-work": "The Great Work",
   "echo-avenue": "Echo Avenue",
+  waterworks: "Waterworks",
+  "biome-buddy": "Biome Buddy",
 };
 
-export const STEM_SET_3_STRANDS: Partial<Record<StemSet3GameId, string>> = {
+export const STEM_SET_3_STRANDS: Record<StemSet3GameId, string> = {
   "track-maker": "Quantum",
   "echo-avenue": "AI",
+  "great-work": "Engineering",
+  waterworks: "Engineering",
+  "biome-buddy": "Biotech",
 };
 
-/** Module slugs for Set 3 (grows as the set is built out). */
-export const STEM_SET_3_MODULE_SLUGS = [
-  "k2-stem-track-maker",
-  "k2-stem-great-work",
-  "k2-stem-echo-avenue",
-] as const;
+export const STEM_SET_3_MODULE_SLUGS = STEM_SET_3_IDS.map(
+  (id) => `k2-stem-${id}`,
+);
 
 // ---------------------------------------------------------------------------
 // Aggregate constants
@@ -133,7 +129,8 @@ export function countCompletedInSet(
   completedIds: string[],
   setIds: readonly string[],
 ): number {
-  return completedIds.filter((id) => setIds.includes(id)).length;
+  const completed = new Set(completedIds);
+  return setIds.filter((id) => completed.has(id)).length;
 }
 
 /** A set is complete when all its IDs are completed. */

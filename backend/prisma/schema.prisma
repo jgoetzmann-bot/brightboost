@@ -203,6 +203,7 @@ model Progress {
   User       User @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   finishReceipts ActivityFinishReceipt[]
+  reedlightFindings ReedlightFinding[]
 
   @@unique([studentId, activityId])
   // Index for counting completed activities (checkUnlocks)
@@ -212,6 +213,17 @@ model Progress {
 }
 
 // One committed finish per browser play. Retries reuse the same UUID.
+model ReedlightFinding {
+  progressId String
+  gradeBand String
+  conditionId String
+  report Json
+  completedAt DateTime @default(now())
+  progress Progress @relation(fields: [progressId], references: [id], onDelete: Cascade)
+
+  @@id([progressId, gradeBand, conditionId])
+}
+
 model ActivityFinishReceipt {
   progressId String
   attemptId  String   @db.Uuid

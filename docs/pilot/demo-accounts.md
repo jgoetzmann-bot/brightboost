@@ -28,7 +28,7 @@ Both are enrolled in the `STARS1` class (band `k2`) on every seed run, determini
 
 **Class code (emoji-picker flow):** `STARS1` — enter under "I'm a Student" → "Join with a Code", then pick your emoji to log in without a password. Seeded class **"Ms. Frizzle's Star Class"** (band k2) with three emoji students, no PIN: **Nova ⭐ · Comet 🚀 · Luna 🌙**.
 
-**Track Builder test fixture:** Log in to `STARS1` as Comet or Luna, open the student gallery, and ride Nova's shared **Star Sprint** track. The creator studio remains gated until Set 3 is approved for student release; local reviewers can remove `k2-stem-track-maker` from `HIDDEN_MODULE_SLUGS` to test the full build-and-save flow.
+**Track Builder test fixture:** Log in to `STARS1` as Comet or Luna, open the student gallery, and ride Nova's shared **Star Sprint** track. Students can open the builder in Set 3 after finishing Exploration.
 
 ## Grade 3-5 Student Account
 

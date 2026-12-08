@@ -1,8 +1,9 @@
 # 都江堰水利工坊 · Waterworks — v2 standalone showcase (design doc)
 
-> Status: **design — pending approval.** No game code is written yet.
-> Placement: **standalone showcase** — one unlinked route (`/waterworks`), no auth, device-local
-> persistence, zero backend. Set 3 candidacy (#676) is a _possible future placement_, decided later.
+> **Curriculum placement:** The standalone `/waterworks` showcase remains available. In the student curriculum, Waterworks is Set 3 game four: a finished run that waters a field enables Finish activity. Classroom drafts belong to the current learner and band.
+
+> Original showcase design: the public version has one unlisted route (`/waterworks`), no auth, device-local
+> persistence, and no backend calls. Classroom progress is recorded only through the student activity.
 > Bar: `docs/design-principles.md`. Reviewed-prototype feedback from both pod leads is the
 > requirements spec baked in below.
 

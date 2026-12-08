@@ -610,4 +610,255 @@ export const MODULE_PREP_DATA: Record<string, PrepGuide> = {
       },
     ],
   },
+
+  "k2-stem-track-maker": {
+    title: "Boost Track Builder",
+    instructions:
+      "Place track pieces, ride the track, and change a piece after watching what the bike does.",
+    setup:
+      "Open the builder and point out a straight and a bend. Leave room to trace a route with a finger.",
+    rephrase:
+      "Say, “Make a turn you want to try. What happens when the bike reaches it?”",
+    whenStuck:
+      "Let the child trace the bend where the ride changed. Offer to read the piece names; let the child edit and ride again.",
+    objectives: ["Design and revise a track using observations from a ride."],
+    vocabulary: [
+      {
+        term: "Curve",
+        definition: "A bend in a path.",
+      },
+    ],
+    prerequisites: ["Notice straight and curved paths."],
+    misconceptions: [
+      "A wobble is feedback about the track; it does not mean the whole track must be rebuilt.",
+    ],
+    materials: [
+      "One device per child or pair; optional paper for a track sketch.",
+    ],
+    discussionBefore: ["What kind of ride would you like to make?"],
+    turnAndTalk: [
+      "Show your partner one spot you want to watch on the next ride.",
+    ],
+    discussionAfter: [
+      "What amazing thing did you notice on your track?",
+      "Which bend would you show a friend?",
+      "What might you change for another ride?",
+    ],
+    prepMinutes: 4,
+    estimatedMinutes: 20,
+    pacingGuide: [
+      {
+        label: "Explore the pieces",
+        minutes: 4,
+      },
+      {
+        label: "Build, ride, and revise",
+        minutes: 12,
+      },
+      {
+        label: "Share a track idea",
+        minutes: 4,
+      },
+    ],
+  },
+  "k2-stem-great-work": {
+    title: "The Great Work",
+    instructions:
+      "Build a machine, arrange its instructions, run it, then revise and save a version.",
+    setup:
+      "Open the studio and locate the parts, instructions, and Run control.",
+    rephrase:
+      "Say, “Show me a part you want to move. What should it do first?”",
+    whenStuck:
+      "Follow one part for one step together. Let the child pick an instruction to change and keep control of the next run.",
+    objectives: [
+      "Use an ordered set of instructions to test and revise a machine.",
+    ],
+    vocabulary: [
+      {
+        term: "Instruction",
+        definition: "One action a machine is asked to take.",
+      },
+    ],
+    prerequisites: ["Recognize first and next."],
+    misconceptions: [
+      "A machine follows the steps it was given even when the result is unexpected.",
+    ],
+    materials: ["A device with the studio open; optional paper arrows."],
+    discussionBefore: ["What would you like your machine to do?"],
+    turnAndTalk: [
+      "Point to one instruction and show your partner what you notice on the next run.",
+    ],
+    discussionAfter: [
+      "What amazing thing did your machine do today?",
+      "Which version would you like someone to see?",
+      "What might your next machine do differently?",
+    ],
+    prepMinutes: 4,
+    estimatedMinutes: 20,
+    pacingGuide: [
+      {
+        label: "Meet the parts",
+        minutes: 4,
+      },
+      {
+        label: "Build, run, and save a version",
+        minutes: 12,
+      },
+      {
+        label: "Discuss a change",
+        minutes: 4,
+      },
+    ],
+  },
+  "k2-stem-echo-avenue": {
+    title: "Echo Avenue",
+    instructions:
+      "Give two performers sounds and movements, play their duet, then revise something you heard or saw.",
+    setup:
+      "Open the duet editor and check the volume. Partners can follow the movements if they prefer to play quietly.",
+    rephrase:
+      "Say, “Show what the first performer will do. When would you like the second to join?”",
+    whenStuck:
+      "Try one performer and one beat first. Read the choices aloud and invite the child to pick the next sound or movement.",
+    objectives: [
+      "Arrange actions in time and describe how changing one affects a duet.",
+    ],
+    vocabulary: [
+      {
+        term: "Duet",
+        definition: "A piece made by two performers together.",
+      },
+    ],
+    prerequisites: ["Follow a short rhythm by tapping or pointing."],
+    misconceptions: [
+      "The performers do not have to do the same thing on every beat.",
+    ],
+    materials: ["A device; a quiet volume setting or headphones if preferred."],
+    discussionBefore: ["What could two performers do together?"],
+    turnAndTalk: [
+      "Tap or point when each performer joins. What would you like to change?",
+    ],
+    discussionAfter: [
+      "What amazing thing did you notice about your duet?",
+      "Which moment would you like to play again?",
+      "What would a different ending look or sound like?",
+    ],
+    prepMinutes: 3,
+    estimatedMinutes: 20,
+    pacingGuide: [
+      {
+        label: "Try a beat",
+        minutes: 4,
+      },
+      {
+        label: "Build and revise a duet",
+        minutes: 11,
+      },
+      {
+        label: "Play or describe a favorite part",
+        minutes: 5,
+      },
+    ],
+  },
+  "k2-stem-waterworks": {
+    title: "Waterworks",
+    instructions:
+      "Build a route from the water source to a field. Run the water, watch where it goes, and revise the channel.",
+    setup:
+      "Find the source, channel tool, field tool, and flow button. Let the child trace a possible path before building.",
+    rephrase:
+      "Say, “Where does the water start? Show a path you want it to take to your field.”",
+    whenStuck:
+      "Follow the water to the last wet square. Ask where the child wants to place the next piece and let them try it.",
+    objectives: ["Design and test a channel that waters a field."],
+    vocabulary: [
+      {
+        term: "Channel",
+        definition: "A path that carries water.",
+      },
+    ],
+    prerequisites: ["Follow a route between neighboring squares."],
+    misconceptions: [
+      "Putting a field on the board does not connect it to the water source.",
+    ],
+    materials: ["One device; optional paper for drawing the route."],
+    discussionBefore: [
+      "Where would you put a field if you wanted water to reach it?",
+    ],
+    turnAndTalk: [
+      "Point to where the water goes first. Where would you like it to go next?",
+    ],
+    discussionAfter: [
+      "What amazing thing did you notice when the water flowed?",
+      "Which part of your waterway would you show someone?",
+      "What other route might you try?",
+    ],
+    prepMinutes: 3,
+    estimatedMinutes: 20,
+    pacingGuide: [
+      {
+        label: "Find the source and field",
+        minutes: 3,
+      },
+      {
+        label: "Build, run, and change a waterway",
+        minutes: 12,
+      },
+      {
+        label: "Share a discovery",
+        minutes: 5,
+      },
+    ],
+  },
+  "k2-stem-biome-buddy": {
+    title: "Biome Buddy",
+    instructions:
+      "Choose a home, build a creature, and test it. Change a trait or its home and review what the test shows.",
+    setup:
+      "Open the creature builder. Locate the home choices, body parts, and Test control.",
+    rephrase:
+      "Say, “What is one thing you want to change? Let’s look at what happens in this home.”",
+    whenStuck:
+      "Invite the child to point to one part and one result. Offer to read the explanation while they choose the next change.",
+    objectives: [
+      "Compare how a change in a creature or its environment affects its fit.",
+    ],
+    vocabulary: [
+      {
+        term: "Trait",
+        definition: "A feature of a creature, such as fins or ears.",
+      },
+    ],
+    prerequisites: ["Notice a difference between two creatures or homes."],
+    misconceptions: [
+      "There is no single best creature for every home; the results describe a fit.",
+    ],
+    materials: ["A device; optional paper for sketching a creature."],
+    discussionBefore: ["What might help a creature move in water?"],
+    turnAndTalk: [
+      "Point to one thing that stayed the same and one thing you changed.",
+    ],
+    discussionAfter: [
+      "What amazing thing did you notice about your buddy?",
+      "Which trait would you like to tell someone about?",
+      "What other home would you like to try?",
+    ],
+    prepMinutes: 3,
+    estimatedMinutes: 20,
+    pacingGuide: [
+      {
+        label: "Choose a home",
+        minutes: 3,
+      },
+      {
+        label: "Build, test, and compare",
+        minutes: 12,
+      },
+      {
+        label: "Share a creature idea",
+        minutes: 5,
+      },
+    ],
+  },
 };

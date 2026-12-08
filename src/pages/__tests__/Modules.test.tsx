@@ -1,10 +1,14 @@
 // src/pages/__tests__/Modules.test.tsx
 import { render, screen, waitFor, within } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import Modules from "../Modules";
 import { BrowserRouter } from "react-router-dom";
 import { api } from "../../services/api";
-import { HIDDEN_MODULE_SLUGS, STEM_SET_2_IDS } from "@/constants/stemSets";
+import {
+  STEM_SET_2_IDS,
+  STEM_SET_3_IDS,
+  STEM_SET_3_NAMES,
+} from "@/constants/stemSets";
 
 // Mock the API
 //
@@ -59,13 +63,6 @@ vi.mock("@/components/shared/ActivityThumb", () => ({
 describe("Modules Page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    HIDDEN_MODULE_SLUGS.add("k2-stem-track-maker");
-    HIDDEN_MODULE_SLUGS.add("k2-stem-echo-avenue");
-  });
-
-  afterEach(() => {
-    HIDDEN_MODULE_SLUGS.add("k2-stem-track-maker");
-    HIDDEN_MODULE_SLUGS.add("k2-stem-echo-avenue");
   });
 
   it("shows loading skeleton initially", async () => {
@@ -181,11 +178,64 @@ describe("Modules Page", () => {
     expect(
       await screen.findByLabelText("Start Learning The Great Work"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Set 3: Mastery — Coming Soon")).toBeNull();
+    expect(
+      screen.queryByText(
+        "No Mastery activities are available in this catalog.",
+      ),
+    ).toBeNull();
   });
 
-  it("places Track Builder in unlocked Set 3 after the hidden release flag is removed", async () => {
-    HIDDEN_MODULE_SLUGS.delete("k2-stem-track-maker");
+  it.each([
+    ["AI", "advanced-ai-sparbots"],
+    ["BIOTECH", "advanced-biotech-biotrail"],
+    ["QUANTUM", "advanced-quantum-qubit-cove"],
+  ])(
+    "shows all five Mastery games in order and keeps the %s game in its branch",
+    async (archetype, specialty) => {
+      const slugs = [...STEM_SET_3_IDS].reverse().map((id) => ({
+        id,
+        slug: "k2-stem-" + id,
+        title: STEM_SET_3_NAMES[id],
+        description: "Experiment",
+        level: "K-2",
+        published: true,
+      }));
+      vi.mocked(api.getModules).mockResolvedValue([
+        ...slugs,
+        {
+          id: "specialty",
+          slug: specialty,
+          title: "Branch game",
+          description: "Specialty",
+          level: "K-2",
+          published: true,
+        },
+      ]);
+      vi.mocked(api.getAvatar).mockResolvedValue({
+        stage: "SPECIALIZED",
+        archetype,
+      });
+      vi.mocked(api.getProgress).mockResolvedValue({
+        progress: STEM_SET_2_IDS.map((activityId) => ({
+          activityId,
+          status: "COMPLETED",
+        })),
+      });
+      render(
+        <BrowserRouter>
+          <Modules />
+        </BrowserRouter>,
+      );
+      const cards = await screen.findAllByTestId("card");
+      expect(cards).toHaveLength(5);
+      STEM_SET_3_IDS.forEach((id, i) =>
+        expect(within(cards[i]).getByText(STEM_SET_3_NAMES[id])).toBeVisible(),
+      );
+      expect(screen.queryByText("Branch game")).toBeNull();
+    },
+  );
+
+  it("places Track Builder in unlocked Set 3", async () => {
     (api.getModules as any).mockResolvedValue([
       {
         id: "track-module",
@@ -212,12 +262,14 @@ describe("Modules Page", () => {
     expect(
       screen.getByLabelText("Start Learning Boost Track Builder"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Set 3: Mastery — Coming Soon")).toBeNull();
+    expect(
+      screen.queryByText(
+        "No Mastery activities are available in this catalog.",
+      ),
+    ).toBeNull();
   });
 
-  it("dresses Echo Avenue as a Set 3 game after the hidden release flag is removed (#862)", async () => {
-    HIDDEN_MODULE_SLUGS.delete("k2-stem-track-maker");
-    HIDDEN_MODULE_SLUGS.delete("k2-stem-echo-avenue");
+  it("dresses Echo Avenue as a Set 3 game (#862)", async () => {
     // Echo Avenue is listed first so the page, not the feed, sets the order.
     (api.getModules as any).mockResolvedValue([
       {
@@ -255,7 +307,11 @@ describe("Modules Page", () => {
     ).toBeInTheDocument();
     const echoCard = cards[1];
     expect(within(echoCard).getByText("Echo Avenue")).toBeInTheDocument();
-    expect(screen.queryByText("Set 3: Mastery — Coming Soon")).toBeNull();
+    expect(
+      screen.queryByText(
+        "No Mastery activities are available in this catalog.",
+      ),
+    ).toBeNull();
 
     expect(within(echoCard).getByText("AI")).toBeInTheDocument();
     expect(within(echoCard).getByTestId("activity-thumb")).toHaveAttribute(

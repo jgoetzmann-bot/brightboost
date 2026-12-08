@@ -3,11 +3,8 @@
  *   Choose (Imagine) → Create → Test & Learn (Play) → Name & Save (Share)
  *   → Revise (Reflect), and back around.
  *
- * ISOLATION CONTRACT (Waterworks precedent): no auth, no API calls, no
- * backend anywhere. All persistence is device-local (./biomeBuddyStorage.ts).
- * Deliberately NOT wired into GameShell / modules / Creations — v2 platform
- * graduation is a later, separate decision (docs/games/biome-buddy-design.md
- * §11).
+ * No network calls here. The public workshop uses on-device storage; the
+ * Set 3 activity supplies learner-scoped storage and a milestone callback.
  *
  * Feedback, never failure: stat changes are information about fit; the only
  * progression signal is iteration (tests run in Guided), never a score.
@@ -54,6 +51,7 @@ import {
   saveProgress,
   type ProgressState,
   type SavedBuddy,
+  type StorageLike,
 } from "./biomeBuddyStorage";
 import Overlay from "./Overlay";
 import ScienceCard from "./ScienceCard";
@@ -68,6 +66,9 @@ import type { TraitChange } from "./TraitFeedback";
 type Screen = "title" | "choose" | "create" | "name";
 
 export interface BiomeBuddyGameProps {
+  storage?: StorageLike | null;
+  classBand?: Band;
+  onMilestone?: () => void;
   /** Enter home selection for a new Buddy instead of resuming the draft. */
   startNew?: boolean;
   /** Clear the entry intent after selecting a home or returning to My Buddies. */
@@ -86,6 +87,9 @@ function upsert(list: SavedBuddy[], buddy: SavedBuddy): SavedBuddy[] {
 }
 
 export default function BiomeBuddyGame({
+  storage,
+  classBand,
+  onMilestone,
   remixRecipe = null,
   startNew = false,
   onNewEntryHandled,
@@ -94,12 +98,12 @@ export default function BiomeBuddyGame({
   const { reducedEffects } = useReducedGameEffects();
 
   // ---- persistent-ish state, restored from the on-device draft ----
-  const initialDraft = useMemo(loadDraft, []);
-  const initialProgress = useMemo(loadProgress, []);
+  const initialDraft = useMemo(() => loadDraft(storage), [storage]);
+  const initialProgress = useMemo(() => loadProgress(storage), [storage]);
   const [progress, setProgress] = useState<ProgressState>(initialProgress);
   const progressRef = useRef(initialProgress);
   const [band, setBand] = useState<Band>(
-    initialDraft?.band ?? initialProgress.band ?? "k2",
+    classBand ?? initialDraft?.band ?? initialProgress.band ?? "k2",
   );
   const [recipe, setRecipe] = useState<BuddyRecipe>(
     initialDraft?.recipe ?? starterRecipe(),
@@ -127,7 +131,9 @@ export default function BiomeBuddyGame({
   const [screen, setScreen] = useState<Screen>(
     startNew ? "choose" : initialDraft ? "create" : "title",
   );
-  const [gallery, setGallery] = useState<SavedBuddy[]>(() => loadGallery());
+  const [gallery, setGallery] = useState<SavedBuddy[]>(() =>
+    loadGallery(storage),
+  );
   const [undoHistory, setUndoHistory] = useState<BuddyRecipe[]>(
     initialDraft?.undo ?? [],
   );
@@ -186,17 +192,20 @@ export default function BiomeBuddyGame({
   };
   const persistDraft = useCallback(() => {
     const s = latestRef.current;
-    return saveDraft({
-      id: s.currentId,
-      band: s.band,
-      recipe: s.recipe,
-      lastTested: s.lastTested,
-      lastTest: s.lastTest,
-      named: s.named,
-      undo: s.undo,
-      baseline: s.baseline,
-    });
-  }, []);
+    return saveDraft(
+      {
+        id: s.currentId,
+        band: s.band,
+        recipe: s.recipe,
+        lastTested: s.lastTested,
+        lastTest: s.lastTest,
+        named: s.named,
+        undo: s.undo,
+        baseline: s.baseline,
+      },
+      storage,
+    );
+  }, [storage]);
   useEffect(() => {
     if (hasActiveBuild) persistDraft();
   }, [
@@ -223,16 +232,19 @@ export default function BiomeBuddyGame({
     return () => clearTimeout(id);
   }, [saveNote]);
 
-  const commitProgress = useCallback((next: ProgressState) => {
-    progressRef.current = next;
-    setProgress(next);
-    saveProgress(next);
-  }, []);
+  const commitProgress = useCallback(
+    (next: ProgressState) => {
+      progressRef.current = next;
+      setProgress(next);
+      saveProgress(next, storage);
+    },
+    [storage],
+  );
 
   // ---- gallery ----
   const refreshGallery = useCallback(() => {
-    setGallery(volatileGalleryRef.current.reduce(upsert, loadGallery()));
-  }, []);
+    setGallery(volatileGalleryRef.current.reduce(upsert, loadGallery(storage)));
+  }, [storage]);
 
   const persistBuddy = useCallback((): string => {
     const s = latestRef.current;
@@ -243,7 +255,7 @@ export default function BiomeBuddyGame({
       savedAt: Date.now(),
       lastTest: s.lastTest,
     };
-    const ok = saveBuddy(saved);
+    const ok = saveBuddy(saved, storage);
     if (ok) {
       volatileGalleryRef.current = volatileGalleryRef.current.filter(
         (b) => b.id !== id,
@@ -256,7 +268,7 @@ export default function BiomeBuddyGame({
     refreshGallery();
     setSaveNote(ok ? "saved" : "local");
     return id;
-  }, [refreshGallery]);
+  }, [refreshGallery, storage]);
 
   const activate = useCallback(() => {
     hasActiveBuildRef.current = true;
@@ -422,13 +434,14 @@ export default function BiomeBuddyGame({
     const fresh = walkthrough?.fresh === true;
     setWalkthrough(null);
     if (!fresh) return; // reopened from the Revise chip — no side effects
+    if (!walkthrough.summary.unchanged) onMilestone?.();
     if (latestRef.current.currentId) persistBuddy();
     if (pendingUnlock) {
       setUnlockAnnounce(pendingUnlock);
       setPendingUnlock(null);
     }
     setScreen("create");
-  }, [walkthrough, pendingUnlock, persistBuddy]);
+  }, [walkthrough, pendingUnlock, persistBuddy, onMilestone]);
 
   const onRestoreBefore = useCallback(() => {
     const before = walkthrough?.summary.snapshot?.before;
@@ -451,7 +464,7 @@ export default function BiomeBuddyGame({
 
   const onConfirmDelete = useCallback(() => {
     if (!confirmDelete) return;
-    deleteBuddy(confirmDelete.id);
+    deleteBuddy(confirmDelete.id, storage);
     volatileGalleryRef.current = volatileGalleryRef.current.filter(
       (b) => b.id !== confirmDelete.id,
     );
@@ -460,11 +473,11 @@ export default function BiomeBuddyGame({
       setHasActiveBuild(false);
       setCurrentId(null);
       setNamed(false);
-      clearDraft();
+      clearDraft(storage);
     }
     setConfirmDelete(null);
     refreshGallery();
-  }, [confirmDelete, refreshGallery]);
+  }, [confirmDelete, refreshGallery, storage]);
 
   const scienceEmoji = (picker: Picker, option: string) =>
     picker === "pattern"
@@ -479,6 +492,7 @@ export default function BiomeBuddyGame({
     <div className={`bb-game w-full ${reducedEffects ? "bb-reduced" : ""}`}>
       {screen === "title" && (
         <TitleScreen
+          classBand={classBand}
           gallery={gallery}
           resumeName={hasActiveBuild ? name : null}
           onResume={() => setScreen("create")}

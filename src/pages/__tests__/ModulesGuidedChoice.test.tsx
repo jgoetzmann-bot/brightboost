@@ -10,7 +10,7 @@
  * - "Surprise me" reaches no router call until Accept;
  * - the set sections (#697's locked/greyed cards) are untouched by the layer
  *   added above them;
- * - a gated Set 3 module can never appear as an alternative even when the
+ * - a Set 3 module cannot appear as an alternative before Set 2 completion, even when the
  *   catalog still lists it.
  */
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -218,14 +218,14 @@ describe("Modules page — guided choice wiring", () => {
     ).toBeInTheDocument();
   });
 
-  it("can never offer a gated Set 3 module the catalog still lists", async () => {
+  it("keeps Set 3 out of guided choices until Exploration is finished", async () => {
     const user = userEvent.setup();
     (api.getModules as any).mockResolvedValue([
       catalogRecord(BOUNCE, "Bounce Buds"),
       catalogRecord(GOTCHA, "Gotcha Gears"),
       catalogRecord(TRACK, "Boost Track Builder"),
     ]);
-    // Even with every prerequisite finished, the release flag still holds it.
+    // Set 1 is complete but Set 2 has not opened Mastery yet.
     (api.getProgress as any).mockResolvedValue({
       progress: STEM_SET_1_IDS.map((activityId) => ({
         activityId,
@@ -337,7 +337,7 @@ describe("Modules page — guided choice wiring", () => {
   it("#900: assignments cannot expose hidden, unpublished, wrong-grade or specialty content", async () => {
     const records = [
       catalogRecord(BOUNCE, "Bounce Buds"),
-      catalogRecord(TRACK, "Hidden Track"),
+      catalogRecord("k2-stem-sequencing", "Archived module"),
       { ...catalogRecord(MAZE, "Wrong Grade"), level: "G3-5" },
       { ...catalogRecord(GOTCHA, "Unpublished"), published: false },
       catalogRecord("stem-1-intro", "Specialty Only"),
@@ -348,7 +348,7 @@ describe("Modules page — guided choice wiring", () => {
     );
     await renderPage();
     for (const title of [
-      "Hidden Track",
+      "Archived module",
       "Wrong Grade",
       "Unpublished",
       "Specialty Only",

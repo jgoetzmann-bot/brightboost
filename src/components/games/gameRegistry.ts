@@ -1,5 +1,12 @@
 import { lazy, type ComponentType } from "react";
 import type { GameResult } from "./shared/GameShell";
+import type { Band, FieldReport } from "@shared/progression/reedlight";
+export type ReedlightCompletion = {
+  gameKey: "reedlight_expedition";
+  reedlightBand: Band;
+  reedlightReport: FieldReport;
+};
+const ReedlightActivity = lazy(() => import("./reedlight/ReedlightActivity"));
 const BioTrailActivity = lazy(() => import("./BioTrailActivity"));
 const QubitCoveActivity = lazy(() => import("./QubitCoveActivity"));
 const SparBotsActivity = lazy(() => import("./SparBotsActivity"));
@@ -23,6 +30,17 @@ const GreatWorkActivity = lazy(() => import("./greatWork/GreatWorkActivity"));
 const TrackMakerGame = lazy(() => import("./TrackMakerGame"));
 const EchoAvenueGame = lazy(() => import("./echoAvenue/EchoAvenueGame"));
 
+const WaterworksActivity = lazy(() =>
+  import("./MasteryLabActivity").then((m) => ({
+    default: m.WaterworksActivity,
+  })),
+);
+const BiomeBuddyActivity = lazy(() =>
+  import("./MasteryLabActivity").then((m) => ({
+    default: m.BiomeBuddyActivity,
+  })),
+);
+
 export type ActivityFinishResult = void | boolean | Promise<void | boolean>;
 export type StudioCompletion = {
   gameKey: "great_work";
@@ -31,7 +49,9 @@ export type StudioCompletion = {
 
 type GameProps = {
   config?: any;
-  onComplete?: (result: GameResult | StudioCompletion) => ActivityFinishResult;
+  onComplete?: (
+    result: GameResult | StudioCompletion | ReedlightCompletion,
+  ) => ActivityFinishResult;
 };
 
 /**
@@ -59,12 +79,15 @@ export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
   // Advanced games are independently gated by server specialty state.
   qubit_cove: QubitCoveActivity,
   biotrail: BioTrailActivity,
+  reedlight_expedition: ReedlightActivity,
   sparbots: SparBotsActivity,
 
   // ── Set 3 keys ──
   great_work: GreatWorkActivity,
-  track_maker: TrackMakerGame, // "Boost Track Builder" (Set 3, gated)
-  echo_avenue: EchoAvenueGame, // "Echo Avenue" (Set 3, gated)
+  waterworks: WaterworksActivity,
+  biome_buddy: BiomeBuddyActivity,
+  track_maker: TrackMakerGame, // "Boost Track Builder" (Set 3)
+  echo_avenue: EchoAvenueGame, // "Echo Avenue" (Set 3)
 
   // ── Legacy / alias keys → same implementations ──
   sequence_drag_drop: BoostPathPlannerGame,

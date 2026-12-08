@@ -15,6 +15,8 @@ import {
 // emitted artifact of the `file:../shared` dependency, never a hand copy.
 import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
 
+import { BIOTRAIL_ACTIVITY_ID } from "@brightboost/greatwork-engine/dist/progression/advanced";
+
 const router = Router();
 
 // Read-only status: progression comes from the authenticated student's records.
@@ -37,6 +39,7 @@ router.get("/avatar/specialty-status", requireAuth, async (req, res) => {
       unlocked: completed === STEM_SET_3_IDS.length,
       completed,
       required: STEM_SET_3_IDS.length,
+      biotrailCompleted: ids.has(BIOTRAIL_ACTIVITY_ID),
       specialty: avatar?.stage === "SPECIALIZED" ? avatar.archetype : null,
     });
   } catch (error) {

@@ -395,3 +395,13 @@
     animation: none !important;
   }
 }
+
+@media (min-width: 769px) {
+  .specialty-hub:has(.specialty-reedlight) .specialty-field-note {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .specialty-reedlight {
+    grid-column: 1;
+  }
+}

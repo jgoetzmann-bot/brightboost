@@ -14,6 +14,7 @@ const {
 let prisma = null;
 
 const { seedAdvanced } = require("./seedAdvanced.cjs");
+const { seedMasteryLabs } = require("./seedMasteryLabs.cjs");
 const { seedGreatWork } = require("./seedGreatWork.cjs");
 
 async function main() {
@@ -2443,9 +2444,7 @@ async function main() {
   }
 
   // ---------------------------------------------------------------------
-  // SET 3 — Mastery ("mastery through making"; game 1 only, GATED from
-  // students via HIDDEN_MODULE_SLUGS in src/constants/stemSets.ts — the
-  // module is seeded + published so ungating is a one-line frontend change).
+  // SET 3 — Mastery: Boost Track Builder and Echo Avenue have story/quiz lessons.
   // ---------------------------------------------------------------------
   const set3Modules = [
     {
@@ -2827,11 +2826,7 @@ async function main() {
       });
     }
 
-    console.log(
-      "Seeded Set 3 module:",
-      s3.slug,
-      "(story + game + quiz — gated)",
-    );
+    console.log("Seeded Set 3 module:", s3.slug, "(story + game + quiz)");
   }
 
   console.log("Seeding units...");
@@ -4158,12 +4153,19 @@ async function main() {
       e.message,
     );
   }
-  const curriculumOwner = await prisma.user.findFirst({
-    where: { role: "TEACHER" },
-    select: { id: true },
-  });
-  if (curriculumOwner) await seedAdvanced(prisma, curriculumOwner.id);
+  await seedAdvanced(prisma, teacher.id);
   await seedGreatWork(prisma, teacher.id);
+  await seedMasteryLabs(prisma, teacher.id);
+  // The same catalog materialization runs after published modules exist on a fresh seed.
+  await prisma.$executeRawUnsafe(
+    require("node:fs").readFileSync(
+      require("node:path").join(
+        __dirname,
+        "migrations/20261208190000_grade35_core_game_catalog/migration.sql",
+      ),
+      "utf8",
+    ),
+  );
 }
 
 main()

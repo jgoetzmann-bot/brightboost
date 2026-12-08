@@ -1,4 +1,10 @@
 import { parseSpecialtyStatus, SPECIALTY_UPDATED } from "@/lib/specialty";
+import { BIOTRAIL_ACTIVITY_ID } from "@shared/progression/advanced";
+import type {
+  FieldReport,
+  Condition,
+  Band,
+} from "@shared/progression/reedlight";
 import { STEM_SET_3_IDS } from "@shared/progression/stemSetIds";
 // src/services/api.ts
 import { useCallback, useMemo } from "react";
@@ -538,6 +544,15 @@ export const api = {
     }
   },
 
+  getReedlightJournal: async (
+    signal: AbortSignal,
+  ): Promise<{ gradeBand: Band; completedConditions: Condition[] }> =>
+    readApiJson(
+      await fetch(join(API_BASE, "/progress/reedlight/journal"), {
+        headers: getHeaders(),
+        signal,
+      }),
+    ),
   completeActivity: async (data: {
     attemptId?: string;
     gradeBand?: "k2" | "g3_5";
@@ -552,6 +567,7 @@ export const api = {
       streakMax?: number;
       roundsCompleted?: number;
       gameSpecific?: unknown;
+      reedlightReport?: FieldReport;
       greatWorkSave?: { id: string; revision: number };
       accuracy?: number;
     };
@@ -567,7 +583,10 @@ export const api = {
         extractErrorMessage(body) || `Request failed: ${res.status}`,
       );
     }
-    if ((STEM_SET_3_IDS as readonly string[]).includes(data.activityId))
+    if (
+      data.activityId === BIOTRAIL_ACTIVITY_ID ||
+      (STEM_SET_3_IDS as readonly string[]).includes(data.activityId)
+    )
       window.dispatchEvent(new Event(SPECIALTY_UPDATED));
     return body;
   },

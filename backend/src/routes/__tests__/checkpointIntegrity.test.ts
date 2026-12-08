@@ -5,7 +5,6 @@ import {
   BIOTRAIL_LESSON_ID,
   BIOTRAIL_SLUG,
 } from "@brightboost/greatwork-engine/dist/progression/advanced";
-import { STEM_SET_3_PLACEHOLDER_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
 
 /**
  * #876 (PROG-01) — the two progress writers share one curriculum guard.
@@ -180,9 +179,9 @@ describe("#876 — POST /progress/checkpoint never completes", () => {
     expect(prismaMock.progress.upsert).not.toHaveBeenCalled();
   });
 
-  it("CK-2: a reserved Set 3 placeholder id has no Activity row and answers 404", async () => {
+  it("CK-2: a retired Set 3 placeholder id has no Activity row and answers 404", async () => {
     prismaMock.activity.findUnique.mockResolvedValue(null);
-    for (const id of STEM_SET_3_PLACEHOLDER_IDS) {
+    for (const id of ["set3-game-4", "set3-game-5"]) {
       const res = await checkpoint({ activityId: id });
       expect(res.status, id).toBe(404);
     }

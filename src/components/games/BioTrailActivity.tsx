@@ -34,7 +34,7 @@ export default function BioTrailActivity({
   return (
     <Suspense fallback={<p role="status">{t("specialty.loading")}</p>}>
       <BioTrailGame
-        key={user.id}
+        key={JSON.stringify([user.id, config?.gradeBand === "g3_5"])}
         config={config}
         storageScope={user.id}
         onComplete={onComplete}

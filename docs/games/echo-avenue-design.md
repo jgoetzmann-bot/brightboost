@@ -5,7 +5,7 @@
 > rulings and hardware-test additions kept as the clearly-marked delta layer (§11). Where the earlier
 > repo transcription had drifted from the source, the source won (K–2 opening pads, Watch-the-Take
 > actions, Reflect wording, cover pose at share) — and the code was aligned in the same commit.
-> Lands against #676 (Set 3 "Mastery"), slot **`set3-game-3`**. Bar: `docs/design-principles.md`.
+> Echo Avenue is the third visible Set 3 (Mastery) game, activity **`echo-avenue`**. Bar: `docs/design-principles.md`.
 
 ## 1. Concept
 
@@ -167,8 +167,7 @@ Replacing the source's open questions Q1–Q7:
 5. **Q5 grades 6–8:** documented future mode (§7 column); build K–2 Guided + 3–5 only.
 6. **Q6 gallery encouragement:** follows the **existing** gallery pattern (adult-only curated
    encouragement, existing visible counter) — no Echo-specific fork.
-7. **Q7 placement:** slot **`set3-game-3`** (slot 1 = Track Builder #691; slot 2 reserved for the
-   machine game; Waterworks placement deferred per #692).
+7. **Q7 placement:** Echo Avenue follows Boost Track Builder and The Great Work in Set 3. Waterworks and Biome Buddy follow Echo Avenue.
 
 Hardware-test additions: the §4 hedge; AudioContext pre-warm on Start-screen first interaction
 (tested); the `/dev/echo-spike` route stays through the build as the audio regression harness.

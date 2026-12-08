@@ -6,7 +6,7 @@ import { runTag, bindTestDatabase } from "../../__tests__/helpers/testDb";
 /**
  * #876 (PROG-01) — the audit's reproduction, against a real PostgreSQL.
  *
- * The audit checkpointed the five Set 3 ids (three of which are reserved
+ * At the time, the audit checkpointed five Set 3 ids (including then-reserved
  * placeholders with no Activity row) as `completed: true`, then read the
  * specialty status as unlocked 5/5 and selected BIOTECH. Pre-fix main answers
  * 200 five times and the specialty gate opens; post-fix nothing is written,
@@ -159,8 +159,8 @@ describe.skipIf(!dbUrl)("#876 checkpoint integrity (real PostgreSQL)", () => {
         });
       expect(res.status, activityId).toBe(400);
     }
-    // Without the flag the placeholders are still not activities.
-    for (const activityId of STEM_SET_3_IDS) {
+    // Retired placeholder IDs still have no activity rows.
+    for (const activityId of ["set3-game-4", "set3-game-5"]) {
       const res = await request(app)
         .post("/api/progress/checkpoint")
         .set(asStudent())

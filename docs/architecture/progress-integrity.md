@@ -52,10 +52,7 @@ schema is separate work (see #876).
 - **Teacher assignments may target any module.** The assignment surface applies
   no visibility rules (#856); completion still goes through complete-activity
   and its checks.
-- **The five-slot Set 3 gate and its reserved placeholders are unchanged.**
-  `set3-game-2`, `set3-game-4` and `set3-game-5` have no Activity row, so no
-  writer can produce a row for them; specialization stays locked until each
-  placeholder is replaced by a shipped game (`shared/progression/stemSetIds.ts`).
+- **All five Set 3 games have published activity IDs.** Boost Track Builder, The Great Work, Echo Avenue, Waterworks, and Biome Buddy count toward Mastery. Completing all five unlocks specialty choice. A specialty activity never fills a core slot. See `shared/progression/stemSetIds.ts`.
 
 ## The reward transaction and its locks (#877 / #878)
 

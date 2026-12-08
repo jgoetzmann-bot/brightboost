@@ -197,7 +197,7 @@ describe("SparBots coaching journey", () => {
   });
   it("shows unknown-clue coaching once, keeps the example only on request, and respects the injected band", () => {
     const draft = { ...newDraft(), cards: referenceCards(0).slice(2) };
-    localStorage.setItem(storageKey("coach"), serializeDraft(draft));
+    localStorage.setItem(storageKey("coach", true), serializeDraft(draft));
     render(
       <SparBotsGame storageScope="coach" config={{ gradeBand: "g3_5" }} />,
     );
@@ -207,6 +207,25 @@ describe("SparBots coaching journey", () => {
       click("Tap");
       click("Toss this card");
     }
+    expect(
+      screen.getByRole("button", { name: "Train & watch" }),
+    ).toBeDisabled();
+    const forecast = screen.getByRole("group", {
+      name: en.upperGames.bot.predict,
+    });
+    fireEvent.click(within(forecast).getByRole("button", { name: "Pose" }));
+    click("Run both tests");
+    expect(
+      screen.getByText("Pose: 3/9 correct. Light: 3/9 correct."),
+    ).toBeVisible();
+    const claim = screen.getByRole("group", {
+      name: en.upperGames.bot.conclude,
+    });
+    fireEvent.click(within(claim).getByRole("button", { name: "Light" }));
+    expect(
+      screen.getByRole("button", { name: "Train & watch" }),
+    ).toBeDisabled();
+    fireEvent.click(within(claim).getByRole("button", { name: "A tie" }));
     click("Train & watch");
     expect(
       screen.getByRole("meter", { name: "Your bot’s sparks" }),
@@ -217,14 +236,14 @@ describe("SparBots coaching journey", () => {
         screen.getByRole("list", { name: en.sparbots.decisionPath }),
       ).getByText(en.sparbots.coachPick),
     ).toBeVisible();
-    const beforeReplay = localStorage.getItem(storageKey("coach"));
+    const beforeReplay = localStorage.getItem(storageKey("coach", true));
     const sparks = screen.getByRole("meter", { name: "Your bot’s sparks" });
     expect(sparks).toHaveAttribute("value", "1");
     click("Watch again");
     click("Watch again");
     expect(sparks).toHaveAttribute("value", "1");
     expect(screen.getByText("Replay · Beat 1")).toBeVisible();
-    expect(localStorage.getItem(storageKey("coach"))).toBe(beforeReplay);
+    expect(localStorage.getItem(storageKey("coach", true))).toBe(beforeReplay);
     expect(
       screen.getByRole("button", { name: "Let my bot choose" }),
     ).toBeDisabled();
@@ -235,7 +254,7 @@ describe("SparBots coaching journey", () => {
     click("Pause in Coach’s Corner");
     click("Save my version");
     expect(
-      parseDraft(localStorage.getItem(storageKey("coach")))?.cards.at(-1)
+      parseDraft(localStorage.getItem(storageKey("coach", true)))?.cards.at(-1)
         ?.source,
     ).toBe("coach");
   });

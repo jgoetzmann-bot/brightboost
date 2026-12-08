@@ -49,7 +49,7 @@ const prismaMock = vi.hoisted(() => ({
 
 vi.mock("../../utils/prisma", () => ({ default: prismaMock }));
 
-const REPO_ROOT = process.cwd();
+const REPO_ROOT = path.resolve(__dirname, "../../../..");
 const BACKEND_DIR = path.join(REPO_ROOT, "backend");
 const TSC_BIN = path.join(
   BACKEND_DIR,
@@ -73,16 +73,13 @@ let app: typeof import("../../server").default;
 let STEM_SET_1_IDS: Canon["STEM_SET_1_IDS"];
 let STEM_SET_2_IDS: Canon["STEM_SET_2_IDS"];
 let STEM_SET_3_IDS: Canon["STEM_SET_3_IDS"];
-let STEM_SET_3_PLACEHOLDER_IDS: Canon["STEM_SET_3_PLACEHOLDER_IDS"];
 /** The IDs a student can actually earn today: every seeded Set 1/2/3 activity. */
 let ALL_REAL_SEEDED_IDS: string[];
 
 // Fail loudly on a bad environment — never skip (G-017).
 beforeAll(async () => {
   if (!existsSync(BACKEND_DIR)) {
-    throw new Error(
-      `Expected repo root as cwd; got "${REPO_ROOT}". Run Vitest from the repo root.`,
-    );
+    throw new Error(`Cannot find the backend directory under "${REPO_ROOT}".`);
   }
   if (!existsSync(PKG_LINK)) {
     throw new Error(
@@ -104,11 +101,10 @@ beforeAll(async () => {
   STEM_SET_1_IDS = canon.STEM_SET_1_IDS;
   STEM_SET_2_IDS = canon.STEM_SET_2_IDS;
   STEM_SET_3_IDS = canon.STEM_SET_3_IDS;
-  STEM_SET_3_PLACEHOLDER_IDS = canon.STEM_SET_3_PLACEHOLDER_IDS;
   ALL_REAL_SEEDED_IDS = [
     ...STEM_SET_1_IDS,
     ...STEM_SET_2_IDS,
-    ...STEM_SET_3_IDS.filter((id) => !canon.isStemSet3Placeholder(id)),
+    ...STEM_SET_3_IDS,
   ];
   app = (await import("../../server")).default;
 }, 60_000);
@@ -213,18 +209,18 @@ describe("POST /avatar/select-archetype — Set 3 specialization gate (#855)", (
     }
   });
 
-  // Designed behavior (#676): Set 3 still holds reserved placeholder slots, so
-  // no student can satisfy the gate today even with every real game finished.
-  // This is intentional and must stay pinned — it is NOT the #855 defect.
-  // Deliberate forcing function: replacing a placeholder with a real game MUST
-  // visit this test (and the sibling pins below and in stemSets.test.ts).
-  it("remains unsatisfiable today: every real seeded activity is still not enough", async () => {
-    expect(STEM_SET_3_PLACEHOLDER_IDS.length).toBeGreaterThan(0);
+  it("opens for the five released games; a specialty game cannot fill a missing slot", async () => {
+    for (const missing of ["waterworks", "biome-buddy"]) {
+      armCompleted([
+        ...ALL_REAL_SEEDED_IDS.filter((id) => id !== missing),
+        "sparbots",
+        "biotrail",
+        "qubit_cove",
+      ]);
+      expect((await selectArchetype()).status).toBe(403);
+    }
     armCompleted(ALL_REAL_SEEDED_IDS);
-
-    const res = await selectArchetype();
-
-    expect(res.status).toBe(403);
+    expect((await selectArchetype()).status).toBe(200);
   });
 
   it("ignores unknown/stale completion rows rather than being confused by them", async () => {
@@ -259,12 +255,13 @@ describe("GET /student/stats — specialtyProgress counts real IDs (#855)", () =
   }
 
   it("counts each real seeded Set 3 activity", async () => {
-    const realSet3 = STEM_SET_3_IDS.filter(
-      (id) => !(STEM_SET_3_PLACEHOLDER_IDS as readonly string[]).includes(id),
-    );
-    // Deliberate forcing function: shipping a new Set 3 game MUST visit this
-    // literal, so the real-vs-placeholder split can never go stale silently.
-    expect(realSet3).toEqual(["track-maker", "great-work", "echo-avenue"]);
+    const realSet3 = [
+      "track-maker",
+      "great-work",
+      "echo-avenue",
+      "waterworks",
+      "biome-buddy",
+    ];
     armCompleted(realSet3);
 
     const progress = await getStats();
@@ -272,7 +269,7 @@ describe("GET /student/stats — specialtyProgress counts real IDs (#855)", () =
     expect(progress.set3).toEqual({
       current: realSet3.length,
       target: STEM_SET_3_IDS.length,
-      complete: false,
+      complete: true,
     });
   });
 

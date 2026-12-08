@@ -165,5 +165,49 @@ async function seedAdvanced(prisma, teacherId) {
     update: coveActivityData,
     create: { id: "qubit_cove", ...coveActivityData },
   });
+  const reedlightDetails = {
+    title: "Reedlight Expedition",
+    description:
+      "Compare two marsh windows and use matched observations to explain what changed.",
+    level: "K-2",
+    published: true,
+  };
+  const reedlight = await prisma.module.upsert({
+    where: { slug: "advanced-biotech-reedlight" },
+    update: reedlightDetails,
+    create: { slug: "advanced-biotech-reedlight", ...reedlightDetails },
+  });
+  const reedlightUnitData = {
+    moduleId: reedlight.id,
+    title: "Reedlight Marsh",
+    order: 1,
+  };
+  const reedlightUnit = await prisma.unit.upsert({
+    where: { id: "reedlight-marsh" },
+    update: reedlightUnitData,
+    create: { id: "reedlight-marsh", teacherId, ...reedlightUnitData },
+  });
+  const reedlightLessonData = {
+    unitId: reedlightUnit.id,
+    title: "Siltglass Dock",
+    order: 1,
+  };
+  const reedlightLesson = await prisma.lesson.upsert({
+    where: { id: "reedlight-siltglass-dock" },
+    update: reedlightLessonData,
+    create: { id: "reedlight-siltglass-dock", ...reedlightLessonData },
+  });
+  const reedlightActivityData = {
+    lessonId: reedlightLesson.id,
+    title: reedlightDetails.title,
+    kind: "INTERACT",
+    order: 1,
+    content: JSON.stringify({ gameKey: "reedlight_expedition" }),
+  };
+  await prisma.activity.upsert({
+    where: { id: "reedlight-expedition" },
+    update: reedlightActivityData,
+    create: { id: "reedlight-expedition", ...reedlightActivityData },
+  });
 }
 module.exports = { seedAdvanced };

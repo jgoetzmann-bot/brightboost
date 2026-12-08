@@ -21,6 +21,7 @@ import {
 import {
   SPECIALTIES,
   BIOTRAIL_PATH,
+  REEDLIGHT_PATH,
   SPARBOTS_PATH,
   QUBIT_COVE_PATH,
   type Specialty,
@@ -215,6 +216,31 @@ export function SpecialtyExperience({
               </Link>
             )}
           </div>
+          {active === "BIOTECH" && !onPlay && (
+            <section className="specialty-mission specialty-reedlight">
+              <p className="specialty-eyebrow">
+                {t("specialty.reedlight.second")}
+              </p>
+              <h2>{t("specialty.reedlight.title")}</h2>
+              <p>{t("specialty.reedlight.description")}</p>
+              {data.biotrailCompleted ? (
+                <Link
+                  className={`${buttonVariants()} specialty-primary`}
+                  to={REEDLIGHT_PATH}
+                >
+                  {t("specialty.play", {
+                    title: t("specialty.reedlight.title"),
+                  })}
+                  <ArrowRight size={19} />
+                </Link>
+              ) : (
+                <p className="specialty-badge">
+                  <LockKeyhole size={18} />
+                  {t("specialty.reedlight.locked")}
+                </p>
+              )}
+            </section>
+          )}
           <aside className="specialty-field-note">
             <Telescope size={34} />
             <h3>{t("specialty.fieldNote")}</h3>

@@ -27,6 +27,7 @@ import {
   type Tool,
 } from "./model";
 import { Field } from "./Field";
+import FieldStudy from "./FieldStudy";
 import "./biotrail.css";
 type Props = {
   config?: { gradeBand?: string };
@@ -39,7 +40,10 @@ export default function BioTrailGame({
   onComplete,
 }: Props) {
   const { t } = useTranslation();
-  const key = `brightboost:biotrail:v1:${storageScope}`;
+  const older = config?.gradeBand === "g3_5";
+  const key = older
+    ? `brightboost:biotrail:g35:v1:${storageScope}`
+    : `brightboost:biotrail:v1:${storageScope}`;
   const [build, setBuild] = useState<Build>(() => {
     try {
       return parseBuild(localStorage.getItem(key)) ?? { ...STARTER };
@@ -48,7 +52,7 @@ export default function BioTrailGame({
     }
   });
   const [screen, setScreen] = useState<
-    "map" | "workshop" | "field" | "observations" | "result" | "keep"
+    "map" | "workshop" | "field" | "observations" | "study" | "result" | "keep"
   >("map");
   const [island, setIsland] = useState<IslandId>("meadow");
   const [assisted, setAssisted] = useState(false);
@@ -60,7 +64,10 @@ export default function BioTrailGame({
   const [finished, setFinished] = useState(false);
   const effects = useReducedGameEffects();
   const level = LEVELS[island];
-  const older = config?.gradeBand === "g3_5";
+  function reviewField() {
+    if (older) setScreen("study");
+    else fieldComplete();
+  }
   function keep(next: Build = build) {
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -324,7 +331,7 @@ export default function BioTrailGame({
           level={level}
           tool={build.tool}
           reduced={effects.reducedEffects}
-          onFinish={fieldComplete}
+          onFinish={reviewField}
           onEdit={() => setScreen("workshop")}
         />
       )}
@@ -359,7 +366,7 @@ export default function BioTrailGame({
               onClick={() =>
                 observation < level.observations.length - 1
                   ? setObservation(observation + 1)
-                  : fieldComplete()
+                  : reviewField()
               }
             >
               {t(
@@ -371,6 +378,9 @@ export default function BioTrailGame({
             </Button>
           </div>
         </section>
+      )}
+      {screen === "study" && (
+        <FieldStudy key={island} island={island} onDone={fieldComplete} />
       )}
       {screen === "result" && (
         <section className="biotrail-result">

@@ -46,6 +46,7 @@ describe("GET specialty status", () => {
       completed: 2,
       required: 5,
       specialty: null,
+      biotrailCompleted: false,
     });
     expect(mocks.progress.findMany).toHaveBeenCalledWith({
       where: { studentId: "learner", status: "COMPLETED" },
@@ -54,7 +55,7 @@ describe("GET specialty status", () => {
   });
   it("opens only after every canonical game and returns the saved specialty", async () => {
     mocks.progress.findMany.mockResolvedValue(
-      STEM_SET_3_IDS.map((activityId) => ({ activityId })),
+      [...STEM_SET_3_IDS, "biotrail"].map((activityId) => ({ activityId })),
     );
     mocks.avatar.findUnique.mockResolvedValue({
       stage: "SPECIALIZED",
@@ -68,6 +69,7 @@ describe("GET specialty status", () => {
       completed: 5,
       required: 5,
       specialty: "BIOTECH",
+      biotrailCompleted: true,
     });
   });
   it("reports an infrastructure failure as an error", async () => {

@@ -12,6 +12,7 @@ import {
 import type { GameResult } from "../shared/GameShell";
 import { useReducedGameEffects } from "../shared/useReducedGameEffects";
 import CardBench from "./CardBench";
+import TestBench from "./TestBench";
 import { Bot, Light, MoveMark } from "./Bot";
 import SparringArena from "./SparringArena";
 import {
@@ -63,15 +64,24 @@ type Props = {
 
 // The keyed inner game also isolates drafts when a preview/test changes students.
 export default function SparBotsGame(props: Props) {
-  return <Game key={props.storageScope} {...props} />;
+  return (
+    <Game
+      key={JSON.stringify([
+        props.storageScope,
+        props.config?.gradeBand === "g3_5",
+      ])}
+      {...props}
+    />
+  );
 }
 function Game({ config, storageScope, onComplete }: Props) {
   const { t } = useTranslation();
+  const upper = config?.gradeBand === "g3_5";
+  const draftKey = storageKey(storageScope, upper);
+  const [tested, setTested] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(() => {
     try {
-      return (
-        parseDraft(localStorage.getItem(storageKey(storageScope))) ?? newDraft()
-      );
+      return parseDraft(localStorage.getItem(draftKey)) ?? newDraft();
     } catch {
       return newDraft();
     }
@@ -96,7 +106,12 @@ function Game({ config, storageScope, onComplete }: Props) {
   const [finishReplay, setFinishReplay] = useState(0);
   const finishLatch = useRef(false);
   const effects = useReducedGameEffects();
-  const target = config?.gradeBand === "g3_5" ? 5 : 3;
+  const target = upper ? 5 : 3;
+  const deckKey = JSON.stringify([
+    draft.cards.map(({ pose, light, move }) => [pose, light, move]),
+    draft.floor,
+    round.index,
+  ]);
   const floor = draft.floor as Floor;
   const partner = t(`sparbots.partners.${FLOORS[floor].partner}`);
   const name = t("sparbots.botName", {
@@ -117,7 +132,7 @@ function Game({ config, storageScope, onComplete }: Props) {
   }
   function keep(next = draft): boolean {
     try {
-      localStorage.setItem(storageKey(storageScope), serializeDraft(next));
+      localStorage.setItem(draftKey, serializeDraft(next));
       setSaved(next);
       setSaveState("saved");
       return true;
@@ -510,10 +525,19 @@ function Game({ config, storageScope, onComplete }: Props) {
               {trace(last)}
             </details>
           )}
+          {upper && !editing && (
+            <TestBench
+              key={deckKey}
+              draft={draft}
+              round={round.index}
+              done={tested === deckKey}
+              onDone={() => setTested(deckKey)}
+            />
+          )}
           <div className="sparbots-actions">
             <button
               className="sparbots-primary"
-              disabled={editing}
+              disabled={editing || (upper && tested !== deckKey)}
               onClick={() => {
                 setRound(newRound(round.index));
                 setCoachCard(false);

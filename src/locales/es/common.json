@@ -928,8 +928,6 @@
     "set3Label": "Conjunto 3",
     "set3LockedMessage": "Completa los juegos STEM del conjunto 2 para desbloquear el conjunto de dominio.",
     "set3LockedToastTitle": "El conjunto 3 está bloqueado",
-    "set3ComingSoon": "Conjunto 3: Dominio — Próximamente",
-    "set3ComingSoonDesc": "Estamos preparando nuevos retos. ¡Vuelve pronto!",
     "soon": "Próximamente"
   },
   "nav": {
@@ -2176,7 +2174,8 @@
       "inDevelopment": "En desarrollo",
       "foundationDesc": "Introducciones a las ideas STEM con mucha estructura y apoyo. Cada actividad guía a los niños paso a paso.",
       "explorationDesc": "Los niños predicen, planean, prueban, miden y revisan — con más espacio para tomar sus propias decisiones.",
-      "masteryDesc": "Experiencias centradas en crear, construidas alrededor de Imaginar → Crear → Jugar → Compartir → Reflexionar. Los niños hacen cosas propias."
+      "masteryDesc": "Experiencias centradas en crear, construidas alrededor de Imaginar → Crear → Jugar → Compartir → Reflexionar. Los niños hacen cosas propias.",
+      "afterExploration": "Se abre después de Exploración"
     },
     "role": {
       "title": "Tu papel: guía, no supervisor",
@@ -2672,6 +2671,21 @@
         "welcome": "Las grandes ideas nacen de pequeñas maravillas.",
         "question": "¿Qué pueden enseñar una hoja, una rana o una semilla a quien inventa?"
       }
+    },
+    "reedlight": {
+      "title": "Expedición Luz de Junco",
+      "second": "Biotecnología · Misión 2",
+      "description": "Compara dos ventanas del humedal y usa observaciones emparejadas para explicar qué cambió.",
+      "locked": "Termina BioTrail para abrir esta expedición.",
+      "back": "Volver a Biotecnología",
+      "loadError": "No se pudo cargar tu diario de campo. Inténtalo de nuevo.",
+      "enroll": "Esta misión es para estudiantes inscritos en una clase.",
+      "marsh": "Humedal Luz de Junco",
+      "dock": "Muelle Cristal de Limo",
+      "saving": "Guardando tu informe…",
+      "saveError": "No se guardó el informe. Tus observaciones siguen aquí. Inténtalo de nuevo.",
+      "preview": "Vista previa · sin crédito de clase",
+      "grade": "Grupo de grados"
     }
   },
   "biotrail": {
@@ -3454,5 +3468,75 @@
     "noRoster": "Esta clase aún no tiene estudiantes inscritos.",
     "error": "No se pudo cargar el progreso de la clase.",
     "loading": "Cargando el progreso de la clase…"
+  },
+  "masteryLab": {
+    "unavailable": "No hay actividades de Dominio disponibles en este catálogo.",
+    "waterGoal": "Construye un canal. Haz correr el agua hasta al menos un campo.",
+    "buddyGoal": "Cambia un rasgo o prueba otro hábitat. Pon a prueba a tu criatura y observa qué cambió.",
+    "ready": "Tu experimento está listo. Puedes seguir creando o terminar la actividad.",
+    "finish": "Terminar la actividad"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Construye una máquina que repita su tarea. Predice qué hará el brazo después de soltar la primera gota y prueba tu programa.",
+      "title": "El viaje de vuelta: entrega tres gotas",
+      "hint": "Avanza paso a paso. Después de soltar la gota, vuelve a girar el brazo hacia el agua. ¿Qué instrucción hará que la secuencia empiece de nuevo?",
+      "reflect": "Entregaste tres gotas. ¿Qué dos instrucciones permitieron que el mismo brazo hiciera otro viaje?",
+      "steps": "Toca un paso para cambiarlo o usa el espacio vacío para añadir otro. Compara un solo viaje con uno que se repite."
+    },
+    "track": {
+      "title": "Cuaderno de diseño de pistas",
+      "method": "Haz un recorrido para medir tu pista. Cambia una sección, predice la longitud y vuelve a probarla. Cuenta solo las casillas por las que pasa la moto.",
+      "first": "Primer recorrido: {{tiles}} casillas, {{bends}} curvas, {{spinOuts}} derrapes.",
+      "next": "Nuevo recorrido: {{tiles}} casillas, {{bends}} curvas, {{spinOuts}} derrapes.",
+      "predict": "¿Cómo será la nueva ruta en comparación con la primera?",
+      "choices": {
+        "shorter": "Más corta",
+        "same": "Igual de larga",
+        "longer": "Más larga"
+      },
+      "unchanged": "La moto siguió la misma ruta. Mueve una pieza conectada o prueba otro diseño.",
+      "result": "Longitud medida en comparación con el primer recorrido: {{change}}.",
+      "support": "Las medidas apoyan tu predicción. ¿Pueden dos rutas distintas tener la misma longitud?",
+      "revise": "Las medidas indican algo distinto. ¿Qué parte del nuevo diseño explica la diferencia?"
+    },
+    "trail": {
+      "title": "Prueba justa: dos herramientas, una plataforma",
+      "controls": "Usa el mismo punto de partida y mantén pulsado Saltar con ambas herramientas. Solo cambia la herramienta. Compara la altura máxima y el tiempo en el aire.",
+      "test": "Probar: {{tool}}",
+      "row": "{{tool}}: {{height}} unidades de altura; {{time}} segundos en el aire.",
+      "height": "La meta es alcanzar una cornisa alta. ¿Qué herramienta llegó más alto en esta prueba?",
+      "time": "Quieres pasar más tiempo en el aire. ¿Qué herramienta estuvo más tiempo sin tocar el suelo?",
+      "compare": "Compara las dos medidas que responden a la pregunta e inténtalo otra vez."
+    },
+    "bot": {
+      "title": "Banco de pruebas del bot",
+      "method": "Usa dos veces las mismas tarjetas de entrenamiento. En una ronda de prueba aparte, un bot observa la postura y el otro la luz. Los dos reciben las mismas nueve señales.",
+      "predict": "¿Qué pista crees que dará más respuestas correctas?",
+      "choices": {
+        "pose": "Postura",
+        "light": "Luz",
+        "tie": "Empate"
+      },
+      "test": "Ejecutar las dos pruebas",
+      "scores": "Postura: {{pose}}/{{total}} correctas. Luz: {{light}}/{{total}} correctas.",
+      "conclude": "¿Qué resultado muestran las puntuaciones de esta prueba?",
+      "retry": "Mira las dos puntuaciones. Si son iguales, hay empate.",
+      "done": "Prueba registrada. Ya puedes entrenar, o editar las tarjetas y volver a probar."
+    },
+    "cove": {
+      "goal": "En cada baliza, predice qué mostrará un cúbit recién preparado. Mide varios, cuenta los unos y explica qué resultados son posibles.",
+      "forecast": "Antes de medir, ¿qué predices para varias preparaciones nuevas?",
+      "recorded": "Tu predicción: {{forecast}}",
+      "count": "¿En qué fracción de tus {{total}} mediciones salió 1?",
+      "recount": "Cuenta los unos de la tira. El número de abajo es el total de mediciones.",
+      "tally": "{{ones}} unos y {{zeros}} ceros en {{total}} pruebas.",
+      "claim": "¿Qué puede mostrar otro cúbit preparado de la misma manera? Usa la preparación y tus datos.",
+      "claims": {
+        "zero": "Siempre 0 con esta preparación.",
+        "one": "Siempre 1 con esta preparación.",
+        "mix": "0 y 1 tienen la misma probabilidad. Una muestra pequeña no tiene por qué dividirse por igual."
+      }
+    }
   }
 }

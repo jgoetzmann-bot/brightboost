@@ -21,6 +21,7 @@ import {
   renderStudioName,
   starterStudioDraft,
   studioLevel,
+  UPPER_STUDIO_SLOTS,
 } from "@shared/greatwork-engine";
 import type { RunResult, StudioDraft } from "@shared/greatwork-engine";
 import { changeLanguage } from "@/i18n";
@@ -32,23 +33,32 @@ import "./studio.css";
 
 export interface GreatWorkStudioProps {
   shelf: StudioShelf;
+  band?: "k2" | "g3_5";
   guest?: boolean;
   onFinish?: (saved: {
     id: string;
     revision: number;
   }) => void | boolean | Promise<void | boolean>;
 }
-const config = resolveBandConfig("k2");
+
 export function GreatWorkStudio({
   shelf,
   guest = false,
+  band = "k2",
   onFinish,
 }: GreatWorkStudioProps) {
   const { t, i18n } = useTranslation();
   const s = (key: string, vars?: Record<string, unknown>) =>
     t(`games.greatWork.studio.${key}`, vars);
   const language = i18n.resolvedLanguage || i18n.language || "en";
-  const [draft, setDraft] = useState(() => starterStudioDraft(language));
+  const [draft, setDraft] = useState(() =>
+    starterStudioDraft(language, band === "g3_5", band),
+  );
+  const editingBand = draft.band ?? "k2";
+  const config = {
+    ...resolveBandConfig(editingBand),
+    maxTapeSlots: editingBand === "g3_5" ? UPPER_STUDIO_SLOTS : 3,
+  };
   const [original, setOriginal] = useState(draft);
   const [current, setCurrent] = useState<SavedMachine | null>(null);
   const [rows, setRows] = useState<SavedMachine[]>([]);
@@ -94,7 +104,9 @@ export function GreatWorkStudio({
   }, [shelf, refresh, page]);
   const dirty = JSON.stringify(draft) !== JSON.stringify(original);
   const name = renderStudioName(draft.nameSeed, language);
-  const hasOutput = !!current?.lastRun.produced.some((p) => p.count > 0);
+  const hasOutput =
+    !!current?.lastRun.produced.some((p) => p.count > 0) &&
+    (current.content.levelKey !== "return-loop" || current.lastRun.solved);
   function setMachine(value: StudioDraft, row: SavedMachine | null) {
     setDraft(value);
     setOriginal(value);
@@ -113,7 +125,9 @@ export function GreatWorkStudio({
     else run();
   }
   function openNew(lesson = false) {
-    requestSwitch(() => setMachine(starterStudioDraft(language, lesson), null));
+    requestSwitch(() =>
+      setMachine(starterStudioDraft(language, lesson, band), null),
+    );
   }
   function edit(next: StudioDraft) {
     pendingCopyName.current = null;
@@ -242,7 +256,9 @@ export function GreatWorkStudio({
             <header className="gws-heading">
               <div>
                 <h1>{t("games.greatWork.title")}</h1>
-                <p>{s("intro")}</p>
+                <p>
+                  {band === "g3_5" ? t("upperGames.machine.intro") : s("intro")}
+                </p>
               </div>
               <button
                 type="button"
@@ -271,7 +287,7 @@ export function GreatWorkStudio({
                   </button>
                   <GreatWorkBuilder
                     key={session}
-                    band="k2"
+                    band={editingBand}
                     bandConfig={config}
                     program={draft.program}
                     onProgramChange={(program) => edit({ ...draft, program })}
@@ -291,6 +307,7 @@ export function GreatWorkStudio({
                 <StudioWorkbench
                   key={session}
                   draft={draft}
+                  config={config}
                   onChange={(program) => edit({ ...draft, program })}
                   onRun={ran}
                   editBoard={() => setLayout(true)}

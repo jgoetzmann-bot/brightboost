@@ -1,6 +1,6 @@
 # Set 3 · Game 1 — Track Maker & Rider (design doc)
 
-> Status: **design — pending approval.** No game code is written yet.
+> **Curriculum placement:** Boost Track Builder is the first visible Set 3 game. Students unlock it after Exploration.
 > Lands against #676 (Set 3 "Mastery": creation-first set). Bar: `docs/design-principles.md`.
 > Audience: K–2 primary (K–8 aware). Persists the kid's track as a `Creation` (`type: "race_track"`).
 
@@ -163,9 +163,7 @@ feedback; the backend validator is the security boundary and re-checks on every 
 
 ## 7. Slot, naming, and identifiers
 
-**Slot.** Takes the **`set3-game-1`** placeholder in `STEM_SET_3_IDS` (`src/constants/stemSets.ts`).
-Note a second Set 3 candidate — a **machine-programming game** — is in design by a teammate; it can take
-`set3-game-2`, and slots 3–5 remain open. I only claim slot 1 and leave the rest untouched.
+**Slot.** The first activity in Set 3 is `track-maker`. The remaining games are The Great Work, Echo Avenue, Waterworks, and Biome Buddy, in that order.
 
 **Identifiers** (following the three-name convention — game key `snake`, activity ID `kebab`, module slug
 `k2-stem-<kebab>`):
@@ -229,10 +227,8 @@ helpers in `stemSets.ts`).
 5. **Duplicate name** — **auto-suffix** (recommended) vs. gentle message?
 6. **Peer rides recorded?** — Data Dash treats peer plays as _for fun, not progress_. Recommend the same
    for track rides (rides don't post progress). OK?
-7. **Grade banding** — ship **K-2 first**, add the `g3_5` (bigger grid/more pieces) overlay in a later pass
-   (mirroring how Rhyme & Ride staged its band)? Or band in v1?
-8. **Visibility** (Phase C decision, flagged early) — when wired, make it student-visible immediately, or
-   gate it until Set 3 has more games / leads sign off?
+7. **Grade banding:** K–2 starts with a straight track; grades 3–5 starts with a rideable zigzag and a design notebook for predicting and comparing route length, bends, and spinouts. Both use the same grid.
+8. **Visibility (resolved):** Students see Boost Track Builder in Set 3; the usual Exploration prerequisite applies.
 
 ---
 

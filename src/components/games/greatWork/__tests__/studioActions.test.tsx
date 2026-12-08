@@ -77,3 +77,32 @@ describe("studio save and completion retries", () => {
     });
   });
 });
+
+it("starts the older class in Return Trip and finishes only a saved, working loop", async () => {
+  const finish = vi.fn().mockResolvedValue(true);
+  render(
+    <I18nextProvider i18n={i18n}>
+      <GreatWorkStudio
+        band="g3_5"
+        shelf={createStudioShelf({ mode: "guest" })}
+        onFinish={finish}
+      />
+    </I18nextProvider>,
+  );
+  const click = (name: string | RegExp) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  expect(
+    screen.getByText("The return trip: deliver three drops"),
+  ).toBeVisible();
+  click("Save machine");
+  await screen.findByText(/Saved .* to My Shelf/);
+  expect(screen.queryByRole("button", { name: "Finish activity" })).toBeNull();
+  click(/Arm 1, step 4/);
+  click("Turn left");
+  click(/Arm 1, step 5/);
+  click("Repeat");
+  click("Save machine");
+  const submit = await screen.findByRole("button", { name: "Finish activity" });
+  fireEvent.click(submit);
+  await waitFor(() => expect(finish).toHaveBeenCalledTimes(1));
+});

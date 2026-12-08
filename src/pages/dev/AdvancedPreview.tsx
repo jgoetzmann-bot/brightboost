@@ -1,5 +1,11 @@
 /** Developer-only product preview. No server calls or student progress mutations. */
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSearchParams } from "react-router-dom";
+import type { Band } from "@shared/progression/reedlight";
+const ReedlightGame = lazy(
+  () => import("@/components/games/reedlight/ReedlightGame"),
+);
 import { SpecialtyExperience } from "@/components/specialty/SpecialtyExperience";
 import BioTrailGame from "@/components/games/biotrail/BioTrailGame";
 import QubitCoveGame from "@/components/games/qubitCove/QubitCoveGame";
@@ -13,6 +19,44 @@ export default function AdvancedPreview() {
   const [specialty, setSpecialty] = useState<Specialty | null>(null);
   const [play, setPlay] = useState(false);
   const [locked, setLocked] = useState(false);
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const [band, setBand] = useState<Band>("k2");
+  if (
+    params.get("preview") === "reedlight" &&
+    user &&
+    ["teacher", "admin"].includes(user.role.toLowerCase())
+  )
+    return (
+      <main className="max-w-6xl mx-auto p-3">
+        <div className="flex flex-wrap gap-3 items-center my-3">
+          <strong>{t("specialty.reedlight.preview")}</strong>
+          <LanguageToggle />
+          <label>
+            {t("specialty.reedlight.grade")}{" "}
+            <select
+              value={band}
+              onChange={(e) =>
+                setBand(e.target.value === "g3_5" ? "g3_5" : "k2")
+              }
+            >
+              <option value="k2">K–2</option>
+              <option value="g3_5">3–5</option>
+            </select>
+          </label>
+        </div>
+        <Suspense fallback={<p role="status">{t("specialty.loading")}</p>}>
+          <ReedlightGame
+            key={band}
+            band={band}
+            scope={"staff-preview:" + user.id}
+            completed={[]}
+            preview
+            onReport={() => true}
+          />
+        </Suspense>
+      </main>
+    );
   return (
     <div className="min-h-screen bg-[#f6faf7] px-4 pb-12">
       <header className="max-w-6xl mx-auto flex flex-wrap gap-3 justify-between items-center py-4 border-b">

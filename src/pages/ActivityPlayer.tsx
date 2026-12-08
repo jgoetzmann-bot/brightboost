@@ -374,6 +374,8 @@ export default function ActivityPlayer() {
   };
 
   const handleComplete = async (result?: {
+    reedlightBand?: import("@shared/progression/reedlight").Band;
+    reedlightReport?: import("@shared/progression/reedlight").FieldReport;
     greatWorkSave?: { id: string; revision: number };
     gameKey?: string;
     score?: number;
@@ -395,14 +397,17 @@ export default function ActivityPlayer() {
     const completionSession = getPersonalBestSession();
     const timeSpentS = getTimeSpentS();
     try {
+      const { reedlightBand, ...payload } = result ?? {};
+      const fieldReport =
+        activityId === "reedlight-expedition" && !!payload.reedlightReport;
       const res = await api.completeActivity({
         moduleSlug: slug,
         attemptId: play.current.id,
-        gradeBand: play.current.band,
+        gradeBand: fieldReport ? reedlightBand : play.current.band,
         lessonId: String(lessonId),
         activityId: String(activityId),
         timeSpentS,
-        result,
+        result: result ? payload : undefined,
       });
       if (!isPersonalBestSessionCurrent(completionSession)) return false;
       // #640: trust the persisted record, not the value cached at first mount.
@@ -415,7 +420,12 @@ export default function ActivityPlayer() {
           completionSession,
         );
       }
-      setCompletionData(res);
+      // Keep the restored marsh and its map on screen after an accepted field report.
+      // A retry reuses the old receipt; the next investigation starts a new one.
+      if (fieldReport && play.current) {
+        play.current.id = newAttemptId();
+        completingRef.current = false;
+      } else setCompletionData(res);
       toast({
         title: t("activity.completed"),
         description: res.reward?.xpDelta

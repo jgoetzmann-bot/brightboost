@@ -1,5 +1,11 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import BioTrailGame from "../BioTrailGame";
 import en from "@/locales/en/common.json";
 vi.mock("react-i18next", () => ({
@@ -93,4 +99,46 @@ describe("BioTrail creative journey", () => {
       localStorage.getItem("brightboost:biotrail:v1:student-b"),
     ).toBeNull();
   });
+});
+
+it("requires a fair comparison on the upper field path before saving an island", () => {
+  localStorage.setItem(
+    "brightboost:biotrail:v1:older",
+    JSON.stringify({
+      version: 1,
+      name: "Younger build",
+      tool: "spring",
+      completed: ["meadow"],
+      reflection: "higher",
+    }),
+  );
+  render(<BioTrailGame storageScope="older" config={{ gradeBand: "g3_5" }} />);
+  const click = (name: RegExp | string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  click(/Sprout Meadow/);
+  expect(screen.getByLabelText("Give your suit a name")).toHaveValue("");
+  fireEvent.click(
+    screen.getByRole("radio", { name: en.biotrail.reflections.higher }),
+  );
+  fireEvent.click(screen.getByLabelText(/Untimed explorer mode/));
+  click("Test my design");
+  click("Next observation");
+  click("Next observation");
+  click("Keep this discovery");
+  click("Test Spring legs");
+  expect(
+    screen.queryByRole("group", { name: en.upperGames.trail.height }),
+  ).toBeNull();
+  click("Test Gliding wings");
+  const claim = screen.getByRole("group", { name: en.upperGames.trail.height });
+  fireEvent.click(within(claim).getByRole("button", { name: "Gliding wings" }));
+  expect(screen.getByText(en.upperGames.trail.compare)).toBeVisible();
+  fireEvent.click(within(claim).getByRole("button", { name: "Spring legs" }));
+  expect(
+    screen.getByRole("button", { name: "Choose my next island" }),
+  ).toBeVisible();
+  expect(
+    JSON.parse(localStorage.getItem("brightboost:biotrail:g35:v1:older")!)
+      .completed,
+  ).toEqual(["meadow"]);
 });

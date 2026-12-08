@@ -4,11 +4,14 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpecialty } from "@/contexts/SpecialtyContext";
 import { Button } from "@/components/ui/button";
+import { getGradeBand } from "./gradeBandContent";
 import type { GameResult } from "./shared/GameShell";
 const QubitCoveGame = lazy(() => import("./qubitCove/QubitCoveGame"));
 export default function QubitCoveActivity({
+  config,
   onComplete,
 }: {
+  config?: { gradeBand?: string };
   onComplete?: (result: GameResult) => void;
 }) {
   const { t } = useTranslation();
@@ -36,6 +39,7 @@ export default function QubitCoveActivity({
       <QubitCoveGame
         key={user.id}
         storageScope={user.id}
+        band={getGradeBand(config)}
         onComplete={onComplete}
       />
     </Suspense>

@@ -75,7 +75,10 @@ export function serializeDraft(draft: Draft): string {
   if (!parseDraft(raw)) throw new Error("Invalid SparBots draft");
   return raw;
 }
-export const storageKey = (scope: string) => `brightboost:sparbots:v1:${scope}`;
+export const storageKey = (scope: string, upper = false) =>
+  upper
+    ? `brightboost:sparbots:g35:v1:${scope}`
+    : `brightboost:sparbots:v1:${scope}`;
 
 /** Versioned integer mixer: every tie and tell is reproducible, never clock-based. */
 function seeded(seed: number): number {
@@ -195,6 +198,28 @@ export function decide(
         : "some",
     tied: choices.length > 1,
   };
+}
+/** Evaluate both feature choices on the same nine pose/light combinations.
+ * Predictions use the current examples only; the test never adds training cards. */
+export function evaluateClues(
+  cards: readonly Card[],
+  floor: Floor,
+  round: number,
+) {
+  const scores = { pose: 0, light: 0, total: 9 };
+  for (let i = 0; i < scores.total; i++) {
+    const test = tell(floor, round, i);
+    for (const clue of CLUES) {
+      const predicted = decide(
+        cards,
+        clue,
+        test,
+        FLOORS[floor].seed + i + round,
+      ).move;
+      if (outcome(predicted, test.move) === "bot") scores[clue]++;
+    }
+  }
+  return scores;
 }
 export type Beat = {
   signal: Signals & { move: Move };

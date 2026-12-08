@@ -48,7 +48,10 @@ describe("Advanced specialty policy", () => {
       required: 5,
       specialty: "BIOTECH",
     };
-    expect(parseSpecialtyStatus(valid)).toEqual(valid);
+    expect(parseSpecialtyStatus(valid)).toEqual({
+      ...valid,
+      biotrailCompleted: false,
+    });
     for (const invalid of [
       { ...valid, completed: 4 },
       { ...valid, specialty: "ADMIN" },

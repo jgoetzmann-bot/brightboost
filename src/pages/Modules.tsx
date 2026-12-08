@@ -12,9 +12,9 @@ import { AlertCircle } from "lucide-react";
 import { ActivityThumb } from "@/components/shared/ActivityThumb";
 import { ImageKey } from "@/theme/activityIllustrations";
 import { translateContentName } from "@/utils/localizedContent";
-import { BIOTRAIL_SLUG } from "@/lib/specialty";
 import {
   getStudentArchetype,
+  isSpecializationModuleSlug,
   resolveModuleAccess,
   type ModuleAccessTarget,
   isSet2ModuleSlug,
@@ -61,6 +61,8 @@ const MODULE_THUMBNAILS: Record<string, ImageKey> = {
   "k2-stem-track-maker": "type_game",
   "k2-stem-great-work": "type_game",
   "k2-stem-echo-avenue": "type_game",
+  "k2-stem-waterworks": "type_game",
+  "k2-stem-biome-buddy": "type_game",
   "stem-1-intro": "type_game",
 };
 
@@ -78,9 +80,9 @@ const MODULE_ORDER: Record<string, number> = {
   "k2-stem-fast-lane": 13,
   "k2-stem-qualify-tune-race": 14,
   // Set 3
-  "k2-stem-track-maker": 20,
-  "k2-stem-great-work": 21,
-  "k2-stem-echo-avenue": 22,
+  ...Object.fromEntries(
+    STEM_SET_3_IDS.map((id, i) => [`k2-stem-${id}`, 20 + i]),
+  ),
   // Legacy / hidden
   "k2-stem-sequencing": 90,
   // Specialization modules come after public content
@@ -103,11 +105,9 @@ const SLUG_TO_SET2_ID: Record<string, StemSet2GameId> = {
   "k2-stem-qualify-tune-race": "qualify-tune-race",
 };
 
-const SLUG_TO_SET3_ID: Record<string, StemSet3GameId> = {
-  "k2-stem-track-maker": "track-maker",
-  "k2-stem-great-work": "great-work",
-  "k2-stem-echo-avenue": "echo-avenue",
-};
+const SLUG_TO_SET3_ID: Record<string, StemSet3GameId> = Object.fromEntries(
+  STEM_SET_3_IDS.map((id) => [`k2-stem-${id}`, id]),
+);
 
 /**
  * The band guided choice resolves against on this page.
@@ -330,9 +330,10 @@ export default function Modules() {
         assignedModuleSlugs,
       });
 
-      // The catalog list, ordered but NOT pre-filtered: the resolver reports a
-      // reason for every refusal, which is the point of having one.
-      const candidates = [...all].sort(byCanonicalOrder);
+      // Specialty games have their own hub; keep classroom suggestions in the core curriculum.
+      const candidates = all
+        .filter((m) => !isSpecializationModuleSlug(m.slug))
+        .sort(byCanonicalOrder);
 
       // Continue runs the canonical scan (`scanForNextActivity`) with this
       // page's access policy, rather than growing a second opinion about what
@@ -402,7 +403,7 @@ export default function Modules() {
     (m) =>
       !isSet2ModuleSlug(m.slug) &&
       !isSet3ModuleSlug(m.slug) &&
-      m.slug !== BIOTRAIL_SLUG,
+      !isSpecializationModuleSlug(m.slug),
   );
   const set2Modules = modules.filter((m) => isSet2ModuleSlug(m.slug));
   const set3Modules = modules.filter((m) => isSet3ModuleSlug(m.slug));
@@ -670,15 +671,13 @@ export default function Modules() {
               <div className="flex items-center justify-center gap-2 text-slate-400 mb-2">
                 <Lock className="h-5 w-5" />
                 <span className="text-lg font-bold">
-                  {t("modules.set3ComingSoon", {
-                    defaultValue: "Set 3: Mastery — Coming Soon",
+                  {t("modules.set3Label", {
+                    defaultValue: "Set 3: Mastery",
                   })}
                 </span>
               </div>
               <p className="text-sm text-slate-400">
-                {t("modules.set3ComingSoonDesc", {
-                  defaultValue: "New challenges are being built. Stay tuned!",
-                })}
+                {t("masteryLab.unavailable")}
               </p>
             </div>
           )}

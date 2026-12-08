@@ -68,6 +68,20 @@ When a game is created or materially revised, reviewers should confirm that it:
 - has tests proving its supported band variants and K–2 fallback; and
 - clearly distinguishes implemented stages from planned ones.
 
+## Playable grades 3–5 curriculum
+
+All fifteen core games and all three specialty games have playable upper-elementary content. The existing versions of Foundations, Exploration, Echo Avenue, Waterworks and Biome Buddy use the classroom band. These five games also have explicit investigations:
+
+| Game                 | What the learner does in grades 3–5                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Boost Track Builder  | Ride the zigzag, change one section, predict the route length, and compare measurements from the two ridden tracks.                       |
+| The Great Work       | Debug a repeating program that returns the arm to its source and delivers three drops. The saved machine is run again on the server.      |
+| BioTrail · Biotech   | Test spring legs and gliding wings under identical conditions. Use measured height or airtime to explain which tool fits the task.        |
+| SparBots · AI/ML     | Test the same training cards with pose and light as alternative clues. Compare correct responses on nine test signals before training.    |
+| Qubit Cove · Quantum | Predict repeated measurements, calculate the observed fraction of ones, and distinguish the sample from what the preparation can produce. |
+
+The public Qubit Cove demo and public Great Work workshop open with K–2 content. Neither grants classroom credit. Specialty lessons remain behind the matching earned branch. Teachers can optionally assign any of the fifteen core games without changing a class's existing assignments.
+
 ## Grades 3–5 default assignments
 
 The UPPER35 demo assigns the five Set 1 games with grades 3–5 difficulty: Bounce & Buds, Gotcha Gears, Rhyme & Ride, Tank Trek, and Quantum Quest. Data Dash: Sort & Discover is playable enrichment that teachers can assign explicitly. The rollout migration removes old default lab assignments only from UPPER35. Normal seeding with `SEED_RESET=false` preserves explicit choices in any class and existing student work. The four other lab designs (Quantum Mission, Motion Mission, Variable Quest, and Bridge Lab) stay in the catalog data as drafts until they have playable lessons.

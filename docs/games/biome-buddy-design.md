@@ -1,5 +1,7 @@
 # Biome Buddy — build-a-creature organism lab (refined design doc)
 
+> **Curriculum placement:** The standalone `/biome-buddy` workshop remains available. In the student curriculum, Biome Buddy is Set 3 game five: test a changed build and review the result to enable Finish activity. Classroom drafts belong to the current learner and band.
+
 > **Canonical for:** Biome Buddy's concept, interaction design, and prototype scope. Last verified against code: 2026-09-15.
 
 > Status: **reviewable prototype landed (v1 loop + backend-free share)** — see §13 and the experiment update in §15. Everything before §13 is the refined design this prototype was built from; where the prototype deliberately stops short of the design (v2/v3 backend sections), §13 says so.
@@ -233,7 +235,7 @@ JSON = { v: 1, b: <biome>, t: [eyes, ears, nose, movement, covering], p: <patter
 ## 14. Open questions for the pod
 
 1. Confirm §4's 5+1 picker split vs. folding Touch into v2 with a fifth stat.
-2. Where does v2 land in the set structure — Set 3 candidacy alongside Track Maker, or module-attached via `ActivityPlayer`?
+2. **Placement (resolved):** The fifth Set 3 activity runs in the classroom activity player; the standalone workshop remains available.
 3. Fire biome kid-facing name: the prototype shows "Fire · Desert & volcano". Keep, or rename the biome label outright? Ids stay `fire` either way.
 4. Stat label for `agility` at K–2 ("Speedy Moves"?) — content-only change, decide with copy review.
 5. Should a Guided (K–2) remix of a shared Buddy open all pickers, or honour the child's unlock ladder? The prototype honours the ladder (locked parts keep the shared choice).

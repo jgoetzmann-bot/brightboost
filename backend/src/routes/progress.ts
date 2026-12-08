@@ -44,6 +44,20 @@ import { trackServer } from "../services/analytics";
 import { finishGreatWork } from "../services/greatWorkCompletion";
 import { GameError } from "../utils/errors";
 
+import {
+  REEDLIGHT_ACTIVITY_ID,
+  REEDLIGHT_GAME_KEY,
+  REEDLIGHT_SLUG,
+  REEDLIGHT_LESSON_ID,
+} from "@brightboost/greatwork-engine/dist/progression/advanced";
+import { checkReport } from "@brightboost/greatwork-engine/dist/progression/reedlight";
+import {
+  reedlightBand,
+  completedConditions,
+  recordFinding,
+  type ValidatedFinding,
+} from "../services/reedlight";
+
 const router = Router();
 
 /** v1 stores gameSpecific but must not expose it on any response (§5.5 / §7). */
@@ -209,7 +223,36 @@ const answerAsyncErrors =
     fn(req, res).catch(next);
   };
 
-// Get progress for a student (MVP)
+// Return only this enrolled student’s accepted conditions for the current band.
+router.get(
+  "/progress/reedlight/journal",
+  requireAuth,
+  answerAsyncErrors(async (req, res) => {
+    const student = req.user!;
+    if (student.role !== "student")
+      return res.status(403).json({ error: "Student enrollment required" });
+    try {
+      await assertAdvancedEligibility(
+        student.id,
+        { id: REEDLIGHT_ACTIVITY_ID, lessonId: REEDLIGHT_LESSON_ID },
+        REEDLIGHT_SLUG,
+        REEDLIGHT_LESSON_ID,
+      );
+    } catch (e) {
+      if (e instanceof ProgressWriteError)
+        return res.status(e.status).json({ error: e.message });
+      throw e;
+    }
+    const band = await reedlightBand(student.id);
+    if (!band)
+      return res.status(403).json({ error: "Student enrollment required" });
+    return res.json({
+      gradeBand: band,
+      completedConditions: await completedConditions(student.id, band),
+    });
+  }),
+);
+
 router.get(
   "/progress",
   requireAuth,
@@ -346,7 +389,7 @@ router.post(
 
     // 0. Fetch existing progress and resolve the activity concurrently.
     // #876: the activity is resolved through its curriculum chain — an id no
-    // Activity carries (an orphan, or a reserved Set 3 placeholder) is 404,
+    // Activity carries (an orphan, or a retired Set 3 placeholder) is 404,
     // a forged module slug or lesson id is 400, both before any write — and
     // the chain's own identifiers are what get persisted. BioTrail's
     // prerequisite (matching earned specialty + Set 3) is applied here too,
@@ -401,6 +444,47 @@ router.post(
           error: "result.gameKey does not name this activity's game",
         });
       }
+    }
+
+    // Reedlight is an investigation: only a checked field report can earn credit.
+    let fieldFinding: ValidatedFinding | undefined;
+    if (
+      activityId === REEDLIGHT_ACTIVITY_ID ||
+      declaredKey === REEDLIGHT_GAME_KEY ||
+      result?.reedlightReport
+    ) {
+      if (
+        activityId !== REEDLIGHT_ACTIVITY_ID ||
+        declaredKey !== REEDLIGHT_GAME_KEY ||
+        result?.gameKey !== REEDLIGHT_GAME_KEY ||
+        !result.reedlightReport ||
+        !attemptId ||
+        Object.keys(result).some(
+          (k) => k !== "gameKey" && k !== "reedlightReport",
+        )
+      )
+        return res
+          .status(400)
+          .json({ error: "A Reedlight field report is required" });
+      const band =
+        req.user!.role === "student" ? await reedlightBand(studentId) : null;
+      if (!band)
+        return res.status(403).json({ error: "Student enrollment required" });
+      if (
+        gradeBand !== band ||
+        checkReport(result.reedlightReport, band) !== "ok"
+      )
+        return res.status(400).json({
+          error: "Field report does not support the claim for this class",
+        });
+      if (
+        result.reedlightReport.conditionId !== "normal" &&
+        !(await completedConditions(studentId, band)).includes("normal")
+      )
+        return res.status(403).json({
+          error: "Log a flood-runoff finding before changing conditions",
+        });
+      fieldFinding = { gradeBand: band, report: result.reedlightReport };
     }
 
     // The studio is creation-first. Authoritative metrics belong to the saved
@@ -464,6 +548,8 @@ router.post(
       ...(gradeBand ? { grade_band: gradeBand } : {}),
     });
 
+    // A field report is evidence, not an arcade score.
+    const scoredResult = fieldFinding ? undefined : result;
     const respondRewardFree = async (row: NonNullable<typeof existing>) => {
       let replayed = row,
         duplicate = false;
@@ -474,7 +560,14 @@ router.post(
           data: { progressId: row.id, attemptId, isReplay: true },
           skipDuplicates: true,
         };
-        if (gs !== undefined) {
+        if (fieldFinding) {
+          const journalEntry = fieldFinding;
+          duplicate = !(await prisma.$transaction(async (tx) => {
+            const claim = await tx.activityFinishReceipt.createMany(receipt);
+            if (claim.count) await recordFinding(tx, row.id, journalEntry);
+            return claim.count;
+          }));
+        } else if (gs !== undefined) {
           const saved = await prisma.$transaction(async (tx) => {
             const claim = await tx.activityFinishReceipt.createMany(receipt);
             if (!claim.count) return null;
@@ -504,17 +597,20 @@ router.post(
 
       const replayBest = duplicate
         ? {
-            personalBest: result?.gameKey
+            personalBest: scoredResult?.gameKey
               ? await prisma.gamePersonalBest.findUnique({
                   where: {
-                    studentId_gameKey: { studentId, gameKey: result.gameKey },
+                    studentId_gameKey: {
+                      studentId,
+                      gameKey: scoredResult.gameKey,
+                    },
                   },
                 })
               : null,
             isNewHighScore: false,
             isNewBestStreak: false,
           }
-        : await reconcilePersonalBest(studentId, result);
+        : await reconcilePersonalBest(studentId, scoredResult);
 
       return res.json({
         message: wasBackfilled
@@ -651,6 +747,7 @@ router.post(
       const row = await tx.progress.findUniqueOrThrow({
         where: { studentId_activityId: { studentId, activityId } },
       });
+      if (fieldFinding) await recordFinding(tx, row.id, fieldFinding);
       // Commit the first play's receipt WITH the reward. A concurrent retry
       // can never observe COMPLETED without also seeing its own receipt.
       if (attemptId)
@@ -710,7 +807,7 @@ router.post(
     // A record, not a reward: it stays outside the authoritative transaction
     // and best-effort, exactly as before.
     const { personalBest, isNewHighScore, isNewBestStreak } =
-      await reconcilePersonalBest(studentId, result);
+      await reconcilePersonalBest(studentId, scoredResult);
 
     res.json({
       progress: publicProgress(finalProgress),
@@ -814,6 +911,11 @@ router.post(
         moduleSlug,
         lessonId,
       );
+      if (
+        activity.id === REEDLIGHT_ACTIVITY_ID &&
+        (req.user!.role !== "student" || !(await reedlightBand(studentId)))
+      )
+        return res.status(403).json({ error: "Student enrollment required" });
       const saved = await upsertCheckpoint({
         studentId,
         moduleSlug,

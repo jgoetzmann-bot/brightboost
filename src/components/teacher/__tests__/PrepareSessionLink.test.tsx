@@ -16,10 +16,11 @@ vi.mock("react-i18next", async () => {
 import {
   STEM_SET_1_IDS,
   STEM_SET_2_IDS,
+  STEM_SET_3_IDS,
   HIDDEN_MODULE_SLUGS,
 } from "@/constants/stemSets";
 const AVAILABLE = new Set(
-  [...STEM_SET_1_IDS, ...STEM_SET_2_IDS]
+  [...STEM_SET_1_IDS, ...STEM_SET_2_IDS, ...STEM_SET_3_IDS]
     .map((id) => "k2-stem-" + id)
     .filter((slug) => !HIDDEN_MODULE_SLUGS.has(slug)),
 );

@@ -8,7 +8,9 @@ import type { StudioNameSeed } from "./studioNames";
 export interface StudioDraft {
   v: 1;
   mode: "open" | "target";
-  levelKey: null | "first-drop";
+  levelKey: null | "first-drop" | "return-loop";
+  /** Absent on original K–2 machines. */
+  band?: "g3_5";
   targetProduct?: Molecule;
   targetCount?: number;
   program: MachineSpec;
@@ -16,6 +18,16 @@ export interface StudioDraft {
   iterations: number;
 }
 
+export const UPPER_STUDIO_SLOTS = 12;
+const upperChips = new Set([
+  "GRAB",
+  "ROTATE_CW",
+  "ROTATE_CCW",
+  "DROP",
+  "WAIT",
+  "RESET",
+  "REPEAT",
+]);
 const bounds = Object.freeze({ minQ: -4, maxQ: 4, minR: -3, maxR: 3 });
 const waterDrop = (): Molecule => ({
   atoms: [{ element: "water", at: { q: 0, r: 0 } }],
@@ -35,7 +47,7 @@ export function studioLevel(
     "mode" | "levelKey" | "targetProduct" | "targetCount"
   >,
 ): LevelSpec {
-  const lesson = draft.levelKey === "first-drop";
+  const lesson = draft.levelKey !== null;
   return {
     key: draft.levelKey ?? "studio",
     mode: draft.mode,
@@ -52,6 +64,7 @@ export function studioLevel(
 export function starterStudioDraft(
   language: string,
   lesson = false,
+  band: "k2" | "g3_5" = "k2",
 ): StudioDraft {
   const arm: MachineSpec["parts"][number] = {
     kind: "arm",
@@ -64,8 +77,11 @@ export function starterStudioDraft(
   return {
     v: 1,
     mode: lesson ? "target" : "open",
-    levelKey: lesson ? "first-drop" : null,
-    ...(lesson ? { targetProduct: waterDrop(), targetCount: 1 } : {}),
+    ...(band === "g3_5" ? { band } : {}),
+    levelKey: lesson ? (band === "g3_5" ? "return-loop" : "first-drop") : null,
+    ...(lesson
+      ? { targetProduct: waterDrop(), targetCount: band === "g3_5" ? 3 : 1 }
+      : {}),
     program: {
       parts: lesson
         ? [arm]
@@ -77,9 +93,12 @@ export function starterStudioDraft(
       tapes: [
         {
           armId: 1,
-          chips: lesson
-            ? ["GRAB", "DROP", "DROP"]
-            : ["GRAB", "ROTATE_CW", "DROP"],
+          chips:
+            band === "g3_5"
+              ? ["GRAB", "ROTATE_CW", "DROP", "WAIT"]
+              : lesson
+                ? ["GRAB", "DROP", "DROP"]
+                : ["GRAB", "ROTATE_CW", "DROP"],
         },
       ],
     },
@@ -114,6 +133,7 @@ const fields = new Set([
   "v",
   "mode",
   "levelKey",
+  "band",
   "targetProduct",
   "targetCount",
   "program",
@@ -131,7 +151,10 @@ export function parseStudioDraft(value: unknown): StudioDraft {
     Object.keys(value).some((key) => !fields.has(key)) ||
     value.v !== 1 ||
     (value.mode !== "open" && value.mode !== "target") ||
-    (value.levelKey !== null && value.levelKey !== "first-drop") ||
+    (value.band !== undefined && value.band !== "g3_5") ||
+    (value.levelKey !== null &&
+      value.levelKey !==
+        (value.band === "g3_5" ? "return-loop" : "first-drop")) ||
     !Number.isSafeInteger(value.iterations) ||
     Number(value.iterations) < 0 ||
     Number(value.iterations) > 100000 ||
@@ -156,10 +179,13 @@ export function parseStudioDraft(value: unknown): StudioDraft {
     if (
       !object(tape) ||
       !Array.isArray(tape.chips) ||
-      tape.chips.length > 3 ||
+      tape.chips.length > (value.band === "g3_5" ? UPPER_STUDIO_SLOTS : 3) ||
       tape.chips.some(
         (chip: unknown) =>
-          chip !== "GRAB" && chip !== "ROTATE_CW" && chip !== "DROP",
+          typeof chip !== "string" ||
+          (value.band === "g3_5"
+            ? !upperChips.has(chip)
+            : chip !== "GRAB" && chip !== "ROTATE_CW" && chip !== "DROP"),
       )
     )
       return invalid("GW_STUDIO_TAPE");
@@ -193,8 +219,8 @@ export function parseStudioDraft(value: unknown): StudioDraft {
   const findings = validateMachine(studioLevel(draft), program);
   if (findings.length) throw new MachineValidationError(findings);
   if (
-    draft.levelKey === "first-drop" &&
-    (draft.targetCount !== 1 ||
+    draft.levelKey !== null &&
+    (draft.targetCount !== (draft.levelKey === "return-loop" ? 3 : 1) ||
       !matches(draft.targetProduct!, waterDrop()) ||
       draft.program.parts.some((part) => part.kind !== "arm") ||
       draft.program.parts.length > 1)

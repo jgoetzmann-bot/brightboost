@@ -36,8 +36,9 @@ import {
   HIDDEN_MODULE_SLUGS,
   STEM_SET_1_IDS,
   STEM_SET_2_IDS,
+  STEM_SET_3_IDS,
 } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
-const activeSlugs = [...STEM_SET_1_IDS, ...STEM_SET_2_IDS]
+const activeSlugs = [...STEM_SET_1_IDS, ...STEM_SET_2_IDS, ...STEM_SET_3_IDS]
   .map((id) => "k2-stem-" + id)
   .filter((slug) => !HIDDEN_MODULE_SLUGS.has(slug));
 

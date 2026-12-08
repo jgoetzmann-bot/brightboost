@@ -919,8 +919,6 @@
     "set3Label": "Set 3",
     "set3LockedMessage": "Complete Set 2 STEM Games to unlock the mastery set.",
     "set3LockedToastTitle": "Set 3 is Locked",
-    "set3ComingSoon": "Set 3: Mastery — Coming Soon",
-    "set3ComingSoonDesc": "New challenges are being built. Stay tuned!",
     "guidedChoice": {
       "heading": "What do you want to do?",
       "continueNext": "Keep going: {{name}}",
@@ -2516,7 +2514,8 @@
       "inDevelopment": "In development",
       "foundationDesc": "Structured, highly supported introductions to STEM ideas. Every activity guides children step by step.",
       "explorationDesc": "Children predict, plan, test, measure, and revise — with more room to make their own choices.",
-      "masteryDesc": "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own."
+      "masteryDesc": "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own.",
+      "afterExploration": "Opens after Exploration"
     },
     "role": {
       "title": "Your role: a guide, not a proctor",
@@ -3012,6 +3011,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "Reedlight Expedition",
+      "second": "Biotech · Mission 2",
+      "description": "Compare two marsh windows and use matched observations to explain what changed.",
+      "locked": "Finish BioTrail to open this expedition.",
+      "back": "Return to Biotech",
+      "loadError": "Your field journal could not be loaded. Try again.",
+      "enroll": "A student enrolled in a class can play this mission.",
+      "marsh": "Reedlight Marsh",
+      "dock": "Siltglass Dock",
+      "saving": "Saving your report…",
+      "saveError": "Your report was not saved. Your observations are still here. Try again.",
+      "preview": "Preview · no classroom credit",
+      "grade": "Grade band"
     }
   },
   "biotrail": {
@@ -3740,5 +3754,75 @@
     "noRoster": "This class has no enrolled learners yet.",
     "error": "Class progress could not be loaded.",
     "loading": "Loading class progress…"
+  },
+  "masteryLab": {
+    "unavailable": "No Mastery activities are available in this catalog.",
+    "waterGoal": "Build a waterway. Run the water and reach at least one field.",
+    "buddyGoal": "Change a trait or try a different home. Test your buddy and look at what changed.",
+    "ready": "Your experiment is ready. Keep building or finish this activity.",
+    "finish": "Finish activity"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Build a repeating machine. Predict what the arm will do after it drops the first water drop, then test your program.",
+      "title": "The return trip: deliver three drops",
+      "hint": "Step through the program. After a drop, turn the arm back to the water. Which instruction will start the sequence again?",
+      "reflect": "You delivered three drops. Which two instructions let the same arm make another trip?",
+      "steps": "Tap a step to replace it, or use the empty slot to add one. Compare a single trip with a repeating trip."
+    },
+    "track": {
+      "title": "Track design notebook",
+      "method": "Ride once to measure your route. Change one section, predict its length, then ride again. Count only tiles the bike actually visits.",
+      "first": "First ride: {{tiles}} tiles, {{bends}} turns, {{spinOuts}} spinouts.",
+      "next": "New ride: {{tiles}} tiles, {{bends}} turns, {{spinOuts}} spinouts.",
+      "predict": "How will the new route compare with the first?",
+      "choices": {
+        "shorter": "Shorter",
+        "same": "Same length",
+        "longer": "Longer"
+      },
+      "unchanged": "The bike followed the same route. Move a connected piece or try another pattern.",
+      "result": "Measured length compared with the first ride: {{change}}.",
+      "support": "The measurements support your prediction. Can two different routes have the same length?",
+      "revise": "The measurements tell a different story. Which part of your redesign explains the difference?"
+    },
+    "trail": {
+      "title": "Fair test: two tools, one platform",
+      "controls": "Use the same starting point and hold Jump for both tools. Only the tool changes. Compare peak height and time in the air.",
+      "test": "Test {{tool}}",
+      "row": "{{tool}}: {{height}} units high; {{time}} seconds in the air.",
+      "height": "A high ledge is the goal. Which tool reached a greater height in this test?",
+      "time": "You want more time in the air. Which tool stayed up longer in this test?",
+      "compare": "Compare the two measurements for the question you are answering, then try again."
+    },
+    "bot": {
+      "title": "Playbook test bench",
+      "method": "Use the same training cards twice. On a separate test round, one bot reads the pose and one reads the light. Both face the same nine signals.",
+      "predict": "Which clue do you predict will give more correct responses?",
+      "choices": {
+        "pose": "Pose",
+        "light": "Light",
+        "tie": "A tie"
+      },
+      "test": "Run both tests",
+      "scores": "Pose: {{pose}}/{{total}} correct. Light: {{light}}/{{total}} correct.",
+      "conclude": "Which result do these test scores support?",
+      "retry": "Look at the two scores. A tie means the scores match.",
+      "done": "Test recorded. You can train now, or edit your cards and test again."
+    },
+    "cove": {
+      "goal": "At each beacon, predict what a freshly prepared qubit will show. Measure several, count the ones, and explain which results are possible.",
+      "forecast": "Before measuring: what do you predict for several fresh preparations?",
+      "recorded": "Your prediction: {{forecast}}",
+      "count": "What fraction of your {{total}} readings were 1?",
+      "recount": "Count the 1s in the strip. The bottom number is the total number of readings.",
+      "tally": "{{ones}} ones and {{zeros}} zeros in {{total}} trials.",
+      "claim": "What can a new qubit prepared the same way show? Use the setup and your evidence.",
+      "claims": {
+        "zero": "Always 0 for this preparation.",
+        "one": "Always 1 for this preparation.",
+        "mix": "0 and 1 are equally likely. A small sample need not split evenly."
+      }
+    }
   }
 }

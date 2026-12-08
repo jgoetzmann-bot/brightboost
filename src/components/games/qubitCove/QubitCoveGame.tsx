@@ -36,6 +36,7 @@ import ReadAloud from "./ReadAloud";
 import "./qubitCove.css";
 
 type Props = {
+  band?: "k2" | "g3_5";
   storageScope: string;
   embedded?: boolean;
   onReplay?: () => void;
@@ -74,6 +75,9 @@ function ReadingsStrip({ samples, count }: { samples: Bit[]; count: number }) {
 function BeaconLab({
   id,
   language,
+  upper,
+  forecast,
+  onForecast,
   samples,
   lit,
   onSample,
@@ -82,6 +86,9 @@ function BeaconLab({
 }: {
   id: BeaconId;
   language?: string;
+  upper: boolean;
+  forecast?: BeaconId;
+  onForecast: (value: BeaconId) => void;
   samples: Bit[];
   lit: boolean;
   onSample: (value: Bit) => void;
@@ -91,7 +98,12 @@ function BeaconLab({
   const { t } = useTranslation();
   const [prepared, setPrepared] = useState(false);
   const [incorrect, setIncorrect] = useState(false);
-  const target = id === "mix" ? 3 : 1;
+  const [counted, setCounted] = useState(false);
+  const [countError, setCountError] = useState(false);
+  const ones = samples.filter((v) => v === 1).length;
+  const target = upper ? (id === "mix" ? 8 : 3) : id === "mix" ? 3 : 1;
+  const awaitingForecast = upper && !forecast && !lit;
+  const awaitingCount = upper && !counted && !lit && samples.length >= target;
   const enough = samples.length >= target;
   const last = samples.at(-1);
   const name = t(`qubitCove.names.${id}`);
@@ -102,20 +114,30 @@ function BeaconLab({
     : last === undefined
       ? ""
       : t("qubitCove.reading", { value: last });
-  const question = t("qubitCove.prediction");
+  const question = upper
+    ? t("upperGames.cove.claim")
+    : t("qubitCove.prediction");
+  const choiceText = (choice: BeaconId) =>
+    t(
+      upper
+        ? `upperGames.cove.claims.${choice}`
+        : `qubitCove.choices.${choice}`,
+    );
   const speech = lit
     ? `${t("qubitCove.beaconLit", { name })} ${insight}`
-    : enough
-      ? [
-          status,
-          question,
-          ...beacons.map((b) => t(`qubitCove.choices.${b.id}`)),
-        ].join(" ")
-      : [
-          setup,
-          status,
-          t(prepared ? "qubitCove.measure" : "qubitCove.prepare"),
-        ].join(" ");
+    : awaitingForecast
+      ? t("upperGames.cove.forecast")
+      : awaitingCount
+        ? t("upperGames.cove.count", { total: target })
+        : enough
+          ? [status, question, ...beacons.map((b) => choiceText(b.id))].join(
+              " ",
+            )
+          : [
+              setup,
+              status,
+              t(prepared ? "qubitCove.measure" : "qubitCove.prepare"),
+            ].join(" ");
   const Icon = places[id];
 
   function sample() {
@@ -155,7 +177,23 @@ function BeaconLab({
           <ReadAloud text={speech} language={language} />
         </div>
       </div>
+      {upper && forecast && (
+        <p>
+          {t("upperGames.cove.recorded", {
+            forecast: t(`qubitCove.choices.${forecast}`),
+          })}
+        </p>
+      )}
       <ReadingsStrip samples={samples} count={target} />
+      {upper && counted && (
+        <p>
+          {t("upperGames.cove.tally", {
+            ones,
+            zeros: samples.length - ones,
+            total: target,
+          })}
+        </p>
+      )}
       <p className="qc-lab-status" role="status">
         {lit ? t("qubitCove.beaconLit", { name }) : status}
       </p>
@@ -164,13 +202,44 @@ function BeaconLab({
           <Check aria-hidden="true" />
           {t("qubitCove.explore")}
         </button>
+      ) : awaitingForecast ? (
+        <div className="qc-question">
+          <h3>{t("upperGames.cove.forecast")}</h3>
+          <div className="qc-choices">
+            {beacons.map((b) => (
+              <button key={b.id} onClick={() => onForecast(b.id)}>
+                {t(`qubitCove.choices.${b.id}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : awaitingCount ? (
+        <div className="qc-question">
+          <h3>{t("upperGames.cove.count", { total: target })}</h3>
+          <div className="qc-choices">
+            {[ones, (ones + 1) % (target + 1), (ones + 2) % (target + 1)]
+              .sort((a, b) => a - b)
+              .map((n) => (
+                <button
+                  key={n}
+                  onClick={() => {
+                    setCounted(n === ones);
+                    setCountError(n !== ones);
+                  }}
+                >
+                  {n}/{target}
+                </button>
+              ))}
+          </div>
+          {countError && <p role="status">{t("upperGames.cove.recount")}</p>}
+        </div>
       ) : enough ? (
         <div className="qc-question">
           <h3>{question}</h3>
           <div className="qc-choices">
             {beacons.map(({ id: choice }) => (
               <button key={choice} onClick={() => choose(choice)}>
-                {t(`qubitCove.choices.${choice}`)}
+                {choiceText(choice)}
               </button>
             ))}
           </div>
@@ -200,11 +269,17 @@ function BeaconLab({
 }
 
 export default function QubitCoveGame({ storageScope, ...props }: Props) {
-  return <CoveAdventure key={storageScope} {...props} />;
+  return (
+    <CoveAdventure
+      key={JSON.stringify([storageScope, props.band])}
+      {...props}
+    />
+  );
 }
 
 function CoveAdventure({
   embedded = false,
+  band = "k2",
   onReplay,
   onComplete,
 }: Omit<Props, "storageScope">) {
@@ -217,6 +292,10 @@ function CoveAdventure({
     i18n?.language;
   const [panel, setPanel] = useState<Panel>(null);
   const [readings, setReadings] = useState(freshReadings);
+  const [forecasts, setForecasts] = useState<
+    Partial<Record<BeaconId, BeaconId>>
+  >({});
+  const upper = band === "g3_5";
   const [submission, setSubmission] = useState<
     "idle" | "busy" | "saved" | "error"
   >("idle");
@@ -238,6 +317,7 @@ function CoveAdventure({
     if (submission === "busy") return;
     update(createGame());
     setReadings(freshReadings());
+    setForecasts({});
     setSubmission("idle");
     latched.current = false;
     canvas.current?.focus({ preventScroll: true });
@@ -308,7 +388,9 @@ function CoveAdventure({
           </span>
           <div>
             <h2>{t("qubitCove.title")}</h2>
-            <p id={introId}>{t("qubitCove.goal")}</p>
+            <p id={introId}>
+              {t(upper ? "upperGames.cove.goal" : "qubitCove.goal")}
+            </p>
           </div>
         </div>
         <div className="qc-tools">
@@ -536,6 +618,11 @@ function CoveAdventure({
                 key={activeBeacon}
                 id={activeBeacon}
                 language={gameLanguage}
+                upper={upper}
+                forecast={forecasts[activeBeacon]}
+                onForecast={(v) =>
+                  setForecasts((old) => ({ ...old, [activeBeacon]: v }))
+                }
                 samples={readings[activeBeacon]}
                 lit={hud.lit.includes(activeBeacon)}
                 onSample={(value) =>

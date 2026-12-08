@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  STEM_SET_3_MODULE_SLUGS,
+  HIDDEN_MODULE_SLUGS,
   STEM_SET_1_IDS,
   STEM_SET_2_IDS,
   STEM_SET_3_IDS,
@@ -41,17 +43,19 @@ describe("STEM set canon and gating", () => {
     ]);
   });
 
-  // Deliberate forcing function: the placeholder IDs are pinned here on
-  // purpose. Replacing one with a real game MUST visit this test (and the
-  // sibling pins in backend/src/routes/__tests__/stemSetIdCanon.test.ts).
-  it("reserves five Set 3 slots and assigns the implemented games", () => {
-    expect(STEM_SET_3_IDS).toEqual([
+  it("publishes five real Mastery games and keeps specialty games out of the core", () => {
+    const games = [
       "track-maker",
       "great-work",
       "echo-avenue",
-      "set3-game-4",
-      "set3-game-5",
-    ]);
+      "waterworks",
+      "biome-buddy",
+    ];
+    expect(STEM_SET_3_IDS).toEqual(games);
+    expect(STEM_SET_3_MODULE_SLUGS).toEqual(games.map((id) => "k2-stem-" + id));
+    expect(
+      STEM_SET_3_MODULE_SLUGS.filter((slug) => HIDDEN_MODULE_SLUGS.has(slug)),
+    ).toEqual([]);
   });
 
   it("returns false for Set 1 completion when only 4 canonical activities are completed", () => {

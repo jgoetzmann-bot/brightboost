@@ -7,12 +7,20 @@
  * Creation (`type: "race_track"`); rules live in ./trackMakerModel.ts and
  * are unit-tested there. Design doc: docs/games/set3-track-maker-design.md.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import GameShell, { type GameResult } from "./shared/GameShell";
 import { getGradeBand } from "./gradeBandContent";
 import { pickLocale } from "@/utils/localizedContent";
 import { useApi } from "@/services/api";
+import { AuthContext } from "@/contexts/AuthContext";
 import {
   CURVE_TOLERANCE,
   DEFAULT_GRID,
@@ -43,6 +51,14 @@ import {
 // The server only ever stores RIDEABLE tracks (the validator is the security
 // boundary, so peers can never open a broken one). Mid-edit states that
 // aren't rideable yet are kept here so navigating away loses nothing.
+import {
+  lengthChange,
+  recordTrackTrial,
+  readNotebook,
+  type TrackNotebook,
+  type TrackTrial,
+  type LengthGuess,
+} from "./trackTrial";
 const DRAFT_KEY = "bb_track_maker_draft_v1";
 
 interface TrackDraft {
@@ -50,11 +66,12 @@ interface TrackDraft {
   pieces: TrackPiece[];
   creationId: string | null;
   ridesCompleted: number;
+  notebook?: TrackNotebook;
 }
 
-function loadDraft(): TrackDraft | null {
+function loadDraft(key: string): TrackDraft | null {
   try {
-    const raw = localStorage.getItem(DRAFT_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const d = JSON.parse(raw) as TrackDraft;
     if (!Array.isArray(d.pieces) || typeof d.name !== "string") return null;
@@ -64,9 +81,9 @@ function loadDraft(): TrackDraft | null {
   }
 }
 
-function persistDraft(draft: TrackDraft) {
+function persistDraft(key: string, draft: TrackDraft) {
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    localStorage.setItem(key, JSON.stringify(draft));
   } catch {
     // Storage full/blocked — the in-memory state still stands.
   }
@@ -241,6 +258,7 @@ interface CoreProps {
   /** Peer-ride mode: ride a classmate's saved track — no editing, no saving,
    *  and never touching the local builder draft. */
   fixedTrack?: RaceTrackContent | null;
+  owner?: string;
 }
 
 function TrackMakerCore({
@@ -248,18 +266,48 @@ function TrackMakerCore({
   reducedEffects,
   band,
   fixedTrack,
+  owner,
 }: CoreProps) {
   const { t } = useTranslation();
   const api = useApi();
   const rideOnly = !!fixedTrack;
+  const upper = band === "g3_5" && !rideOnly;
+  const draftKey = upper
+    ? owner
+      ? DRAFT_KEY + "_g35:" + encodeURIComponent(owner)
+      : null
+    : DRAFT_KEY;
+  const draft = useMemo(
+    () => (rideOnly || !draftKey ? null : loadDraft(draftKey)),
+    [rideOnly, draftKey],
+  );
+  const savedNotebook = useMemo(
+    () => (upper ? readNotebook(draft?.notebook) : null),
+    [draft, upper],
+  );
+  const [baseline, setBaseline] = useState<TrackTrial | null>(
+    savedNotebook?.baseline ?? null,
+  );
+  const [comparison, setComparison] = useState<{
+    trial: TrackTrial;
+    guess: LengthGuess | null;
+  } | null>(savedNotebook?.comparison ?? null);
+  const [guess, setGuess] = useState<LengthGuess | null>(
+    savedNotebook?.guess ?? null,
+  );
 
   // Build state
-  const draft = useMemo(() => (rideOnly ? null : loadDraft()), [rideOnly]);
   const [screen, setScreen] = useState<Screen>(
     rideOnly || draft ? "build" : "imagine",
   );
   const [pieces, setPieces] = useState<TrackPiece[]>(
-    fixedTrack?.pieces ?? draft?.pieces ?? starterTrack(),
+    fixedTrack?.pieces ??
+      draft?.pieces ??
+      (upper
+        ? PATTERN_BOOK.find((p) => p.id === "zigZag")!.pieces.map((p) => ({
+            ...p,
+          }))
+        : starterTrack()),
   );
   const [name, setName] = useState<string>(
     fixedTrack?.name ?? draft?.name ?? "",
@@ -359,23 +407,34 @@ function TrackMakerCore({
   }, []);
 
   // ── Persistence ──
-  const latestRef = useRef({ name, pieces, creationId, ridesCompleted });
-  latestRef.current = { name, pieces, creationId, ridesCompleted };
+  const notebook = useMemo(
+    () => (upper ? { baseline, comparison, guess } : undefined),
+    [upper, baseline, comparison, guess],
+  );
+  const latestRef = useRef({
+    name,
+    pieces,
+    creationId,
+    ridesCompleted,
+    notebook,
+  });
+  latestRef.current = { name, pieces, creationId, ridesCompleted, notebook };
 
   const persistLocal = useCallback(() => {
-    if (rideOnly) return; // a peer's track must never clobber my own draft
+    if (rideOnly || !draftKey) return; // A peer ride never overwrites the builder.
     const s = latestRef.current;
-    persistDraft({
+    persistDraft(draftKey, {
       name: s.name,
       pieces: s.pieces,
       creationId: s.creationId,
       ridesCompleted: s.ridesCompleted,
+      ...(s.notebook ? { notebook: s.notebook } : {}),
     });
-  }, [rideOnly]);
+  }, [rideOnly, draftKey]);
 
   useEffect(() => {
     persistLocal();
-  }, [pieces, name, creationId, ridesCompleted, persistLocal]);
+  }, [pieces, name, creationId, ridesCompleted, notebook, persistLocal]);
   // Autosave on navigate-away (unmount): local always; server if rideable.
   useEffect(() => {
     if (rideOnly) return;
@@ -507,6 +566,14 @@ function TrackMakerCore({
   const finishRide = useCallback(() => {
     const state = rideRef.current;
     const path = ridePath ?? [];
+    if (upper && path.length) {
+      const trial = recordTrackTrial(path, state.spinOuts);
+      if (!baseline) setBaseline(trial);
+      else {
+        setComparison({ trial, guess });
+        setGuess(null);
+      }
+    }
     const before = ridesCompleted;
     const after = before + 1;
     setRidesCompleted(after);
@@ -567,7 +634,16 @@ function TrackMakerCore({
         newPieceRidden,
       }),
     );
-  }, [pieces.length, ridePath, ridesCompleted, rideOnly, targetsMet]);
+  }, [
+    pieces.length,
+    ridePath,
+    ridesCompleted,
+    rideOnly,
+    targetsMet,
+    upper,
+    baseline,
+    guess,
+  ]);
 
   useEffect(() => {
     if (screen !== "ride" || !ridePath) return;
@@ -951,6 +1027,60 @@ function TrackMakerCore({
       </div>
 
       {/* Soft target — a suggestion, never a requirement */}
+      {upper && (
+        <section
+          className="space-y-2 rounded-xl bg-sky-50 p-3"
+          aria-label={t("upperGames.track.title")}
+        >
+          <h3 className="font-bold">{t("upperGames.track.title")}</h3>
+          <p>{t("upperGames.track.method")}</p>
+          {baseline && (
+            <>
+              <p>{t("upperGames.track.first", baseline)}</p>
+              <fieldset>
+                <legend>{t("upperGames.track.predict")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {(["shorter", "same", "longer"] as const).map((v) => (
+                    <button
+                      key={v}
+                      aria-pressed={guess === v}
+                      className="min-h-11 rounded-lg border px-3 aria-pressed:bg-sky-200"
+                      onClick={() => setGuess(v)}
+                    >
+                      {t(`upperGames.track.choices.${v}`)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
+          {baseline && comparison && (
+            <div role="status">
+              <p>{t("upperGames.track.next", comparison.trial)}</p>
+              <p>
+                {baseline.route === comparison.trial.route
+                  ? t("upperGames.track.unchanged")
+                  : t("upperGames.track.result", {
+                      change: t(
+                        `upperGames.track.choices.${lengthChange(baseline, comparison.trial)}`,
+                      ),
+                    })}
+              </p>
+              {comparison.guess &&
+                baseline.route !== comparison.trial.route && (
+                  <p>
+                    {t(
+                      lengthChange(baseline, comparison.trial) ===
+                        comparison.guess
+                        ? "upperGames.track.support"
+                        : "upperGames.track.revise",
+                    )}
+                  </p>
+                )}
+            </div>
+          )}
+        </section>
+      )}
       {currentTarget && (
         <p className="text-sm text-slate-600" role="status">
           💡{" "}
@@ -1328,6 +1458,7 @@ export default function TrackMakerGame({
   };
 }) {
   const band = getGradeBand(config);
+  const owner = useContext(AuthContext)?.user?.id;
   const { t } = useTranslation();
   // Peer-ride mode (ChallengePlayer passes the saved track as config.raceTrack).
   const rawTrack = (config as { raceTrack?: unknown } | undefined)?.raceTrack;
@@ -1397,6 +1528,8 @@ export default function TrackMakerGame({
     >
       {({ onFinish, reducedEffects }) => (
         <TrackMakerCore
+          key={JSON.stringify([band, owner])}
+          owner={owner}
           onFinish={onFinish}
           reducedEffects={reducedEffects}
           band={band}

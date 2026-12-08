@@ -1,3 +1,7 @@
+import {
+  CONDITIONS,
+  FINDINGS,
+} from "@brightboost/greatwork-engine/dist/progression/reedlight";
 import { z } from "zod";
 import {
   GAME_SPECIFIC_MAX_BYTES,
@@ -70,6 +74,22 @@ export const checkpointSchema = z.object({
 
 export type CheckpointData = z.infer<typeof checkpointSchema>;
 
+const reading = z.number().int().min(0).max(6);
+const reedlightReport = z
+  .object({
+    conditionId: z.enum(CONDITIONS),
+    prediction: z.enum(FINDINGS),
+    inflowMatched: z.boolean(),
+    intervalMatched: z.boolean(),
+    trials: z
+      .array(z.tuple([reading, reading]))
+      .min(1)
+      .max(5),
+    controlAnswer: z.enum(["fixed", "module", "value"]).nullable(),
+    claimAnswer: z.enum(["mesh", "reed", "close", "drink"]),
+  })
+  .strict();
+
 export const completeActivitySchema = z.object({
   attemptId: z.string().uuid().optional(),
   gradeBand: z.enum(["k2", "g3_5"]).optional(),
@@ -95,6 +115,7 @@ export const completeActivitySchema = z.object({
       total: z.number().int().nonnegative().max(10000).optional(),
       streakMax: z.number().int().nonnegative().max(10000).optional(),
       roundsCompleted: z.number().int().nonnegative().max(1000).optional(),
+      reedlightReport: reedlightReport.optional(),
       greatWorkSave: z
         .object({
           id: z.string().uuid(),

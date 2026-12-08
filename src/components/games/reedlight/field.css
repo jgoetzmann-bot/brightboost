@@ -1,0 +1,1014 @@
+.reedlight * {
+  box-sizing: border-box;
+}
+.reedlight {
+  scroll-behavior: auto;
+  --ink: #183e3a;
+  --muted: #455e55;
+  --jade: #15594e;
+  --deep: #103e38;
+  --fern: #dce9d8;
+  --paper: #f7f4e9;
+  --line: #c7cbbb;
+  --gold: #edc479;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+.reedlight {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.reedlight button,
+.reedlight select {
+  font: inherit;
+  touch-action: manipulation;
+}
+.reedlight button {
+  cursor: pointer;
+}
+.reedlight button:disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+.reedlight button:focus-visible,
+.reedlight select:focus-visible,
+.reedlight summary:focus-visible,
+.reedlight a:focus-visible {
+  outline: 3px solid #c66f25;
+  outline-offset: 3px;
+}
+.reedlight .field-main:focus,
+.reedlight h1:focus,
+.reedlight h2:focus {
+  outline: none;
+}
+.reedlight .sr,
+.reedlight .skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.reedlight .skip:focus {
+  position: fixed;
+  top: 5px;
+  left: 5px;
+  background: white;
+  padding: 10px;
+  color: #163b30;
+  z-index: 50;
+}
+.reedlight .mast {
+  background: var(--deep);
+  color: #f7edce;
+  border-bottom: 3px solid #bf9b58;
+}
+.reedlight .mast-inner {
+  max-width: 1168px;
+  padding: 12px 28px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reedlight .brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.reedlight .brand svg {
+  width: 33px;
+  height: 37px;
+  color: #efd295;
+  flex: none;
+}
+.reedlight .brand b {
+  display: block;
+  font: 600 17px/1.1 var(--serif);
+  color: #fff4db;
+}
+.reedlight .brand small {
+  display: block;
+  font: 700 9px/1.6 var(--body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #cce1ce;
+}
+.reedlight .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reedlight .topbtn,
+.reedlight .grade {
+  min-height: 44px;
+  background: #214c44;
+  color: #fff6df;
+  border: 1px solid #5b7c6a;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.reedlight .topbtn svg {
+  width: 16px;
+}
+.reedlight .topbtn:hover,
+.reedlight .grade:hover {
+  background: #2d5c50;
+}
+.reedlight .grade option {
+  background: #fff;
+  color: var(--ink);
+}
+.reedlight .prefs {
+  position: relative;
+}
+.reedlight .prefs > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.reedlight .prefs > summary::-webkit-details-marker {
+  display: none;
+}
+.reedlight .settings {
+  position: absolute;
+  z-index: 20;
+  top: 50px;
+  right: 0;
+  width: min(295px, 90vw);
+  padding: 15px;
+  border: 1px solid #9cae99;
+  border-radius: 12px;
+  background: #fffdf4;
+  box-shadow: 0 12px 30px #153c3329;
+  color: var(--ink);
+}
+.reedlight .settings button {
+  margin: 3px 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.reedlight .settings .eyebrow {
+  margin-bottom: 4px;
+}
+.reedlight .qaout {
+  font: 500 13px/1.4 var(--body);
+  padding-top: 4px;
+}
+.reedlight .qaout p {
+  margin: 4px 0;
+}
+.reedlight .field-main {
+  max-width: 1168px;
+  margin: auto;
+  padding: 20px 28px 25px;
+}
+.reedlight .field-footer {
+  max-width: 1112px;
+  margin: 0 auto 20px;
+  padding: 12px 0;
+  color: #52675c;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.reedlight .field-footer b {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.reedlight .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 750 11px/1.35 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #436956;
+}
+.reedlight .eyebrow:before {
+  content: "";
+  width: 19px;
+  height: 2px;
+  background: #b98743;
+}
+.reedlight .trail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.reedlight .trail .eyebrow {
+  color: #42695a;
+}
+.reedlight .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  color: #305a49;
+  background: #e7eedd;
+  border: 1px solid #c4d3bd;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.reedlight .hero {
+  position: relative;
+  border: 1px solid #779185;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 3px 0 #a7b29d;
+}
+.reedlight .marsh {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3.63;
+  min-height: 190px;
+}
+.reedlight .heroname {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  padding: 5px 10px;
+  background: #163e36e8;
+  border: 1px solid #b2b897;
+  color: #fcf4da;
+  border-radius: 5px;
+  font-size: 11px;
+  letter-spacing: 0.085em;
+  font-weight: 650;
+}
+.reedlight .sceneSeal {
+  position: absolute;
+  right: 12px;
+  top: 11px;
+  border: 1px solid #f8efe09e;
+  background: #203f39c9;
+  color: #ffefd5;
+  border-radius: 16px;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.095em;
+}
+.reedlight .walkparty {
+  transition: transform 0.55s ease;
+}
+.reedlight .docklayout {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 32px;
+  margin-top: 23px;
+  align-items: start;
+}
+.reedlight h1,
+.reedlight h2,
+.reedlight h3,
+.reedlight p {
+  margin: 0;
+}
+.reedlight h1,
+.reedlight h2,
+.reedlight h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+.reedlight h1 {
+  font-size: clamp(32px, 4.5vw, 57px);
+  letter-spacing: -0.042em;
+  line-height: 1.03;
+  margin: 7px 0 10px;
+}
+.reedlight h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+}
+.reedlight h3 {
+  font-size: 23px;
+  line-height: 1.19;
+}
+.reedlight .intro {
+  max-width: 65ch;
+  color: var(--muted);
+  font-size: 16px;
+}
+.reedlight .card {
+  background: #fffdf6;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+.reedlight .crewline {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  margin-bottom: 13px;
+}
+.reedlight .por {
+  background: #e8dfc5;
+  border: 1px solid #baad8a;
+  border-radius: 13px;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.reedlight .por svg {
+  width: 45px;
+  height: 45px;
+}
+.reedlight .crewname {
+  font-size: 11px;
+  font-weight: 750;
+  color: #546a59;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+}
+.reedlight .linecopy {
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.22;
+  margin-top: 3px;
+}
+.reedlight .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.reedlight .btn {
+  border: 1px solid #9eae98;
+  background: #f6f6e9;
+  border-radius: 9px;
+  padding: 10px 16px;
+  min-height: 44px;
+  line-height: 1.3;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.reedlight .btn:not(:disabled):hover,
+.reedlight .pick:hover,
+.reedlight .marker:hover {
+  background: #e8efe1;
+  border-color: #6d947a;
+}
+.reedlight .btn.primary {
+  background: var(--jade);
+  color: #fffbeb;
+  border-color: #12483e;
+}
+.reedlight .btn.primary:not(:disabled):hover {
+  background: #0d453c;
+}
+.reedlight .btn svg,
+.reedlight .badge svg,
+.reedlight .pick span.em svg,
+.reedlight .waytop svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.reedlight .btn.soft {
+  background: #f9efd8;
+  border-color: #cfbc8b;
+}
+.reedlight .btn.minor {
+  background: transparent;
+  border-color: transparent;
+  color: #345d4d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reedlight .waypoints {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 14px;
+}
+.reedlight .marker {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 6px;
+  border: 1px solid #c3cbb8;
+  border-radius: 7px;
+  color: #425c4e;
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+  font-weight: 650;
+  line-height: 1.18;
+}
+.reedlight .marker b {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #9fae98;
+  border-radius: 50%;
+  font-size: 10px;
+}
+.reedlight .marker.sel {
+  background: #e0ead7;
+  border-color: #6d8e71;
+  color: #254b3a;
+}
+.reedlight .marker.sel b {
+  background: #456e57;
+  color: white;
+}
+.reedlight .hint,
+.reedlight .fine {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+.reedlight .stationhead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.reedlight .stationhead h1,
+.reedlight .maptitle h1 {
+  font-size: clamp(31px, 4vw, 46px);
+}
+.reedlight .rail {
+  display: flex;
+  gap: 6px;
+  margin: 11px 0 18px;
+  flex-wrap: wrap;
+}
+.reedlight .step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b6d60;
+  border: 1px solid #c6cbb9;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #f5f3e7;
+}
+.reedlight .step.current {
+  background: var(--jade);
+  border-color: var(--jade);
+  color: #fff8e5;
+}
+.reedlight .step.past {
+  background: #e1e9d8;
+}
+.reedlight .lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(240px, 0.88fr);
+  gap: 16px;
+  align-items: start;
+}
+.reedlight .board {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 21px;
+  background: #fffdf7;
+}
+.reedlight .board h2 {
+  margin: 5px 0 8px;
+}
+.reedlight .board .intro {
+  font-size: 15px;
+}
+.reedlight .crewcard {
+  background: #eaf0e2;
+}
+.reedlight .crewcard .crewline {
+  margin: 0;
+}
+.reedlight .crewcard .linecopy {
+  font-size: 20px;
+}
+.reedlight .side > .card {
+  margin-bottom: 12px;
+}
+.reedlight .side .eyebrow {
+  margin-bottom: 8px;
+}
+.reedlight .pickgroup {
+  display: grid;
+  gap: 8px;
+  margin-top: 15px;
+}
+.reedlight .pickgroup.cols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reedlight .pick {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 54px;
+  border: 1px solid #b7c2af;
+  border-radius: 11px;
+  background: #fcfcf3;
+  color: var(--ink);
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 650;
+}
+.reedlight .pick.sel {
+  background: #e5efdc;
+  border: 2px solid #3c795e;
+  padding: 8px 11px;
+}
+.reedlight .pick span.em {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: #e9ecd9;
+  border-radius: 8px;
+  flex: none;
+  color: #37654e;
+}
+.reedlight .pick small {
+  display: block;
+  color: #4b6053;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.reedlight .selectmark {
+  margin-left: auto;
+  font-size: 16px;
+  color: #2b694d;
+}
+.reedlight .notice {
+  border-left: 3px solid #58866b;
+  background: #eaf2e2;
+  color: #2f5741;
+  padding: 9px 12px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.reedlight .notice.warn {
+  border-color: #ab7737;
+  color: #704923;
+  background: #fbf0d8;
+}
+.reedlight .winpair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.reedlight .window {
+  border: 1px solid #b2c0ad;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f6f7eb;
+}
+.reedlight .windowhead {
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 35px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.reedlight .windowhead svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.reedlight .glassart {
+  width: 100%;
+  height: 74px;
+  display: block;
+}
+.reedlight .meter {
+  font-weight: 750;
+  font-size: 13px;
+  padding: 7px 8px 0;
+}
+.reedlight .marks {
+  font-size: 12px;
+  color: #4d6455;
+  padding: 0 8px 7px;
+}
+.reedlight .floatmark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.reedlight .playing .floatmark {
+  animation: rl-bob 1.15s ease 1;
+}
+@keyframes rl-bob {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(7px, -4px);
+  }
+  65% {
+    transform: translate(12px, 2px);
+  }
+}
+.reedlight .controlbox {
+  border: 1px solid #c6c9b9;
+  border-radius: 9px;
+  padding: 10px;
+  background: #f7f5e8;
+  margin-top: 12px;
+}
+.reedlight .controlbox summary {
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.reedlight .controlbox summary:before {
+  content: "▸";
+}
+.reedlight .controlbox[open] summary:before {
+  content: "▾";
+}
+.reedlight .settings .fine {
+  margin-top: 8px;
+}
+.reedlight .numbers {
+  font-variant-numeric: tabular-nums;
+}
+.reedlight .evidence {
+  border: 1px solid #c4cbb9;
+  border-radius: 9px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.reedlight table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+.reedlight caption {
+  text-align: left;
+  padding: 7px 10px;
+  font-weight: 700;
+  background: #e9efdd;
+}
+.reedlight th,
+.reedlight td {
+  padding: 5px 9px;
+  border-top: 1px solid #d3dacb;
+}
+.reedlight thead th {
+  color: #395d49;
+  font-size: 12px;
+}
+.reedlight tfoot td,
+.reedlight tfoot th {
+  font-weight: 750;
+  background: #f1f3e5;
+}
+.reedlight .mapart {
+  width: 100%;
+  height: auto;
+  min-height: 130px;
+  display: block;
+  border-radius: 13px;
+  border: 1px solid #a4b398;
+  margin: 12px 0 17px;
+}
+.reedlight .mapgrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+}
+.reedlight .mapgrid .card {
+  padding: 15px;
+}
+.reedlight .mapgrid h3 {
+  margin: 4px 0 8px;
+}
+.reedlight .mapgrid p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.reedlight .conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.reedlight .notebadge {
+  display: inline-block;
+  background: #e2ead8;
+  border: 1px solid #b4c5ac;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: #345a43;
+  font-weight: 700;
+}
+.reedlight .successnote {
+  margin-top: 13px;
+}
+.reedlight .blocked {
+  background: #eeeade;
+  border-color: #d0c8b8;
+}
+.reedlight .smallsave {
+  font-size: 11px;
+}
+.reedlight .headerback {
+  white-space: nowrap;
+}
+.reedlight .offnote {
+  margin: 10px 0;
+  color: #496151;
+  font-size: 13px;
+}
+.reedlight.still *,
+.reedlight.still *::before,
+.reedlight.still *::after {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+@media (max-width: 760px) {
+  .reedlight .mast-inner {
+    padding: 10px 15px;
+  }
+  .reedlight .field-main {
+    padding: 15px 14px 22px;
+  }
+  .reedlight .field-footer {
+    margin: 0 14px 15px;
+  }
+  .reedlight .docklayout,
+  .reedlight .lab {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .reedlight .docklayout {
+    margin-top: 17px;
+  }
+  .reedlight .marsh {
+    min-height: 158px;
+    aspect-ratio: 2.8;
+  }
+  .reedlight .mapgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reedlight .mapgrid > .card:first-child {
+    grid-column: 1/-1;
+  }
+  .reedlight .board,
+  .reedlight .card {
+    padding: 15px;
+  }
+  .reedlight .side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .reedlight .side > .card {
+    margin: 0;
+  }
+  .reedlight .hero {
+    border-radius: 12px;
+  }
+  .reedlight .headerback {
+    padding: 8px 10px;
+  }
+  .reedlight .lab .linecopy {
+    font-size: 17px;
+  }
+}
+@media (max-width: 480px) {
+  .reedlight .mast-inner {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .reedlight .brand {
+    gap: 5px;
+  }
+  .reedlight .brand svg {
+    width: 24px;
+    height: 30px;
+  }
+  .reedlight .brand b {
+    font-size: 14px;
+  }
+  .reedlight .brand small {
+    font-size: 8px;
+  }
+  .reedlight .toolbar {
+    gap: 3px;
+  }
+  .reedlight .topbtn,
+  .reedlight .grade {
+    padding: 4px 5px;
+    font-size: 12px;
+  }
+  .reedlight .prefs summary > span {
+    display: none;
+  }
+  .reedlight .prefs summary {
+    min-width: 34px;
+    justify-content: center;
+  }
+  .reedlight .mast .topbtn {
+    min-width: 37px;
+  }
+  .reedlight .trail {
+    align-items: baseline;
+  }
+  .reedlight .trail .eyebrow {
+    font-size: 9px;
+  }
+  .reedlight .trail .badge {
+    font-size: 10px;
+  }
+  .reedlight .waypoints {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reedlight .waypoints .marker {
+    padding: 7px 9px;
+  }
+  .reedlight .waypoints .marker b {
+    width: 23px;
+    height: 23px;
+  }
+  .reedlight .pickgroup.cols {
+    grid-template-columns: 1fr;
+  }
+  .reedlight .side,
+  .reedlight .mapgrid {
+    grid-template-columns: 1fr;
+  }
+  .reedlight .mapgrid > .card:first-child {
+    grid-column: auto;
+  }
+  .reedlight .stationhead {
+    align-items: flex-start;
+  }
+  .reedlight .rail {
+    gap: 4px;
+  }
+  .reedlight .step {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .reedlight .btn {
+    padding: 9px 10px;
+  }
+  .reedlight .board,
+  .reedlight .card {
+    padding: 13px;
+  }
+  .reedlight .hero .marsh {
+    min-height: 127px;
+    aspect-ratio: 2.5;
+  }
+  .reedlight .heroname {
+    font-size: 9px;
+    left: 7px;
+    bottom: 5px;
+    padding: 3px 6px;
+  }
+  .reedlight .sceneSeal {
+    font-size: 8px;
+    top: 5px;
+    right: 6px;
+  }
+  .reedlight .winpair {
+    gap: 6px;
+  }
+  .reedlight .windowhead {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .reedlight .glassart {
+    height: 50px;
+  }
+  .reedlight .meter {
+    padding: 5px 5px 0;
+    font-size: 12px;
+  }
+  .reedlight .marks {
+    padding: 0 5px 5px;
+    font-size: 11px;
+  }
+  .reedlight .trail {
+    margin-bottom: 8px;
+  }
+  .reedlight .settings {
+    max-width: calc(100vw - 20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reedlight *,
+  .reedlight *::before,
+  .reedlight *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reedlight .tadpole {
+  animation: rl-swim 3s ease-in-out infinite alternate;
+}
+.reedlight .marsh .walkparty {
+  will-change: transform;
+}
+@keyframes rl-swim {
+  to {
+    transform: translate(8px, -1px);
+  }
+}
+@media (max-width: 480px) {
+  .reedlight .mast .topbtn,
+  .reedlight .prefs summary {
+    min-width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reedlight .tadpole {
+    animation: none !important;
+  }
+}
+
+.reedlight {
+  border-radius: 18px;
+  overflow: clip;
+  min-width: 0;
+}
+.reedlight .scene-art {
+  display: contents;
+}
+.reedlight .btn {
+  text-align: start;
+}
+.reedlight .field-main {
+  width: 100%;
+}
+.reedlight .actions button {
+  white-space: normal;
+}
+.reedlight .walkparty {
+  transition: transform 0.6s ease;
+}
+.reedlight .field-footer a {
+  text-decoration: underline;
+}
+.reedlight .meterline {
+  padding: 4px 9px;
+}
+.reedlight .actions .btn {
+  min-height: 44px;
+}
+.reedlight .settings {
+  z-index: 5;
+}
+.reedlight .mast {
+  position: relative;
+  z-index: 2;
+}

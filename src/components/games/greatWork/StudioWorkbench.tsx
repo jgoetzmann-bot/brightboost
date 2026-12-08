@@ -9,6 +9,9 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Timer,
+  Undo2,
+  Repeat2,
   RotateCw,
   SkipForward,
   Sparkles,
@@ -26,24 +29,32 @@ import type {
   StudioDraft,
 } from "@shared/greatwork-engine";
 import { editTape } from "./greatWorkModel";
-import { resolveBandConfig } from "./greatWorkBandConfig";
+import type { GreatWorkBandConfig } from "./greatWorkBandConfig";
 import type { InstructionKind } from "./greatWorkBandConfig";
 import { useEnginePlayback } from "./transport/useEnginePlayback";
 import { StudioStage } from "./StudioStage";
 import { RunNote } from "./feedback/RunNote";
 
-const choices = ["GRAB", "ROTATE_CW", "DROP"] as const;
-const icons = { GRAB: Hand, ROTATE_CW: RotateCw, DROP: ArrowDownToLine };
-const config = resolveBandConfig("k2");
+const icons = {
+  GRAB: Hand,
+  ROTATE_CW: RotateCw,
+  ROTATE_CCW: RotateCcw,
+  DROP: ArrowDownToLine,
+  WAIT: Timer,
+  RESET: Undo2,
+  REPEAT: Repeat2,
+};
 
 export function StudioWorkbench({
   draft,
+  config,
   onChange,
   onRun,
   editBoard,
   startLesson,
 }: {
   draft: StudioDraft;
+  config: GreatWorkBandConfig;
   onChange: (p: MachineSpec) => void;
   onRun: (result: RunResult) => void;
   editBoard: () => void;
@@ -53,6 +64,7 @@ export function StudioWorkbench({
   const s = (key: string, vars?: Record<string, unknown>) =>
     t(`games.greatWork.studio.${key}`, vars);
   const instr = (key: string) => t(`games.greatWork.instructions.${key}`);
+  const upper = draft.band === "g3_5";
   const level = studioLevel(draft);
   const { controller, snapshot } = useEnginePlayback(
     level,
@@ -63,7 +75,14 @@ export function StudioWorkbench({
   const invalid =
     !snapshot.state || validateMachine(level, draft.program).length > 0;
   const lesson = draft.levelKey !== null,
-    copy = studioLessonCopy(i18n.language);
+    copy =
+      draft.levelKey === "return-loop"
+        ? {
+            title: t("upperGames.machine.title"),
+            hint: t("upperGames.machine.hint"),
+            reflection: t("upperGames.machine.reflect"),
+          }
+        : studioLessonCopy(i18n.language);
   const [selected, setSelected] = useState<{
     armId: number;
     index: number;
@@ -162,7 +181,9 @@ export function StudioWorkbench({
           <span className="gws-strip" aria-hidden="true" />
           <h2>{s("stepsTitle")}</h2>
         </div>
-        <p className="gws-intro">{s("stepsHint")}</p>
+        <p className="gws-intro">
+          {upper ? t("upperGames.machine.steps") : s("stepsHint")}
+        </p>
         {arms.map((arm, armIndex) => {
           const chips =
             draft.program.tapes.find((a) => a.armId === arm.id)?.chips ?? [];
@@ -174,53 +195,61 @@ export function StudioWorkbench({
                 </h3>
               )}
               <div className="gws-slots">
-                {Array.from({ length: 3 }, (_, i) => {
-                  const chip = chips[i],
-                    Icon =
-                      chip && Object.prototype.hasOwnProperty.call(icons, chip)
-                        ? icons[chip as keyof typeof icons]
-                        : Plus;
-                  const active =
-                    snapshot.state &&
-                    snapshot.state.tick > 0 &&
-                    snapshot.lastPointers.get(arm.id) === i;
-                  return (
-                    <button
-                      type="button"
-                      className={`gws-slot ${chip ? "filled" : "empty"} ${selected?.armId === arm.id && selected.index === i ? "chosen" : ""} ${active ? "playing" : ""}`}
-                      key={i}
-                      disabled={running || i > chips.length}
-                      onClick={() =>
-                        setSelected(
+                {Array.from(
+                  {
+                    length: upper
+                      ? Math.min(config.maxTapeSlots ?? 12, chips.length + 1)
+                      : 3,
+                  },
+                  (_, i) => {
+                    const chip = chips[i],
+                      Icon =
+                        chip &&
+                        Object.prototype.hasOwnProperty.call(icons, chip)
+                          ? icons[chip as keyof typeof icons]
+                          : Plus;
+                    const active =
+                      snapshot.state &&
+                      snapshot.state.tick > 0 &&
+                      snapshot.lastPointers.get(arm.id) === i;
+                    return (
+                      <button
+                        type="button"
+                        className={`gws-slot ${chip ? "filled" : "empty"} ${selected?.armId === arm.id && selected.index === i ? "chosen" : ""} ${active ? "playing" : ""}`}
+                        key={i}
+                        disabled={running || i > chips.length}
+                        onClick={() =>
+                          setSelected(
+                            selected?.armId === arm.id && selected.index === i
+                              ? null
+                              : { armId: arm.id, index: i },
+                          )
+                        }
+                        aria-expanded={
                           selected?.armId === arm.id && selected.index === i
-                            ? null
-                            : { armId: arm.id, index: i },
-                        )
-                      }
-                      aria-expanded={
-                        selected?.armId === arm.id && selected.index === i
-                      }
-                      aria-label={t("games.greatWork.timeline.slotLabel", {
-                        arm: armIndex + 1,
-                        number: i + 1,
-                        instruction: chip ? instr(chip) : s("add"),
-                      })}
-                    >
-                      <span className="gws-number" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <Icon className="gws-slot-icon" />
-                      <span>{chip ? instr(chip) : s("add")}</span>
-                      {active ? (
-                        <span className="gws-active-mark" aria-hidden="true">
-                          ▸
+                        }
+                        aria-label={t("games.greatWork.timeline.slotLabel", {
+                          arm: armIndex + 1,
+                          number: i + 1,
+                          instruction: chip ? instr(chip) : s("add"),
+                        })}
+                      >
+                        <span className="gws-number" aria-hidden="true">
+                          {i + 1}
                         </span>
-                      ) : (
-                        <ArrowRight className="gws-slot-arrow" />
-                      )}
-                    </button>
-                  );
-                })}
+                        <Icon className="gws-slot-icon" />
+                        <span>{chip ? instr(chip) : s("add")}</span>
+                        {active ? (
+                          <span className="gws-active-mark" aria-hidden="true">
+                            ▸
+                          </span>
+                        ) : (
+                          <ArrowRight className="gws-slot-arrow" />
+                        )}
+                      </button>
+                    );
+                  },
+                )}
               </div>
               {selected?.armId === arm.id && !running && (
                 <div
@@ -229,7 +258,7 @@ export function StudioWorkbench({
                   aria-label={s("chooseMove", { step: selected.index + 1 })}
                 >
                   <p>{s("chooseMove", { step: selected.index + 1 })}</p>
-                  {choices.map((c) => {
+                  {config.instructions.map((c) => {
                     const Icon = icons[c];
                     return (
                       <button
@@ -263,7 +292,8 @@ export function StudioWorkbench({
             </p>
             {!lesson && (
               <button type="button" onClick={startLesson}>
-                {s("firstLesson")} <ArrowRight />
+                {upper ? t("upperGames.machine.title") : s("firstLesson")}{" "}
+                <ArrowRight />
               </button>
             )}
           </div>
@@ -277,7 +307,7 @@ export function StudioWorkbench({
               result={snapshot.result}
               target={target}
               invalid={invalid}
-              showMetrics={false}
+              showMetrics={config.showMetrics}
             />
             {snapshot.result && !lesson && <p>{s("reflect")}</p>}
           </div>

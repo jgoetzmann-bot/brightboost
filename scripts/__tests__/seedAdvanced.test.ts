@@ -55,7 +55,7 @@ describe.each([
         kind: "INTERACT",
       });
       expect(JSON.parse(String(activity.content))).toEqual({
-        gameKey: advanced.activityId,
+        gameKey: "gameKey" in advanced ? advanced.gameKey : advanced.activityId,
       });
     }
     for (const entity of Object.values(db))

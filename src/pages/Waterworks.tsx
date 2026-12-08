@@ -6,8 +6,7 @@
  *    is the access gate. Renders fully for a logged-out visitor.
  *  - Zero backend traffic: the game persists to device localStorage only
  *    (waterworks:* keys). No PII is collected on this page.
- *  - Permanent placement (Set 3 candidacy, #676) is decided later; this page
- *    must be relocatable without unwinding integrations.
+ *  - Classroom progress is recorded only by the separate Set 3 activity.
  *
  * zh-CN is first-class here: the page follows the app language toggle,
  * mirrors it into document.documentElement.lang (the global changeLanguage()

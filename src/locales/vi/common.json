@@ -910,8 +910,6 @@
     "set3Label": "Bộ 3",
     "set3LockedMessage": "Hoàn thành các trò chơi STEM của Bộ 2 để mở khóa bộ Thông thạo.",
     "set3LockedToastTitle": "Bộ 3 đang bị khóa",
-    "set3ComingSoon": "Bộ 3: Thông thạo — Sắp ra mắt",
-    "set3ComingSoonDesc": "Các thử thách mới đang được xây dựng. Hãy đón chờ nhé!",
     "soon": "Sắp ra mắt"
   },
   "nav": {
@@ -2298,6 +2296,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "Thám hiểm Ánh Lau",
+      "second": "Công nghệ sinh học · Nhiệm vụ 2",
+      "description": "So sánh hai ô cửa ở đầm lầy và dùng các cặp quan sát để giải thích điều đã thay đổi.",
+      "locked": "Hoàn thành BioTrail để mở chuyến thám hiểm này.",
+      "back": "Quay lại Công nghệ sinh học",
+      "loadError": "Không tải được nhật ký thực địa. Hãy thử lại.",
+      "enroll": "Học sinh đã tham gia lớp học có thể chơi nhiệm vụ này.",
+      "marsh": "Đầm lầy Ánh Lau",
+      "dock": "Bến Kính Phù Sa",
+      "saving": "Đang lưu báo cáo…",
+      "saveError": "Chưa lưu được báo cáo. Các quan sát của em vẫn còn ở đây. Hãy thử lại.",
+      "preview": "Xem thử · không tính điểm trong lớp",
+      "grade": "Khối lớp"
     }
   },
   "biotrail": {
@@ -2614,5 +2627,80 @@
     "noRoster": "Lớp này chưa có học sinh ghi danh.",
     "error": "Không thể tải tiến độ của lớp.",
     "loading": "Đang tải tiến độ của lớp…"
+  },
+  "parents": {
+    "stages": {
+      "afterExploration": "Mở sau phần Khám phá"
+    }
+  },
+  "masteryLab": {
+    "unavailable": "Danh mục này hiện không có hoạt động Vận dụng.",
+    "waterGoal": "Xây một đường dẫn nước. Cho nước chảy tới ít nhất một thửa ruộng.",
+    "buddyGoal": "Đổi một đặc điểm hoặc thử nơi ở khác. Thử nghiệm với sinh vật của em và xem điều gì đã thay đổi.",
+    "ready": "Em đã hoàn thành thử nghiệm. Em có thể tiếp tục xây dựng hoặc kết thúc hoạt động.",
+    "finish": "Hoàn thành hoạt động"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Lập trình máy lặp lại công việc. Hãy dự đoán cánh tay sẽ làm gì sau khi thả giọt nước đầu tiên, rồi chạy thử.",
+      "title": "Chuyến trở về: chuyển ba giọt nước",
+      "hint": "Chạy từng bước. Sau khi thả giọt nước, xoay tay máy về phía nguồn. Lệnh nào sẽ bắt đầu lại chuỗi thao tác?",
+      "reflect": "Em đã chuyển ba giọt nước. Hai lệnh nào giúp cùng một cánh tay đi thêm một chuyến?",
+      "steps": "Chạm một bước để đổi lệnh, hoặc thêm lệnh vào ô trống. So sánh một chuyến với các chuyến lặp lại."
+    },
+    "track": {
+      "title": "Sổ thiết kế đường đua",
+      "method": "Chạy một lượt để đo đường đua. Đổi một đoạn, dự đoán độ dài rồi chạy lại. Chỉ đếm những ô xe thực sự đi qua.",
+      "first": "Lượt đầu: {{tiles}} ô, {{bends}} khúc cua, {{spinOuts}} lần trượt.",
+      "next": "Lượt mới: {{tiles}} ô, {{bends}} khúc cua, {{spinOuts}} lần trượt.",
+      "predict": "Đường mới sẽ dài thế nào so với đường đầu tiên?",
+      "choices": {
+        "shorter": "Ngắn hơn",
+        "same": "Dài bằng nhau",
+        "longer": "Dài hơn"
+      },
+      "unchanged": "Xe vẫn đi cùng một đường. Hãy đổi một mảnh trên đường hoặc thử mẫu khác.",
+      "result": "Độ dài đo được so với lượt đầu: {{change}}.",
+      "support": "Kết quả đo phù hợp với dự đoán. Hai đường khác nhau có thể dài bằng nhau không?",
+      "revise": "Kết quả đo khác với dự đoán. Phần nào em đã đổi có thể giải thích điều đó?"
+    },
+    "trail": {
+      "title": "Thử nghiệm công bằng: hai dụng cụ, một bệ",
+      "controls": "Dùng cùng điểm xuất phát và giữ nút Nhảy cho cả hai dụng cụ. Chỉ đổi dụng cụ. So sánh độ cao và thời gian trên không.",
+      "test": "Thử {{tool}}",
+      "row": "{{tool}}: cao {{height}} đơn vị; ở trên không {{time}} giây.",
+      "height": "Mục tiêu là một gờ cao. Dụng cụ nào giúp lên cao hơn trong lần thử này?",
+      "time": "Em muốn ở trên không lâu hơn. Dụng cụ nào cho thời gian bay lâu hơn?",
+      "compare": "So sánh hai số đo phù hợp với câu hỏi rồi thử lại."
+    },
+    "bot": {
+      "title": "Bàn kiểm tra chiến thuật",
+      "method": "Dùng cùng các thẻ huấn luyện hai lần. Trong lượt kiểm tra riêng, một bot nhìn tư thế, bot kia nhìn đèn. Cả hai gặp cùng chín tín hiệu.",
+      "predict": "Em dự đoán dấu hiệu nào giúp trả lời đúng nhiều hơn?",
+      "choices": {
+        "pose": "Tư thế",
+        "light": "Đèn",
+        "tie": "Hòa"
+      },
+      "test": "Chạy cả hai phép thử",
+      "scores": "Tư thế: đúng {{pose}}/{{total}}. Đèn: đúng {{light}}/{{total}}.",
+      "conclude": "Điểm kiểm tra ủng hộ kết quả nào?",
+      "retry": "Hãy xem hai số điểm. Hòa nghĩa là hai số bằng nhau.",
+      "done": "Đã ghi kết quả. Em có thể huấn luyện hoặc đổi thẻ và thử lại."
+    },
+    "cove": {
+      "goal": "Ở mỗi trạm, hãy dự đoán kết quả của một qubit vừa chuẩn bị. Đo nhiều lần, đếm số lần ra 1 và giải thích những kết quả có thể xảy ra.",
+      "forecast": "Trước khi đo: em dự đoán điều gì sau nhiều lần chuẩn bị mới?",
+      "recorded": "Dự đoán của em: {{forecast}}",
+      "count": "Trong {{total}} lần đo, phân số nào biểu thị số lần ra 1?",
+      "recount": "Đếm các số 1 trên dải. Mẫu số là tổng số lần đo.",
+      "tally": "Có {{ones}} số 1 và {{zeros}} số 0 trong {{total}} lần thử.",
+      "claim": "Một qubit mới được chuẩn bị cùng cách có thể cho kết quả gì? Hãy dùng cách chuẩn bị và dữ liệu của em.",
+      "claims": {
+        "zero": "Cách chuẩn bị này luôn cho 0.",
+        "one": "Cách chuẩn bị này luôn cho 1.",
+        "mix": "0 và 1 có khả năng như nhau. Trong ít lần đo, số lần mỗi kết quả không nhất thiết bằng nhau."
+      }
+    }
   }
 }

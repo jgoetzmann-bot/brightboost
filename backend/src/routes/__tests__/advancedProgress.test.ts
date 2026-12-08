@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   prisma: {
     progress: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() },
     activity: { findUnique: vi.fn() },
+    enrollment: { findMany: vi.fn() },
+    reedlightFinding: { findMany: vi.fn() },
     avatar: { findUnique: vi.fn() },
   },
   ensureAvatarWithBackfill: vi.fn(),
@@ -49,6 +51,24 @@ describe.each(ADVANCED_ACTIVITIES)(
       lessonId: advanced.lessonId,
       activityId: advanced.activityId,
       timeSpentS: 30,
+      ...("prerequisite" in advanced
+        ? {
+            attemptId: "57ffe284-f1f1-4bc5-8b90-6241a9821d44",
+            gradeBand: "k2",
+            result: {
+              gameKey: advanced.gameKey,
+              reedlightReport: {
+                conditionId: "normal",
+                prediction: "mesh",
+                inflowMatched: true,
+                intervalMatched: true,
+                trials: [[5, 2]],
+                controlAnswer: null,
+                claimAnswer: "reed",
+              },
+            },
+          }
+        : {}),
     };
     beforeEach(() => {
       vi.clearAllMocks();
@@ -61,7 +81,10 @@ describe.each(ADVANCED_ACTIVITIES)(
       mocks.prisma.activity.findUnique.mockResolvedValue({
         id: advanced.activityId,
         lessonId: advanced.lessonId,
-        content: JSON.stringify({ gameKey: advanced.activityId }),
+        content: JSON.stringify({
+          gameKey:
+            "gameKey" in advanced ? advanced.gameKey : advanced.activityId,
+        }),
         // #876: the writer resolves the curriculum chain.
         Lesson: {
           id: advanced.lessonId,
@@ -73,8 +96,15 @@ describe.each(ADVANCED_ACTIVITIES)(
         archetype: advanced.specialty,
       });
       mocks.prisma.progress.findMany.mockResolvedValue(
-        STEM_SET_3_IDS.map((activityId) => ({ activityId })),
+        [
+          ...STEM_SET_3_IDS,
+          ...("prerequisite" in advanced ? [advanced.prerequisite] : []),
+        ].map((activityId) => ({ activityId })),
       );
+      mocks.prisma.enrollment.findMany.mockResolvedValue([
+        { course: { gradeBand: "k2" } },
+      ]);
+      mocks.prisma.reedlightFinding.findMany.mockResolvedValue([]);
       mocks.ensureAvatarWithBackfill.mockRejectedValue(
         new Error("reward pipeline sentinel"),
       );
@@ -110,6 +140,62 @@ describe.each(ADVANCED_ACTIVITIES)(
       ).toBe(403);
       expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
     });
+    if ("prerequisite" in advanced) {
+      it("requires persisted BioTrail for both writers even in the correct branch", async () => {
+        mocks.prisma.progress.findMany.mockResolvedValue(
+          STEM_SET_3_IDS.map((activityId) => ({ activityId })),
+        );
+        for (const path of ["complete-activity", "checkpoint"])
+          expect(
+            (
+              await request(app)
+                .post("/progress/" + path)
+                .send({ ...body, studentId: "learner" })
+            ).status,
+          ).toBe(403);
+        expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+      it("does not write a checkpoint for an unenrolled learner", async () => {
+        mocks.prisma.enrollment.findMany.mockResolvedValueOnce([]);
+        expect(
+          (
+            await request(app)
+              .post("/progress/checkpoint")
+              .send({ ...body, studentId: "learner" })
+          ).status,
+        ).toBe(403);
+        expect(mocks.prisma.progress.upsert).not.toHaveBeenCalled();
+      });
+      it("requires actual enrollment, a report for the class band, and the first condition", async () => {
+        const post = (extras: Record<string, unknown>) =>
+          request(app)
+            .post("/progress/complete-activity")
+            .send({ ...body, ...extras });
+        expect((await post({ result: undefined })).status).toBe(400);
+        mocks.prisma.enrollment.findMany.mockResolvedValueOnce([]);
+        expect((await post({})).status).toBe(403);
+        mocks.prisma.enrollment.findMany.mockResolvedValueOnce([
+          { course: { gradeBand: "g3_5" } },
+        ]);
+        expect((await post({})).status).toBe(400);
+        expect(
+          (
+            await post({
+              result: {
+                ...body.result,
+                reedlightReport: {
+                  ...body.result!.reedlightReport,
+                  conditionId: "mixed",
+                  trials: [[4, 4]],
+                  claimAnswer: "close",
+                },
+              },
+            })
+          ).status,
+        ).toBe(403);
+        expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+    }
     it("admits a matching earned specialty into the existing reward pipeline", async () => {
       const result = await request(app)
         .post("/progress/complete-activity")

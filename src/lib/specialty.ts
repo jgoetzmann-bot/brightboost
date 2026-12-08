@@ -5,6 +5,9 @@ export function isSpecialty(value: unknown): value is Specialty {
 }
 import {
   BIOTRAIL_SLUG,
+  REEDLIGHT_SLUG,
+  REEDLIGHT_LESSON_ID,
+  REEDLIGHT_ACTIVITY_ID,
   SPARBOTS_SLUG,
   QUBIT_COVE_SLUG,
   QUBIT_COVE_LESSON_ID,
@@ -16,12 +19,14 @@ export { BIOTRAIL_SLUG, SPARBOTS_SLUG, QUBIT_COVE_SLUG };
 export const QUBIT_COVE_PATH = `/student/modules/${QUBIT_COVE_SLUG}/lessons/${QUBIT_COVE_LESSON_ID}/activities/${QUBIT_COVE_ACTIVITY_ID}`;
 export const BIOTRAIL_PATH = `/student/modules/${BIOTRAIL_SLUG}/lessons/biotrail-field-lab/activities/biotrail`;
 export const SPARBOTS_PATH = `/student/modules/${SPARBOTS_SLUG}/lessons/${SPARBOTS_LESSON_ID}/activities/${SPARBOTS_ACTIVITY_ID}`;
+export const REEDLIGHT_PATH = `/student/modules/${REEDLIGHT_SLUG}/lessons/${REEDLIGHT_LESSON_ID}/activities/${REEDLIGHT_ACTIVITY_ID}`;
 export const SPECIALTY_UPDATED = "brightboost:specialty-updated";
 export type SpecialtyStatus = {
   unlocked: boolean;
   specialty: Specialty | null;
   completed: number;
   required: number;
+  biotrailCompleted?: boolean;
 };
 export function parseSpecialtyStatus(value: unknown): SpecialtyStatus {
   if (!value || typeof value !== "object")
@@ -43,5 +48,6 @@ export function parseSpecialtyStatus(value: unknown): SpecialtyStatus {
     specialty: v.specialty as Specialty | null,
     completed: Number(v.completed),
     required: Number(v.required),
+    biotrailCompleted: v.biotrailCompleted === true,
   };
 }

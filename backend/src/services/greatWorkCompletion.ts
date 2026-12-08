@@ -38,7 +38,8 @@ export async function finishGreatWork(
   const machine = machineDTO(row);
   if (
     proof.revision !== machine.revision ||
-    !machine.lastRun.produced.some((p) => p.count > 0)
+    !machine.lastRun.produced.some((p) => p.count > 0) ||
+    (machine.content.levelKey === "return-loop" && !machine.lastRun.solved)
   )
     return null;
 

@@ -102,7 +102,7 @@ export default function Overlay({
 
   return (
     <div
-      className={`bb-overlay fixed inset-0 z-40 bg-slate-900/50 flex ${sheet ? "items-end sm:items-center" : "items-center"} justify-center overflow-y-auto`}
+      className={`bb-overlay fixed inset-0 z-[60] bg-slate-900/50 flex ${sheet ? "items-end sm:items-center" : "items-center"} justify-center overflow-y-auto`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}

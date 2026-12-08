@@ -529,4 +529,201 @@ export const SPANISH_PREP: Record<string, TranslatedPrepGuide> = {
       "Comparar observaciones",
     ],
   },
+
+  "k2-stem-track-maker": {
+    title: "Constructor de pistas de Boost",
+    instructions:
+      "Coloquen piezas, prueben la pista y cambien una pieza después de observar la moto.",
+    setup:
+      "Abran el constructor y señalen una recta y una curva. Dejen espacio para trazar la ruta con el dedo.",
+    rephrase:
+      "Digan: «Crea una curva que quieras probar. ¿Qué pasa cuando llega la moto?»",
+    whenStuck:
+      "Inviten al niño a señalar dónde cambió el recorrido. Lean los nombres de las piezas si hace falta y dejen que el niño edite y vuelva a probar.",
+    objectives: [
+      "Diseñar y revisar una pista a partir de lo observado durante el recorrido.",
+    ],
+    vocabulary: [
+      {
+        term: "Curva",
+        definition: "Parte del camino que cambia de dirección.",
+      },
+    ],
+    prerequisites: ["Distinguir caminos rectos y curvos."],
+    misconceptions: [
+      "Si la moto se tambalea, da una pista sobre esa parte del recorrido; no hace falta empezar de cero.",
+    ],
+    materials: [
+      "Un dispositivo por niño o pareja; papel opcional para dibujar una pista.",
+    ],
+    discussionBefore: ["¿Qué clase de recorrido te gustaría crear?"],
+    turnAndTalk: [
+      "Muéstrale a tu compañero un lugar que quieras observar al volver a probar.",
+    ],
+    discussionAfter: [
+      "¿Qué cosa increíble notaste en tu pista?",
+      "¿Qué curva le mostrarías a un amigo?",
+      "¿Qué te gustaría cambiar para otro recorrido?",
+    ],
+    pacingLabels: [
+      "Explorar las piezas",
+      "Crear, probar y revisar",
+      "Compartir una idea",
+    ],
+  },
+  "k2-stem-great-work": {
+    title: "La Gran Obra",
+    instructions:
+      "Construyan una máquina, ordenen sus instrucciones, pónganla en marcha y guarden una versión después de revisarla.",
+    setup:
+      "Abran el taller y busquen las piezas, las instrucciones y el control para iniciar.",
+    rephrase:
+      "Digan: «Señala la pieza que quieres mover. ¿Qué debería hacer primero?»",
+    whenStuck:
+      "Observen una sola pieza durante un paso. Dejen que el niño elija qué instrucción cambiar y que inicie la siguiente prueba.",
+    objectives: [
+      "Usar instrucciones ordenadas para probar y revisar una máquina.",
+    ],
+    vocabulary: [
+      {
+        term: "Instrucción",
+        definition: "Una acción que le pides a la máquina.",
+      },
+    ],
+    prerequisites: ["Reconocer qué ocurre primero y qué sigue."],
+    misconceptions: [
+      "La máquina sigue los pasos indicados aunque el resultado sorprenda.",
+    ],
+    materials: [
+      "Un dispositivo con el taller abierto; flechas de papel opcionales.",
+    ],
+    discussionBefore: ["¿Qué te gustaría que hiciera tu máquina?"],
+    turnAndTalk: [
+      "Señala una instrucción y muéstrale a tu compañero qué notas en la siguiente prueba.",
+    ],
+    discussionAfter: [
+      "¿Qué cosa increíble hizo hoy tu máquina?",
+      "¿Qué versión te gustaría mostrar?",
+      "¿Qué podría hacer de otra manera tu próxima máquina?",
+    ],
+    pacingLabels: [
+      "Conocer las piezas",
+      "Construir, probar y guardar una versión",
+      "Conversar sobre un cambio",
+    ],
+  },
+  "k2-stem-echo-avenue": {
+    title: "Avenida del Eco",
+    instructions:
+      "Elijan sonidos y movimientos para dos artistas, reproduzcan el dúo y revisen algo que hayan oído o visto.",
+    setup:
+      "Abran el editor del dúo y ajusten el volumen. Se pueden seguir los movimientos si prefieren jugar en silencio.",
+    rephrase:
+      "Digan: «Muéstrame qué hará el primer artista. ¿Cuándo te gustaría que entrara el segundo?»",
+    whenStuck:
+      "Prueben primero con un artista y un pulso. Lean las opciones y dejen que el niño elija el siguiente sonido o movimiento.",
+    objectives: [
+      "Ordenar acciones en el tiempo y observar cómo un cambio afecta al dúo.",
+    ],
+    vocabulary: [
+      {
+        term: "Dúo",
+        definition: "Una pieza que hacen dos artistas juntos.",
+      },
+    ],
+    prerequisites: ["Seguir un ritmo breve señalando o dando golpecitos."],
+    misconceptions: [
+      "Los artistas no tienen que hacer lo mismo en cada pulso.",
+    ],
+    materials: [
+      "Un dispositivo; volumen bajo o auriculares, según se prefiera.",
+    ],
+    discussionBefore: ["¿Qué podrían hacer juntos dos artistas?"],
+    turnAndTalk: ["Marca cuándo entra cada artista. ¿Qué te gustaría cambiar?"],
+    discussionAfter: [
+      "¿Qué cosa increíble notaste en tu dúo?",
+      "¿Qué momento te gustaría repetir?",
+      "¿Cómo se vería o sonaría otro final?",
+    ],
+    pacingLabels: [
+      "Probar un pulso",
+      "Crear y revisar un dúo",
+      "Compartir una parte favorita",
+    ],
+  },
+  "k2-stem-waterworks": {
+    title: "Taller de agua",
+    instructions:
+      "Construyan una ruta desde la fuente hasta un campo. Dejen correr el agua, observen adónde llega y revisen el canal.",
+    setup:
+      "Localicen la fuente, las herramientas de canal y campo y el botón para soltar el agua. Inviten al niño a trazar una ruta antes de construir.",
+    rephrase:
+      "Digan: «¿De dónde sale el agua? Muéstrame el camino que quieres que siga hasta tu campo».",
+    whenStuck:
+      "Sigan el agua hasta la última casilla mojada. Pregunten dónde quiere poner el niño la siguiente pieza y dejen que lo pruebe.",
+    objectives: ["Diseñar y probar un canal que riegue un campo."],
+    vocabulary: [
+      {
+        term: "Canal",
+        definition: "Un camino por el que pasa el agua.",
+      },
+    ],
+    prerequisites: ["Seguir una ruta entre casillas vecinas."],
+    misconceptions: ["Colocar un campo no lo conecta por sí solo a la fuente."],
+    materials: ["Un dispositivo; papel opcional para dibujar la ruta."],
+    discussionBefore: ["¿Dónde pondrías un campo para que le llegara agua?"],
+    turnAndTalk: [
+      "Señala adónde va primero el agua. ¿Adónde te gustaría que fuera después?",
+    ],
+    discussionAfter: [
+      "¿Qué cosa increíble notaste cuando fluyó el agua?",
+      "¿Qué parte de tu canal le mostrarías a alguien?",
+      "¿Qué otra ruta te gustaría probar?",
+    ],
+    pacingLabels: [
+      "Buscar la fuente y el campo",
+      "Construir, probar y cambiar un canal",
+      "Compartir un descubrimiento",
+    ],
+  },
+  "k2-stem-biome-buddy": {
+    title: "Compañero de bioma",
+    instructions:
+      "Elijan un hábitat, creen una criatura y pónganla a prueba. Cambien un rasgo o su hábitat y revisen el resultado.",
+    setup:
+      "Abran el constructor y localicen los hábitats, las partes del cuerpo y el control para hacer una prueba.",
+    rephrase:
+      "Digan: «¿Qué cosa quieres cambiar? Veamos qué ocurre en este hábitat».",
+    whenStuck:
+      "Inviten al niño a señalar una parte y un resultado. Lean la explicación si lo desea y dejen que elija el siguiente cambio.",
+    objectives: [
+      "Comparar cómo cambia la adaptación de una criatura al modificar un rasgo o su entorno.",
+    ],
+    vocabulary: [
+      {
+        term: "Rasgo",
+        definition:
+          "Una característica de una criatura, como las aletas o las orejas.",
+      },
+    ],
+    prerequisites: ["Notar una diferencia entre dos criaturas o dos hábitats."],
+    misconceptions: [
+      "No hay una criatura ideal para todos los hábitats; el resultado describe cómo se adapta.",
+    ],
+    materials: ["Un dispositivo; papel opcional para dibujar la criatura."],
+    discussionBefore: [
+      "¿Qué podría ayudar a una criatura a moverse por el agua?",
+    ],
+    turnAndTalk: ["Señala algo que quedó igual y algo que cambiaste."],
+    discussionAfter: [
+      "¿Qué cosa increíble notaste en tu criatura?",
+      "¿De qué rasgo te gustaría hablar con alguien?",
+      "¿Qué otro hábitat te gustaría probar?",
+    ],
+    pacingLabels: [
+      "Elegir un hábitat",
+      "Crear, probar y comparar",
+      "Compartir una idea",
+    ],
+  },
 };

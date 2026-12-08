@@ -19,11 +19,6 @@
 export const HIDDEN_MODULE_SLUGS = new Set([
   "stem-1-intro", // Legacy "Quantum Explorers" — archived
   "k2-stem-sequencing", // "Fix the Order" / "Lost Steps" — removed from canon
-  // GATED (not removed): Set 3 game 1 is fully wired (registry, seed,
-  // race_track creation type) but held back until Set 3 has more games /
-  // leads sign off. Ungating = delete the next line. See #676.
-  "k2-stem-track-maker",
-  "k2-stem-echo-avenue",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -55,38 +50,12 @@ export type StemSet2GameId = (typeof STEM_SET_2_IDS)[number];
 // ---------------------------------------------------------------------------
 // Set 3 — Mastery
 // ---------------------------------------------------------------------------
-/**
- * Reserved Set 3 slots that no seeded activity fills yet. They are deliberate
- * placeholders, NOT activity IDs: nothing seeds them, so no student can ever
- * complete them.
- *
- * Consequence (intended, see #676): Set 3 is unsatisfiable — and therefore
- * specialization stays locked — until each placeholder below is REPLACED by
- * the real activity ID of a shipped game. Replacing them here moves the
- * frontend progress meter and the backend `POST /avatar/select-archetype`
- * gate together, because both read this array.
- *
- * Editing this array is necessary but NOT sufficient to unlock specialization:
- * `track-maker` and `echo-avenue` are still withheld from students by
- * `HIDDEN_MODULE_SLUGS` in `src/constants/stemSets.ts`, so a student cannot
- * reach them to complete them. Ungating is a separate, deliberate edit.
- */
-export const STEM_SET_3_PLACEHOLDER_IDS = [
-  "set3-game-4",
-  "set3-game-5",
-] as const;
-
+/** The five published Mastery game activities. Completing them unlocks specialty choice. */
 export const STEM_SET_3_IDS = [
   "track-maker",
   "great-work",
   "echo-avenue",
-  "set3-game-4",
-  "set3-game-5",
+  "waterworks",
+  "biome-buddy",
 ] as const;
-
 export type StemSet3GameId = (typeof STEM_SET_3_IDS)[number];
-
-/** True when `id` is a reserved Set 3 slot rather than a real seeded game. */
-export function isStemSet3Placeholder(id: string): boolean {
-  return (STEM_SET_3_PLACEHOLDER_IDS as readonly string[]).includes(id);
-}

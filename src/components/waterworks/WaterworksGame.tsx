@@ -2,11 +2,8 @@
  * 都江堰水利工坊 · Waterworks — standalone showcase game (design:
  * docs/games/waterworks-design.md; sim rules in ./waterworksSim.ts).
  *
- * ISOLATION CONTRACT: no auth, no API calls, no backend anywhere. All
- * persistence is device-local (./waterworksStorage.ts). This component is
- * deliberately NOT wired into GameShell/modules/Creations — its permanent
- * placement (#676 Set 3 candidacy) is decided later, so relocating it must
- * never require unwinding integrations.
+ * The public showcase makes no network calls. The Set 3 host supplies
+ * learner-scoped storage and records completion after a field is watered.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,6 +47,7 @@ import {
   uniqueName,
   type SavedRiver,
   type SeenFlags,
+  type StorageLike,
 } from "./waterworksStorage";
 
 // ── Part & cell presentation ────────────────────────────────────────────────
@@ -145,18 +143,30 @@ function mergeGallery(
   return volatile.reduce(upsertRiver, persisted);
 }
 
-export default function WaterworksGame() {
+export default function WaterworksGame({
+  storage,
+  classBand,
+  onMilestone,
+}: {
+  storage?: StorageLike | null;
+  classBand?: Band;
+  onMilestone?: () => void;
+} = {}) {
   const { t } = useTranslation();
 
   // ---- persistent-ish state, restored from the on-device draft ----
-  const initialDraft = useMemo(loadDraft, []);
+  const initialDraft = useMemo(() => loadDraft(storage), [storage]);
   const [screen, setScreen] = useState<Screen>(
     initialDraft ? "build" : "title",
   );
   const [hasActiveBuild, setHasActiveBuild] = useState(!!initialDraft);
-  const [band, setBand] = useState<Band>(initialDraft?.band ?? "k2");
+  const [band, setBand] = useState<Band>(
+    initialDraft?.band ?? classBand ?? "k2",
+  );
   const [grid, setGrid] = useState<Cell[][]>(() =>
-    initialDraft ? restoreCells(initialDraft.cells) : freshGrid("k2"),
+    initialDraft
+      ? restoreCells(initialDraft.cells)
+      : freshGrid(classBand ?? "k2"),
   );
   const [progress, setProgress] = useState<Progress>(
     initialDraft?.progress ?? FRESH_PROGRESS,
@@ -165,8 +175,10 @@ export default function WaterworksGame() {
     initialDraft?.id ?? null,
   );
   const [name, setName] = useState<string>(initialDraft?.name ?? "");
-  const [gallery, setGallery] = useState<SavedRiver[]>(() => loadGallery());
-  const [seen, setSeen] = useState<SeenFlags>(() => loadSeen());
+  const [gallery, setGallery] = useState<SavedRiver[]>(() =>
+    loadGallery(storage),
+  );
+  const [seen, setSeen] = useState<SeenFlags>(() => loadSeen(storage));
 
   // ---- session state ----
   const [tool, setTool] = useState<Tool>("channel");
@@ -211,14 +223,17 @@ export default function WaterworksGame() {
   );
   const persistDraft = useCallback(() => {
     const s = latestRef.current;
-    return saveDraft({
-      id: s.currentId,
-      name: s.name,
-      band: s.band,
-      cells: snapshotCells(s.grid),
-      progress: s.progress,
-    });
-  }, []);
+    return saveDraft(
+      {
+        id: s.currentId,
+        name: s.name,
+        band: s.band,
+        cells: snapshotCells(s.grid),
+        progress: s.progress,
+      },
+      storage,
+    );
+  }, [storage]);
   useEffect(() => {
     if (screen === "build" && hasActiveBuild && !persistDraft())
       setSaveNote((note) => (note === "local" ? note : "draft"));
@@ -258,13 +273,16 @@ export default function WaterworksGame() {
   }, []);
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
-  const markSeen = useCallback((patch: SeenFlags) => {
-    setSeen((prev) => {
-      const next = { ...prev, ...patch };
-      saveSeen(next);
-      return next;
-    });
-  }, []);
+  const markSeen = useCallback(
+    (patch: SeenFlags) => {
+      setSeen((prev) => {
+        const next = { ...prev, ...patch };
+        saveSeen(next, storage);
+        return next;
+      });
+    },
+    [storage],
+  );
 
   const finishRun = useCallback(
     (
@@ -301,6 +319,7 @@ export default function WaterworksGame() {
       const after = completeMetTargets(band, ladderAfter, stats);
       setProgress(after);
       setLastRun(stats);
+      if (stats.fieldsWatered > 0) onMilestone?.();
 
       // Unlocks announce themselves (never silently) — queued before Reflect.
       const fresh = newlyUnlockedParts(band, before, after);
@@ -338,7 +357,7 @@ export default function WaterworksGame() {
         }),
       );
     },
-    [band, dismissedTargets, lastRun, markSeen],
+    [band, dismissedTargets, lastRun, markSeen, onMilestone],
   );
 
   const runFlow = useCallback(() => {
@@ -395,8 +414,8 @@ export default function WaterworksGame() {
 
   // ── Save model (design §5): save-in-place, autosave, dup guard ────────────
   const currentGallery = useCallback(
-    () => mergeGallery(loadGallery(), volatileGalleryRef.current),
-    [],
+    () => mergeGallery(loadGallery(storage), volatileGalleryRef.current),
+    [storage],
   );
   const refreshGallery = useCallback(
     () => setGallery(currentGallery()),
@@ -414,7 +433,7 @@ export default function WaterworksGame() {
         cells: snapshotCells(s.grid),
         savedAt: Date.now(),
       };
-      const ok = saveRiver(river);
+      const ok = saveRiver(river, storage);
       if (ok) {
         volatileGalleryRef.current = volatileGalleryRef.current.filter(
           (entry) => entry.id !== id,
@@ -434,7 +453,7 @@ export default function WaterworksGame() {
       setSaveNote(ok ? "saved" : "local");
       return ok;
     },
-    [refreshGallery],
+    [refreshGallery, storage],
   );
 
   const defaultName = t("waterworks.build.defaultName", {
@@ -663,30 +682,37 @@ export default function WaterworksGame() {
           {t("waterworks.title.pickLevel", { defaultValue: "Pick your level" })}
         </p>
         <div className="flex flex-col gap-3 w-full max-w-xs">
-          <button
-            type="button"
-            onClick={() => startBand("k2")}
-            className="min-h-14 rounded-2xl bg-teal-500 text-white text-xl font-extrabold shadow-[0_5px_0_#1d8a7d] active:translate-y-1 active:shadow-none touch-manipulation"
-          >
-            🐣 {t("waterworks.title.bandK2", { defaultValue: "K–2 · Guided" })}
-          </button>
-          <button
-            type="button"
-            onClick={() => startBand("g35")}
-            className="min-h-14 rounded-2xl bg-orange-500 text-white text-xl font-extrabold shadow-[0_5px_0_#cf7126] active:translate-y-1 active:shadow-none touch-manipulation"
-          >
-            🌱 {t("waterworks.title.bandG35", { defaultValue: "Grades 3–5" })}
-          </button>
-          <button
-            type="button"
-            onClick={() => startBand("g68")}
-            className="min-h-14 rounded-2xl bg-[#4a6fa5] text-white text-xl font-extrabold shadow-[0_5px_0_#34527d] active:translate-y-1 active:shadow-none touch-manipulation"
-          >
-            🚀{" "}
-            {t("waterworks.title.bandG68", {
-              defaultValue: "Grades 6–8 · Open",
-            })}
-          </button>
+          {(!classBand || classBand === "k2") && (
+            <button
+              type="button"
+              onClick={() => startBand("k2")}
+              className="min-h-14 rounded-2xl bg-teal-500 text-white text-xl font-extrabold shadow-[0_5px_0_#1d8a7d] active:translate-y-1 active:shadow-none touch-manipulation"
+            >
+              🐣{" "}
+              {t("waterworks.title.bandK2", { defaultValue: "K–2 · Guided" })}
+            </button>
+          )}
+          {(!classBand || classBand === "g35") && (
+            <button
+              type="button"
+              onClick={() => startBand("g35")}
+              className="min-h-14 rounded-2xl bg-orange-500 text-white text-xl font-extrabold shadow-[0_5px_0_#cf7126] active:translate-y-1 active:shadow-none touch-manipulation"
+            >
+              🌱 {t("waterworks.title.bandG35", { defaultValue: "Grades 3–5" })}
+            </button>
+          )}
+          {(!classBand || classBand === "g68") && (
+            <button
+              type="button"
+              onClick={() => startBand("g68")}
+              className="min-h-14 rounded-2xl bg-[#4a6fa5] text-white text-xl font-extrabold shadow-[0_5px_0_#34527d] active:translate-y-1 active:shadow-none touch-manipulation"
+            >
+              🚀{" "}
+              {t("waterworks.title.bandG68", {
+                defaultValue: "Grades 6–8 · Open",
+              })}
+            </button>
+          )}
         </div>
         <button
           type="button"
@@ -1433,7 +1459,7 @@ function Overlay({
   wide?: boolean;
 }) {
   return (
-    <div className="ww-overlay fixed inset-0 z-40 bg-slate-900/50 flex items-center justify-center overflow-y-auto">
+    <div className="ww-overlay fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center overflow-y-auto">
       <div
         className={`ww-dialog ww-pop bg-[#fbf4e3] rounded-3xl p-5 w-full ${
           wide ? "max-w-lg" : "max-w-sm"

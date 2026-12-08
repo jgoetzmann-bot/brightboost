@@ -107,3 +107,44 @@ it("accepts repeated chance outcomes, requires all three discoveries and retries
     random.mockRestore();
   }
 });
+
+it("uses the actual sample fraction and a claim about a fresh preparation before lighting each upper beacon", async () => {
+  const finish = vi.fn().mockResolvedValue(true);
+  const random = vi.spyOn(Math, "random").mockReturnValue(0.2);
+  try {
+    render(
+      <QubitCoveGame storageScope="upper" band="g3_5" onComplete={finish} />,
+    );
+    for (const [name, claim, n, ones] of [
+      ["Chance Harbor", "0 and 1 are equally likely.", 8, 0],
+      ["Zero Garden", "Always 0", 3, 0],
+      ["One Peak", "Always 1", 3, 3],
+    ] as const) {
+      visit(name);
+      expect(screen.queryByRole("button", { name: "Measure" })).toBeNull();
+      click("Only 1");
+      for (let i = 0; i < n; i++) {
+        click(i ? "Prepare a fresh qubit" : "Prepare qubit");
+        click("Measure");
+      }
+      expect(
+        within(screen.getByRole("dialog")).getAllByRole("listitem"),
+      ).toHaveLength(n);
+      if (name === "Chance Harbor") {
+        click("1/8");
+        expect(screen.getByText(/Count the 1s/)).toBeVisible();
+        expect(
+          screen.queryByRole("button", { name: /equally likely/ }),
+        ).toBeNull();
+      }
+      click(ones + "/" + n);
+      click(new RegExp(claim));
+      click("Back to the cove");
+    }
+    click("Finish adventure");
+    await screen.findByRole("button", { name: "Adventure complete" });
+    expect(finish).toHaveBeenCalledTimes(1);
+  } finally {
+    random.mockRestore();
+  }
+});

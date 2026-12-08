@@ -48,7 +48,7 @@ export type ResolvedActivity = {
  * #876 (PROG-01): every progress writer resolves the activity through its
  * curriculum chain (Activity → Lesson → Unit → Module) before writing.
  *
- * - No Activity row (an orphan id, or a reserved Set 3 placeholder such as
+ * - No Activity row (an orphan id, or a retired Set 3 placeholder such as
  *   `set3-game-4`) → 404. Progress has no foreign key to Activity, so this is
  *   the check that keeps rows for non-activities out of the table.
  * - A module slug or lesson id that is not the activity's own → 400. The
@@ -131,6 +131,12 @@ export async function assertAdvancedEligibility(
     }),
   ]);
   const completedIds = new Set(completed.map((p) => p.activityId));
+  if ("prerequisite" in advanced && !completedIds.has(advanced.prerequisite)) {
+    throw new ProgressWriteError(
+      403,
+      "Finish BioTrail before starting Reedlight Expedition",
+    );
+  }
   if (
     specialized?.stage !== "SPECIALIZED" ||
     specialized.archetype !== advanced.specialty ||

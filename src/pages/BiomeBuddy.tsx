@@ -1,5 +1,5 @@
 /**
- * /biome-buddy — Biome Buddy, a standalone reviewable prototype.
+ * /biome-buddy — the standalone Biome Buddy workshop. The classroom version is in Set 3.
  *
  * ISOLATION CONTRACT (mirrors /waterworks and /try):
  *  - Public route, NO auth required, linked from NOTHING — the unlisted URL

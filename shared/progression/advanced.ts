@@ -8,6 +8,10 @@ export const SPARBOTS_LESSON_ID = "sparbots-training-tower";
 export const QUBIT_COVE_SLUG = "advanced-quantum-qubit-cove";
 export const QUBIT_COVE_LESSON_ID = "qubit-cove-expedition";
 export const QUBIT_COVE_ACTIVITY_ID = "qubit_cove";
+export const REEDLIGHT_SLUG = "advanced-biotech-reedlight";
+export const REEDLIGHT_LESSON_ID = "reedlight-siltglass-dock";
+export const REEDLIGHT_ACTIVITY_ID = "reedlight-expedition";
+export const REEDLIGHT_GAME_KEY = "reedlight_expedition";
 export const ADVANCED_ACTIVITIES = [
   {
     slug: BIOTRAIL_SLUG,
@@ -26,6 +30,14 @@ export const ADVANCED_ACTIVITIES = [
     lessonId: QUBIT_COVE_LESSON_ID,
     activityId: QUBIT_COVE_ACTIVITY_ID,
     specialty: "QUANTUM",
+  },
+  {
+    slug: REEDLIGHT_SLUG,
+    lessonId: REEDLIGHT_LESSON_ID,
+    activityId: REEDLIGHT_ACTIVITY_ID,
+    specialty: "BIOTECH",
+    prerequisite: BIOTRAIL_ACTIVITY_ID,
+    gameKey: REEDLIGHT_GAME_KEY,
   },
 ] as const;
 export const ADVANCED_SPECIALTIES: Readonly<Record<string, string>> =

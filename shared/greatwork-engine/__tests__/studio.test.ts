@@ -132,3 +132,28 @@ describe("the first Great Work studio", () => {
     expect(newStudioName("zh-CN").poolLocale).toBe("en");
   });
 });
+
+it("lets the learner debug a return trip, deliver three drops and reopen that working program", () => {
+  const task = starterStudioDraft("en", true, "g3_5");
+  expect(task.levelKey).toBe("return-loop");
+  expect(verifyStudioDraft(parseStudioDraft(task)).solved).toBe(false);
+  const fixed: StudioDraft = {
+    ...task,
+    program: {
+      ...task.program,
+      tapes: [
+        {
+          armId: 1,
+          chips: ["GRAB", "ROTATE_CW", "DROP", "ROTATE_CCW", "REPEAT"],
+        },
+      ],
+    },
+  };
+  const outcome = verifyStudioDraft(
+    parseStudioDraft(JSON.parse(JSON.stringify(fixed))),
+  );
+  expect(outcome.solved).toBe(true);
+  expect(outcome.produced[0]?.count).toBe(3);
+  expect(() => parseStudioDraft({ ...fixed, targetCount: 1 })).toThrow();
+  expect(() => parseStudioDraft({ ...fixed, band: undefined })).toThrow();
+});

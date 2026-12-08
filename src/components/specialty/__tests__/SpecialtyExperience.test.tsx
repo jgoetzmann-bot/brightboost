@@ -69,6 +69,31 @@ describe("Specialty choice", () => {
     );
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+  it("opens the second Biotech mission only after BioTrail is saved", () => {
+    const hub = (
+      biotrailCompleted: boolean,
+      specialty: "BIOTECH" | "AI" = "BIOTECH",
+    ) => (
+      <MemoryRouter>
+        <SpecialtyExperience
+          data={{ ...ready, specialty, biotrailCompleted }}
+          onChoose={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    const { rerender } = render(hub(false));
+    expect(screen.getByText(/finish biotrail/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /play reedlight/i })).toBeNull();
+    rerender(hub(true));
+    expect(
+      screen.getByRole("link", { name: /play reedlight/i }),
+    ).toHaveAttribute(
+      "href",
+      "/student/modules/advanced-biotech-reedlight/lessons/reedlight-siltglass-dock/activities/reedlight-expedition",
+    );
+    rerender(hub(true, "AI"));
+    expect(screen.queryByText(/reedlight/i)).toBeNull();
+  });
   it.each([
     [
       "AI",

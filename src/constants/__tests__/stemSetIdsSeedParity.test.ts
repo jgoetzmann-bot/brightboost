@@ -6,10 +6,7 @@
  * activity at all, so the gate that required it could never open. Nothing
  * checked that, because the list and the seed live in different trees.
  *
- * This test closes the loop: every canonical set ID that is NOT declared a
- * placeholder must exist as a seeded `activityId`, and every declared
- * placeholder must NOT be seeded (that is what makes Set 3 deliberately
- * unsatisfiable — see STEM_SET_3_PLACEHOLDER_IDS).
+ * All fifteen canonical games must now have real curriculum activities.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,7 +15,6 @@ import {
   STEM_SET_1_IDS,
   STEM_SET_2_IDS,
   STEM_SET_3_IDS,
-  STEM_SET_3_PLACEHOLDER_IDS,
 } from "@shared/progression/stemSetIds";
 
 // Dual seed trees (docs/agents/rules/30-database.md) — both must agree.
@@ -31,11 +27,12 @@ function seededActivityIds(seedPath: string): Set<string> {
   const source = [
     seedPath,
     path.join(path.dirname(seedPath), "seedGreatWork.cjs"),
+    path.join(path.dirname(seedPath), "seedMasteryLabs.cjs"),
   ]
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
   const ids = new Set<string>();
-  const pattern = /activityId:\s*"([^"]+)"/g;
+  const pattern = /"?activityId"?:\s*"([^"]+)"/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(source)) !== null) ids.add(match[1]);
   return ids;
@@ -47,41 +44,17 @@ const CANONICAL_IDS = [
   ...STEM_SET_3_IDS,
 ] as readonly string[];
 
-const PLACEHOLDERS = STEM_SET_3_PLACEHOLDER_IDS as readonly string[];
-const REQUIRED_REAL_IDS = CANONICAL_IDS.filter(
-  (id) => !PLACEHOLDERS.includes(id),
-);
-
 describe.each(SEED_FILES)("canonical set IDs vs %s", (seedPath) => {
   const seeded = seededActivityIds(seedPath);
 
   it("parses a non-trivial set of seeded activity IDs", () => {
     // Guard the guard: a regex that matched nothing would make every
     // assertion below vacuous.
-    expect(seeded.size).toBeGreaterThanOrEqual(REQUIRED_REAL_IDS.length);
+    expect(seeded.size).toBeGreaterThanOrEqual(CANONICAL_IDS.length);
   });
 
-  it("seeds every non-placeholder canonical set activity", () => {
-    const missing = REQUIRED_REAL_IDS.filter((id) => !seeded.has(id));
+  it("seeds every canonical set activity", () => {
+    const missing = CANONICAL_IDS.filter((id) => !seeded.has(id));
     expect(missing).toEqual([]);
-  });
-
-  it("seeds none of the reserved Set 3 placeholder slots", () => {
-    const seededPlaceholders = PLACEHOLDERS.filter((id) => seeded.has(id));
-    expect(seededPlaceholders).toEqual([]);
-  });
-});
-
-describe("Set 3 placeholder declaration", () => {
-  it("lists only IDs that are actually in Set 3", () => {
-    const stray = PLACEHOLDERS.filter(
-      (id) => !(STEM_SET_3_IDS as readonly string[]).includes(id),
-    );
-    expect(stray).toEqual([]);
-  });
-
-  it("does not include the legacy fake IDs that never existed", () => {
-    expect(CANONICAL_IDS).not.toContain("set3-game-1");
-    expect(CANONICAL_IDS).not.toContain("set3-game-3");
   });
 });

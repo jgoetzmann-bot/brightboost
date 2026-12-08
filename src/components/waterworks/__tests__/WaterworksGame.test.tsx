@@ -149,6 +149,28 @@ describe("WaterworksGame flow", () => {
     ).toBeInTheDocument();
   });
 
+  it("earns class completion only after a finished run reaches a field", () => {
+    const earned = vi.fn();
+    localStorage.setItem(SEEN_KEY, JSON.stringify(seenEverything));
+    render(<WaterworksGame classBand="k2" onMilestone={earned} />);
+    expect(screen.queryByRole("button", { name: /Grades 6–8/ })).toBeNull();
+    startBand(/K–2 · Guided/);
+    fireEvent.click(screen.getByRole("button", { name: /Let it flow/ }));
+    finishAnimation();
+    expect(earned).not.toHaveBeenCalled();
+    // Close the reflection from the empty run, if it is showing.
+    const close = screen.queryByRole("button", {
+      name: /keep building|back to building/i,
+    });
+    if (close) fireEvent.click(close);
+    fireEvent.click(screen.getByRole("button", { name: /Field 农田/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Row 5, column 5/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Let it flow/ }));
+    expect(earned).not.toHaveBeenCalled();
+    finishAnimation();
+    expect(earned).toHaveBeenCalledTimes(1);
+  });
+
   it("shows an earned-part announcement before Reflect", () => {
     renderGame();
     startBand(/K–2 · Guided/);

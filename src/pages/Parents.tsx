@@ -9,6 +9,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { translateContentName } from "@/utils/localizedContent";
 import GameBackground from "@/components/GameBackground";
 import {
   STEM_SET_1_IDS,
@@ -17,6 +18,9 @@ import {
   STEM_SET_2_IDS,
   STEM_SET_2_NAMES,
   STEM_SET_2_STRANDS,
+  STEM_SET_3_IDS,
+  STEM_SET_3_NAMES,
+  STEM_SET_3_STRANDS,
   SET_LABELS,
 } from "@/constants/stemSets";
 
@@ -65,15 +69,18 @@ const Parents = () => {
     {
       key: "mastery",
       label: SET_LABELS[2],
-      badge: t("parents.stages.inDevelopment", {
-        defaultValue: "In development",
+      badge: t("parents.stages.afterExploration", {
+        defaultValue: "Opens after Exploration",
       }),
       badgeClass: "bg-amber-100 text-amber-800",
       desc: t("parents.stages.masteryDesc", {
         defaultValue:
           "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own.",
       }),
-      games: [] as { name: string; strand: string }[],
+      games: STEM_SET_3_IDS.map((id) => ({
+        name: STEM_SET_3_NAMES[id],
+        strand: STEM_SET_3_STRANDS[id],
+      })),
     },
   ];
 
@@ -190,7 +197,9 @@ const Parents = () => {
                           key={game.name}
                           className="text-xs rounded-full bg-brightboost-blue/10 text-brightboost-navy px-3 py-1"
                         >
-                          <span className="font-semibold">{game.name}</span>
+                          <span className="font-semibold">
+                            {translateContentName(game.name)}
+                          </span>
                           <span className="text-brightboost-navy/60">
                             {" "}
                             · {game.strand}

@@ -1,4 +1,8 @@
-import { ADVANCED_SPECIALTIES } from "@shared/progression/advanced";
+import {
+  ADVANCED_SPECIALTIES,
+  BIOTRAIL_ACTIVITY_ID,
+  REEDLIGHT_SLUG,
+} from "@shared/progression/advanced";
 /**
  * Centralized module-access logic for set-gated and specialization-locked content.
  *
@@ -43,9 +47,7 @@ import { ADVANCED_SPECIALTIES } from "@shared/progression/advanced";
  * `unregistered` and `hidden` are distinct *values* so tests and telemetry can
  * tell them apart, but every surface renders them with the **same** copy
  * (`MODULE_UNAVAILABLE_REASON_KEYS`) so hidden content is not distinguishable
- * from content that never existed. A Set 3 placeholder slot has no module
- * record, so it resolves as `unregistered` — that is what "placeholder" means
- * in this codebase (see `STEM_SET_3_IDS` vs `STEM_SET_3_MODULE_SLUGS`).
+ * from content that never existed. All five current Mastery slots are published activities.
  *
  * ### Teacher-assignment policy (codified contract — flagged for owner confirmation)
  *
@@ -156,6 +158,7 @@ export type ModuleAccessDenialReason =
   | "hidden"
   | "wrong_grade"
   | "not_specialized"
+  | "biotrail_required"
   | "locked_set";
 
 /**
@@ -186,7 +189,7 @@ export interface ResolveModuleAccessInput {
   slug: string;
   /**
    * The catalog record for `slug`, or `null` when the catalog has no such
-   * module (unregistered — including Set 3 placeholder slots). `undefined` is
+   * module (unregistered, including retired IDs). `undefined` is
    * treated exactly like `null`: callers must not resolve access before they
    * know whether the module exists (fail closed).
    */
@@ -217,6 +220,7 @@ export const MODULE_UNAVAILABLE_REASON_KEYS: Record<
   hidden: "modules.unavailable.generic",
   wrong_grade: "modules.unavailable.wrongGrade",
   not_specialized: "modules.unavailable.notSpecialized",
+  biotrail_required: "specialty.reedlight.locked",
   locked_set: "modules.unavailable.lockedSet",
 };
 
@@ -243,6 +247,7 @@ export function isHiddenTarget(
  * fetching at all — for an ungated slug the answer cannot change.
  */
 export function isProgressionGatedSlug(slug: string): boolean {
+  if (slug === REEDLIGHT_SLUG) return true;
   return isSet2ModuleSlug(slug) || isSet3ModuleSlug(slug);
 }
 
@@ -390,6 +395,11 @@ export function resolveModuleAccess(
     return { allowed: false, reason: "not_specialized" };
   }
 
+  if (
+    slug === REEDLIGHT_SLUG &&
+    !completedActivityIds.includes(BIOTRAIL_ACTIVITY_ID)
+  )
+    return { allowed: false, reason: "biotrail_required" };
   // D — progression, and E — the teacher-assignment override.
   if (isProgressionLocked(slug, normalizeCompletedIds(completedActivityIds))) {
     if (toSlugSet(assignedModuleSlugs).has(slug)) {

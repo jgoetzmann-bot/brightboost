@@ -197,6 +197,29 @@ export function spawnPlayer(level: Level, checkpoint = false): Player {
   return { ...makePlayer(anchor.x, anchor.y), checkpoint };
 }
 export type Controls = { left: boolean; right: boolean; jump: boolean };
+/** Controlled, repeatable jump using the field's physics. Only the virtual tool changes. */
+export function measureJump(tool: Tool) {
+  const level = LEVELS.meadow;
+  let player = { ...spawnPlayer(level, false), grounded: true };
+  const start = player.y;
+  let height = 0;
+  for (let frame = 1; frame <= 240; frame++) {
+    player = stepPlayer(
+      player,
+      { left: false, right: false, jump: true },
+      level,
+      tool,
+      1 / 60,
+    );
+    height = Math.max(height, start - player.y);
+    if (player.grounded)
+      return {
+        height: Math.round(height),
+        time: Math.round((frame / 60) * 100) / 100,
+      };
+  }
+  throw new Error("Jump did not land on the test platform");
+}
 export const EMPTY_CONTROLS: Controls = {
   left: false,
   right: false,

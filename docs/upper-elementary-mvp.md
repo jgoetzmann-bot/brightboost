@@ -1,4 +1,4 @@
-> **Canonical for:** grade-band module catalog and class assignments. Last verified against code: 2026-11-24; Fast Lane and weekly evidence 2026-12-02.
+> **Canonical for:** grade-band module catalog and class assignments. Last verified against code: 2026-12-08.
 
 # Upper-Elementary MVP — Grade 3-5 Expansion
 
@@ -124,7 +124,7 @@ npx prisma db seed
 # Verify:
 # 1. Log in as teacher → go to a class → see grade band dropdown
 # 2. Switch class to "Grades 3-5"
-# 3. Open Assign class modules: five adaptive games and Data Dash on a fully seeded database
+# 3. Open Assign class modules: all fifteen core games and the optional Data Dash on a fully seeded database
 # 4. API: POST assignment → verify band validation
 # 5. Log in as student enrolled in g3_5 class → GET /api/student/assigned-modules
 ```
@@ -134,11 +134,11 @@ npx prisma db seed
 - K-2 Set 1 canon is exactly 5 public Foundation games: Bounce & Buds, Gotcha Gears, Rhyme & Ride, Tank Trek, Quantum Quest.
 - `Boost's Lost Steps` (`lost-steps` / `k2-stem-sequencing`) is retained only as legacy/archived content and is not part of live canonical gating.
 - Set 2 canon is exactly 5 public Exploration games: Maze Maps & Smart Paths, Move, Measure & Improve, Sky Shield Patterns, Fast Lane Signals, Qualify, Tune, Race.
-- Grade 3-5 adaptation planning mirrors the canonical 5-game Set 1 families above.
+- All fifteen core games have playable grades 3–5 content. The three advanced games use the same grade band after the learner earns the matching specialty.
 - The grade-band infrastructure is implemented and seed-ready.
 - **First playable G3-5 module is now live:** `Data Dash: Sort & Discover` (`g35-data-dash-sort-discover`) as a concrete Module → Unit → Lesson → Activity experience.
 - The four remaining upper-elementary labs are planning-only configs in `ModuleVariant.contentConfig` and are not yet playable React games.
-- In class detail, open **Assign class modules** to add, remove or move a playable module. The student dashboard groups **Class assignments** by class in teacher order. A module opens through existing grade, release and specialty gates. The five adaptive foundation games have distinct grade 3–5 assignments; Data Dash also links to its own published module. Config-only labs are not offered.
+- In class detail, open **Assign class modules** to add, remove or move a playable module. The student dashboard groups **Class assignments** by class in teacher order. A module opens through existing grade, release and specialty gates. All fifteen adaptive core games are selectable by teachers. The UPPER35 demo still assigns only the five foundation games by default; Data Dash is separate enrichment. Config-only labs are not offered.
 
 Fast Lane Signals completes the five grade-adaptive Set 2 games. K–2 uses the original signal choices; grades 3–5 compares two- and three-turn forecasts and picks a lane that stays green throughout.
 

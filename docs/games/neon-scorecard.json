@@ -1,0 +1,564 @@
+{
+  "version": "Bright Boost 8e2d8b16e873",
+  "instructions": "Provisional profile-based portfolio review as of #988, before Reedlight. No enrolled live runs were observed by Neon. Scores are 1–5; weight goal, entertainment, visuals and concept by 6, 5, 4 and 5 respectively.",
+  "games": [
+    {
+      "id": "bounce-buds",
+      "title": "Bounce & Buds",
+      "placement": "Foundation",
+      "k2": {
+        "goal": 3,
+        "entertainment": 3,
+        "visual": 3,
+        "concept": 3,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 4; SOURCE_INDEX BounceBudsGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player reads a short garden clue (roots, leaves, water, sunlight, cells, helpful microbe), aims paddle, and bounces ball through matching gate; ball arc shows chosen gate.",
+        "retry_or_transfer": "Probe: ask learner to point to the answer before aiming so a missed paddle shot does not hide a correct biology idea; retry next clue wave.",
+        "context_and_limits": "Profile-only provisional score; live play, paddle aim forgiveness, wrong-gate explanation, keyboard/touch, reduced motion, and Spanish clues remain untested."
+      },
+      "g3_5": {
+        "goal": 2,
+        "entertainment": 3,
+        "visual": 3,
+        "concept": 3,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 4; SOURCE_INDEX BounceBudsGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player distinguishes photosynthesis, xylem, and fair-test constants/changes via paddle-bounce gate selection, confining experimental reasoning inside an arcade quiz wrapper.",
+        "retry_or_transfer": "Probe: separate pointing to the fair-test answer from landing the bounce; verify whether a miss explains why a variable stayed constant.",
+        "context_and_limits": "Profile-only provisional score; unverified whether fair-test clues include interactive visuals or only text gates; keyboard, reduced motion, and ES untested."
+      }
+    },
+    {
+      "id": "gotcha-gears",
+      "title": "Gotcha Gears",
+      "placement": "Foundation",
+      "k2": {
+        "goal": 2,
+        "entertainment": 2,
+        "visual": 3,
+        "concept": 3,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 4; SOURCE_INDEX GotchaGearsGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player reads a computing job clue and catches a falling gear labeled camera sensor, motor, memory chip, or program; falling speed adds reading/dexterity noise without showing parts working.",
+        "retry_or_transfer": "Probe: stop motion and ask learner to explain why a sensor fits and a motor does not; retry subsequent falling wave.",
+        "context_and_limits": "Profile-only provisional score; live fall speed, wrong-catch feedback, keyboard/touch responsiveness, reduced motion, and Spanish glossary remain untested."
+      },
+      "g3_5": {
+        "goal": 2,
+        "entertainment": 2,
+        "visual": 2,
+        "concept": 2,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 4; SOURCE_INDEX GotchaGearsGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player catches falling labeled gears matching descriptions of sensors, actuators, processors, storage, loops, validation, debugging, and APIs, flattening dynamic processes into falling flashcards.",
+        "retry_or_transfer": "Probe: test an unseen scenario asking learner to distinguish actuator vs. sensor or debugging vs. validation without falling-label guessing.",
+        "context_and_limits": "Profile-only provisional score; narrow-screen readability of abstract jargon on falling gears, wrong-catch diagnostics, reduced motion, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "rhyme-ride",
+      "title": "Rhyme & Ride",
+      "placement": "Foundation",
+      "k2": {
+        "goal": 3,
+        "entertainment": 2,
+        "visual": 2,
+        "concept": 3,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 4; SOURCE_INDEX RhymeRideGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player steers a moving road into a lane with a rhyming word (cat/hat); timing pressure blends steering with decoding, and muted play risks breaking phonological rhyme cues.",
+        "retry_or_transfer": "Probe: test a fresh word pair with sound muted and ask which cue mattered (sound vs. ending letters); retry next road segment.",
+        "context_and_limits": "Profile-only provisional score; muted/reduced-motion behavior, lane speed, audio narration availability, and Spanish rhyme bank remain untested."
+      },
+      "g3_5": {
+        "goal": 2,
+        "entertainment": 2,
+        "visual": 2,
+        "concept": 2,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 4; SOURCE_INDEX RhymeRideGame.tsx & g35-first-set-audit.md (profile only)",
+        "moment_and_consequence": "Player sorts longer words on moving lanes by displayed ending patterns (-tion, -ment, -ight) under the Rhyme & Ride title, risking conflation of sounding alike with sharing final letters.",
+        "retry_or_transfer": "Probe: present a fresh word pair where sound and spelling diverge to check whether learner separates ending-letter pattern from rhyme.",
+        "context_and_limits": "Profile-only provisional score; exact prompt wording from g35-first-set-audit.md not directly inspected; narrow-screen legibility, reduced motion, and ES suffixes untested."
+      }
+    },
+    {
+      "id": "tank-trek",
+      "title": "Tank Trek",
+      "placement": "Foundation",
+      "k2": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 5; SOURCE_INDEX TankTrekGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player queues forward and turn commands for Bolt on a grid and runs the full list; turns visibly rotate facing in place without advancing a square.",
+        "retry_or_transfer": "Probe: pause at a wrong turn, ask learner to predict the following square, revise the first faulty command, and rerun.",
+        "context_and_limits": "Profile-only provisional score; core turn-in-place debugging loop is well specified, but live keyboard queue editing, step highlights, reduced motion, and ES remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 5; SOURCE_INDEX TankTrekGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player plans an efficient sequence, collects chips on a command budget, and debugs deceptive routes by watching Bolt execute the full written plan.",
+        "retry_or_transfer": "Probe: ask for a pre-Run route prediction on a deceptive turn and revise to fit command budget rather than guessing.",
+        "context_and_limits": "Profile-only provisional score; budget UI legibility on narrow screens, keyboard command reordering, reduced motion, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "quantum-quest",
+      "title": "Quantum Quest",
+      "placement": "Foundation",
+      "k2": {
+        "goal": 3,
+        "entertainment": 3,
+        "visual": 3,
+        "concept": 2,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 5; SOURCE_INDEX QuantumQuestGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player counts pictured objects, compares, or adds/subtracts, then scans a moving space target; Quantum title is decorative rather than quantum instruction.",
+        "retry_or_transfer": "Probe: record pre-scan arithmetic answer separately from scan success to separate numeracy from target-hitting input difficulty.",
+        "context_and_limits": "Profile-only provisional score; moving-target speed, keyboard/reduced-motion scanning, error explanations, and ES numeracy prompts remain untested."
+      },
+      "g3_5": {
+        "goal": 3,
+        "entertainment": 2,
+        "visual": 2,
+        "concept": 2,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 5; SOURCE_INDEX QuantumQuestGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player solves multiplication, division, growing patterns, fractional parts, and order of operations across 3 sectors, then scans a moving target that confounds calculation with aiming.",
+        "retry_or_transfer": "Probe: ask for prediction before scanning and check whether scanning a wrong target diagnoses an order-of-operations or fraction error.",
+        "context_and_limits": "Profile-only provisional score; moving-target accessibility, multi-step expression readability on narrow screens, wrong-scan diagnostics, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "maze-maps",
+      "title": "Maze Maps & Smart Paths",
+      "placement": "Exploration",
+      "k2": {
+        "goal": 4,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 6; SOURCE_INDEX MazeMapsGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player steps one grid square or waits to read one moving Sweeper's repeating route, collect idea orbs, and use safe pads as return checkpoints.",
+        "retry_or_transfer": "Probe: watch the next crossing twice and ask learner to name a safe moment before stepping; retry from safe pad.",
+        "context_and_limits": "Profile-only provisional score; turn-based Wait control ergonomics, keyboard/touch layout, reduced motion, and ES prompts remain untested."
+      },
+      "g3_5": {
+        "goal": 4,
+        "entertainment": 4,
+        "visual": 3,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 6; SOURCE_INDEX MazeMapsGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player plans across overlapping repeating routes (up to four Sweepers on the final upper map) to gather more orbs and reach the flag.",
+        "retry_or_transfer": "Probe: ask learner to forecast a multi-Sweeper crossing two turns ahead and test whether 4 Sweepers cause crowding or brute-force safe-pad retries.",
+        "context_and_limits": "Profile-only provisional score; visual clarity of 4 simultaneous Sweeper paths on narrow screens, reduced motion, keyboard Wait control, and ES remain untested."
+      }
+    },
+    {
+      "id": "move-measure",
+      "title": "Move, Measure & Improve",
+      "placement": "Exploration",
+      "k2": {
+        "goal": 3,
+        "entertainment": 3,
+        "visual": 4,
+        "concept": 3,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 6; SOURCE_INDEX MoveMeasureGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player tries dash, jump, and toss, reads whole-number measurements, chooses one event to retry, and states which attempt changed.",
+        "retry_or_transfer": "Probe: check whether learner can explain a change even when the second score is smaller rather than treating higher score as the only valid result.",
+        "context_and_limits": "Profile-only provisional score; athletic input mechanics (potential rapid-tap barrier), reduced motion, narrow-screen chart clarity, and ES copy remain untested."
+      },
+      "g3_5": {
+        "goal": 4,
+        "entertainment": 3,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 6; SOURCE_INDEX MoveMeasureGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player predicts a result before each event, executes it, and compares prediction against 1-decimal measured outcome and gap before selecting a retry.",
+        "retry_or_transfer": "Probe: verify learner uses prior 1-decimal measurement to revise next prediction and interprets a negative or smaller retry delta accurately.",
+        "context_and_limits": "Profile-only provisional score; mini-game motor variance, keyboard accessibility of dash/jump/toss, reduced motion, and ES decimal formatting remain untested."
+      }
+    },
+    {
+      "id": "sky-shield",
+      "title": "Sky Shield Patterns",
+      "placement": "Exploration",
+      "k2": {
+        "goal": 4,
+        "entertainment": 3,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 6; SOURCE_INDEX SkyShieldGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player reads a short repeating sequence of falling lights, positions the shield in the next lane, and uses scan help during a mystery round.",
+        "retry_or_transfer": "Probe: ask learner to name the repeating unit before scanning in a mystery round so scan does not replace prediction.",
+        "context_and_limits": "Profile-only provisional score; falling-light pacing, reduced-motion drop equivalent, keyboard lane selection, and ES prompts remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 6; SOURCE_INDEX SkyShieldGame.tsx & gradeBandContent.ts (profile only)",
+        "moment_and_consequence": "Player infers a longer repeating unit with repeat positions, commits to a lane before scanning a mystery light, and compares prediction with reveal.",
+        "retry_or_transfer": "Probe: commit to an incorrect lane, inspect reveal feedback, revise inferred repeating unit, and predict a fresh mystery drop.",
+        "context_and_limits": "Profile-only provisional score; commit-before-scan design is strong in profile, but reduced-motion animation, mute parity, narrow-screen lanes, and ES remain untested."
+      }
+    },
+    {
+      "id": "fast-lane",
+      "title": "Fast Lane Signals",
+      "placement": "Exploration",
+      "k2": {
+        "goal": 4,
+        "entertainment": 3,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 7; SOURCE_INDEX FastLaneGame.tsx & fastLaneForecast.ts (profile only)",
+        "moment_and_consequence": "Player interprets open, caution, and blocked icons plus a preview to pick a cart lane that will stay open; cart motion reveals outcome.",
+        "retry_or_transfer": "Probe: present two open current lanes where one preview closes and verify learner cites the preview sign on retry.",
+        "context_and_limits": "Profile-only provisional score; color-plus-shape icon redundancy, keyboard/touch lane controls, reduced motion, and ES labels remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 3,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 7; SOURCE_INDEX FastLaneGame.tsx & fastLaneForecast.ts (profile only)",
+        "moment_and_consequence": "Player reads two- and three-step forecasts where first signals match and later signals diverge, forcing multi-step look-ahead.",
+        "retry_or_transfer": "Probe: run a matched-first-signal scenario and verify learner points to the downstream diverging signal rather than reacting to sign one.",
+        "context_and_limits": "Profile-only provisional score; 3-step forecast legibility on narrow screens, reduced-motion cart transition, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "qualify-tune-race",
+      "title": "Qualify, Tune, Race",
+      "placement": "Exploration",
+      "k2": {
+        "goal": 3,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 7; SOURCE_INDEX QualifyTuneRaceGame.tsx & qualifyTuneRaceEngine.ts (profile only)",
+        "moment_and_consequence": "Player drives a baseline lap, chooses one upgrade, drives a second lap, and compares time, bumps, and smoothness; steering variation adds noise.",
+        "retry_or_transfer": "Probe: ask learner what improved or stayed the same across both runs without assuming the upgrade automatically helped.",
+        "context_and_limits": "Profile-only provisional score; keyboard/touch steering difficulty, reduced-motion track feedback, and ES comparison prompts remain untested."
+      },
+      "g3_5": {
+        "goal": 4,
+        "entertainment": 4,
+        "visual": 3,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 7; SOURCE_INDEX QualifyTuneRaceGame.tsx & QualifyTuneRaceBands.test.tsx (profile only)",
+        "moment_and_consequence": "Player runs a denser slalom baseline and tuned lap, then interprets two actual bump counts (fewer, equal, or more) while accounting for driving variation.",
+        "retry_or_transfer": "Probe: deliberately finish lap 2 with equal bumps and verify the game helps the learner interpret actual counts honestly rather than forcing improvement.",
+        "context_and_limits": "Profile-only provisional score; band unit test exists in repo, but live slalom steering on keyboard, reduced motion, narrow-screen HUD, and ES remain untested."
+      }
+    },
+    {
+      "id": "track-maker",
+      "title": "Boost Track Builder",
+      "placement": "Mastery",
+      "k2": {
+        "goal": 4,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 8; SOURCE_INDEX TrackMakerGame.tsx & set3-track-maker-design.md (profile only)",
+        "moment_and_consequence": "Player places and rotates bike track pieces, rides the track, and observes spinouts at sharp bends that locate exactly where to edit.",
+        "retry_or_transfer": "Probe: point to the bend behind a spinout, revise one piece, re-ride, and verify changed ride behavior.",
+        "context_and_limits": "Profile-only provisional score; keyboard piece placement/rotation, touch drag precision, reduced-motion ride feedback, and ES labels remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 8; SOURCE_INDEX TrackMakerGame.tsx & set3-track-maker-design.md (profile only)",
+        "moment_and_consequence": "Player rides a zigzag baseline, modifies the design, predicts longer vs. shorter route, and compares ridden tiles, bends, and spinouts across two runs.",
+        "retry_or_transfer": "Probe: ask learner to link one specific track edit to one changed measure; verify shared-track rides do not substitute for two-design comparison.",
+        "context_and_limits": "Profile-only provisional score; two-run telemetry readability on narrow screens, keyboard authoring, reduced motion, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "great-work",
+      "title": "The Great Work",
+      "placement": "Mastery",
+      "k2": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 5,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 8; SOURCE_INDEX GreatWorkActivity.tsx & GreatWorkStudio.tsx (profile only)",
+        "moment_and_consequence": "Player arranges a mechanical arm's instruction tape for First Drop (grab, turn, drop) and watches the arm execute each instruction visibly.",
+        "retry_or_transfer": "Probe: run a tape missing a turn, observe dropped piece location, revise instruction tape, and verify corrected drop.",
+        "context_and_limits": "Profile-only provisional score; keyboard instruction reordering, reduced-motion arm motion, narrow-screen tape layout, and ES instructions remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 8; SOURCE_INDEX GreatWorkActivity.tsx & GreatWorkStudio.tsx (profile only)",
+        "moment_and_consequence": "Player debugs the return loop so the mechanical arm returns to source and delivers three verified drops; Drop 1 success can expose a Drop 2 reset bug.",
+        "retry_or_transfer": "Probe: ask where the arm will rest when the tape restarts, edit the return step, and verify three consecutive drops on save.",
+        "context_and_limits": "Profile-only provisional score; return-loop verification is explicitly specified, but keyboard tape editing, narrow-screen readability, reduced motion, and ES remain untested."
+      }
+    },
+    {
+      "id": "echo-avenue",
+      "title": "Echo Avenue",
+      "placement": "Mastery",
+      "k2": {
+        "goal": 4,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 8; SOURCE_INDEX EchoAvenueGame.tsx & echoAvenueModel.ts (profile only)",
+        "moment_and_consequence": "Player records Step and Clap on a 4-pulse phrase, unlocks partner and gestures through making, and watches both performers with pulse lights.",
+        "retry_or_transfer": "Probe: mute audio and ask learner to point out an overlap via performers and pulse lights; move one gesture and explain how the duet changed.",
+        "context_and_limits": "Profile-only provisional score; muted visual clarity, reduced-motion pulse cues, keyboard recording/editing, and ES labels remain untested."
+      },
+      "g3_5": {
+        "goal": 4,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "low",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 8; SOURCE_INDEX EchoAvenueGame.tsx & echoAvenueModel.ts (profile only)",
+        "moment_and_consequence": "Player authors call-and-response, rests, and simultaneous gestures across 8 pulses (16 half-pulse slots) with no artificial right/wrong score.",
+        "retry_or_transfer": "Probe: ask learner why they inserted a silence or shifted a half-pulse and check overlap visibility with audio muted.",
+        "context_and_limits": "Profile-only provisional score; 16-slot touch/narrow-screen density, keyboard slot navigation, reduced motion, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "waterworks",
+      "title": "Waterworks",
+      "placement": "Mastery",
+      "k2": {
+        "goal": 4,
+        "entertainment": 5,
+        "visual": 5,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 9; SOURCE_INDEX WaterworksGame.tsx & waterworksSim.ts (profile only)",
+        "moment_and_consequence": "Player builds a Dujiangyan-inspired waterway connecting source to field, starts simulated flow, observes watering or flooding, and unlocks flow-management parts.",
+        "retry_or_transfer": "Probe: add a splitter or revise a bend, re-run flow, and ask where water first diverges downstream.",
+        "context_and_limits": "Profile-only provisional score; keyboard channel placement, reduced-motion flow representation, narrow-screen pan/zoom, and ES prompts remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 9; SOURCE_INDEX WaterworksGame.tsx & waterworksSim.ts (profile only)",
+        "moment_and_consequence": "Player uses splitters to irrigate 3+ fields or activates rain to keep fields watered without flooding homes, seeing immediate hydraulic trade-offs.",
+        "retry_or_transfer": "Probe: hold the layout fixed and toggle rain on, trace where flow first diverges, and make a targeted revision.",
+        "context_and_limits": "Profile-only provisional score; classroom completion vs. sandbox goals, dense-grid narrow-screen legibility, keyboard building, reduced motion, and ES remain untested."
+      }
+    },
+    {
+      "id": "biome-buddy",
+      "title": "Biome Buddy",
+      "placement": "Mastery",
+      "k2": {
+        "goal": 4,
+        "entertainment": 5,
+        "visual": 5,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 9; SOURCE_INDEX BiomeBuddyGame.tsx & biomeBuddyModel.ts (profile only)",
+        "moment_and_consequence": "Player selects Earth, Water, Fire (desert/volcanic), or Air, starts with eyes and movement, unlocks traits through testing, and sees sprite and capability bars respond.",
+        "retry_or_transfer": "Probe: change one trait, compare updated sight/hearing/smell/agility bars, and relate the change to habitat demands.",
+        "context_and_limits": "Profile-only provisional score; check whether elemental habitat names risk real-biome confusion; keyboard, color+label bar redundancy, reduced motion, and ES untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 9; SOURCE_INDEX BiomeBuddyGame.tsx & biomeBuddyModel.ts (profile only)",
+        "moment_and_consequence": "Player uses full anatomical trait palette and Test & Learn before/after comparison to isolate one trait change or test the same organism in a new habitat.",
+        "retry_or_transfer": "Probe: move an unchanged organism into a different home to identify a case where a useful trait becomes less useful (high bar is not universal fitness).",
+        "context_and_limits": "Profile-only provisional score; narrow-screen before/after bar clarity, elemental habitat phrasing, keyboard controls, reduced motion, and ES remain untested."
+      }
+    },
+    {
+      "id": "biotrail",
+      "title": "BioTrail: Adaptation Islands",
+      "placement": "Biotech specialty",
+      "k2": {
+        "goal": 3,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 4,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 10; SOURCE_INDEX BioTrailGame.tsx & FieldStudy.tsx (profile only)",
+        "moment_and_consequence": "Player equips biomimetic spring legs or gliding wings with a suggested tool or assisted untimed path across four habitats; either tool can finish.",
+        "retry_or_transfer": "Probe: switch tools between routes and describe which helped climb a ledge vs. cross a gap without claiming an organism evolved.",
+        "context_and_limits": "Profile-only provisional score; K–2 suggested tool and finish-with-either-tool design soften decision necessity (goal=3); keyboard, reduced motion, and ES untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 10; SOURCE_INDEX BioTrailGame.tsx & FieldStudy.tsx (profile only)",
+        "moment_and_consequence": "Player predicts and tests both biomimetic tools under identical jump inputs and uses measured height or airtime to support tool selection across habitats.",
+        "retry_or_transfer": "Probe: ask which measurement justifies the next habitat's tool choice and confirm engineered-suit framing avoids evolution misconceptions.",
+        "context_and_limits": "Profile-only provisional score; FieldStudy HUD readability on narrow screens, keyboard traversal, reduced motion, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "sparbots",
+      "title": "SparBots: Training Tower",
+      "placement": "AI/ML specialty",
+      "k2": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 10; SOURCE_INDEX SparBotsGame.tsx & model.ts (profile only)",
+        "moment_and_consequence": "Player uses starter labeled cards (pose, light, misleading labels), runs a friendly round, and inspects bot gestures plus deciding beat showing influencing cards.",
+        "retry_or_transfer": "Probe: revise one misleading card, replay the friendly round, and explain how the bot's decision changed.",
+        "context_and_limits": "Profile-only provisional score; keyboard card revision, reduced-motion deciding-beat playback, narrow-screen layout, and ES labels remain untested."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 5,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 10; SOURCE_INDEX SparBotsGame.tsx & model.ts (profile only)",
+        "moment_and_consequence": "Player holds the training deck constant, compares pose vs. light across the same nine signals, chooses a feature using accuracy difference, and revises across four floors.",
+        "retry_or_transfer": "Probe: ask for an unseen signal on which the chosen feature fails, then inspect card influence and revise the deck.",
+        "context_and_limits": "Profile-only provisional score; 9-signal comparison table legibility on narrow screens, keyboard controls, reduced motion, and ES copy remain untested."
+      }
+    },
+    {
+      "id": "qubit_cove",
+      "title": "Qubit Cove",
+      "placement": "Quantum specialty",
+      "k2": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 10; SOURCE_INDEX QubitCoveGame.tsx, world.ts & QubitCoveActivity.tsx (profile only)",
+        "moment_and_consequence": "Player explores a 3D island, prepares fixed-0, fixed-1, and equally likely qubits at three beacons, measures 0 or 1 repeatedly, and identifies possible outcomes.",
+        "retry_or_transfer": "Probe: ask whether three identical chance-beacon readings make the other outcome impossible; verify enrolled Quantum access stays separate from /try?game=qubit_cove.",
+        "context_and_limits": "Profile-only provisional score; highest-priority live test needed for 3D island keyboard-only navigation, touch controls, reduced motion, low-end Chromebook FPS, and ES."
+      },
+      "g3_5": {
+        "goal": 5,
+        "entertainment": 4,
+        "visual": 4,
+        "concept": 5,
+        "evidence_type": "source-only",
+        "confidence": "medium",
+        "access_blocker": null,
+        "evidence_ref": "Handoff p. 10; SOURCE_INDEX QubitCoveGame.tsx, world.ts & QubitCoveActivity.tsx (profile only)",
+        "moment_and_consequence": "Player forecasts outcomes, collects 3 readings per fixed beacon and 8 at the chance beacon, and identifies the observed fraction of ones without forcing a 4/8 split.",
+        "retry_or_transfer": "Probe: test an uneven 8-shot run (e.g., 5/8 ones) to confirm learner reads observed fraction and still recognizes both 0 and 1 as possible.",
+        "context_and_limits": "Profile-only provisional score; 3D navigation accessibility (keyboard/touch/reduced motion), narrow-screen fraction prompts, mute parity, and ES copy remain untested."
+      }
+    }
+  ]
+}
