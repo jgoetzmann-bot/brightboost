@@ -7,6 +7,7 @@
 // (#855). This module re-exports those arrays unchanged, so every existing
 // `@/constants/stemSets` import keeps working.
 export {
+  HIDDEN_MODULE_SLUGS,
   STEM_SET_1_IDS,
   STEM_SET_2_IDS,
   STEM_SET_3_IDS,
@@ -55,17 +56,6 @@ export const STEM_SET_1_STRANDS: Record<StemSet1GameId, string> = {
   "quantum-quest": "Quantum",
 };
 
-/** Module slugs that should NOT appear in student-facing UI. */
-export const HIDDEN_MODULE_SLUGS = new Set([
-  "stem-1-intro", // Legacy "Quantum Explorers" — archived
-  "k2-stem-sequencing", // "Fix the Order" / "Lost Steps" — removed from canon
-  // GATED (not removed): Set 3 game 1 is fully wired (registry, seed,
-  // race_track creation type) but held back until Set 3 has more games /
-  // leads sign off. Ungating = delete the next line. See #676.
-  "k2-stem-track-maker",
-  "k2-stem-echo-avenue",
-]);
-
 // ---------------------------------------------------------------------------
 // Set 2 — Exploration (5 K-2 STEM games, unlocked after Set 1 complete)
 // ---------------------------------------------------------------------------
@@ -96,7 +86,7 @@ export const STEM_SET_2_PERKS: Record<StemSet2GameId, string> = {
 // ---------------------------------------------------------------------------
 // Set 3 — Mastery ("mastery through making"; completion gates specialization)
 // track-maker and echo-avenue are implemented but GATED from students via
-// HIDDEN_MODULE_SLUGS above; Great Work is available, and two slots remain. The
+// the shared HIDDEN_MODULE_SLUGS; Great Work is available, and two slots remain. The
 // ID list itself lives in shared/progression/stemSetIds.ts. See #676, #855.
 // ---------------------------------------------------------------------------
 // Partial until all five Set 3 games exist — placeholders have no name/strand.

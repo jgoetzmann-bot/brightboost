@@ -98,6 +98,14 @@ function goalTileRightEdge(container: HTMLElement): number {
 const NARROWEST_AVAILABLE = 240;
 
 describe("Maze Maps board fits the available width (#793)", () => {
+  it("marks each checkpoint with a pin distinct from the finish flag", () => {
+    renderBoardAt(320);
+    const pins = screen.getAllByRole("img", { name: "Checkpoint" });
+    expect(pins).toHaveLength(MAPS_k2.main.safePads.length);
+    expect(pins[0]).toHaveTextContent("📍");
+    expect(screen.getByText("🏁")).toBeInTheDocument();
+  });
+
   it.each([
     ["320px phone", NARROWEST_AVAILABLE],
     ["375px phone", 295],

@@ -681,7 +681,17 @@
       "checklistShareJoinCode": "Compartir el código de clase con nuevos estudiantes",
       "module1": "Módulo 1 — Rima y Viaje",
       "module2": "Módulo 2 — Rebote y Amigos",
-      "module3": "Módulo 3 — Gotcha Engranajes"
+      "module3": "Módulo 3 — Gotcha Engranajes",
+      "prepTime": "Tiempo de preparación: {{minutes}} minutos",
+      "languageNotice": "Esta guía está en inglés. Hay guías en inglés y español.",
+      "facilitation": "Cómo acompañar al jugar",
+      "instructions": "Qué hace el niño",
+      "setup": "Preparación antes de clase",
+      "rephrase": "Otra forma de decirlo",
+      "stuck": "Cuando un niño se atasca o se frustra",
+      "readerSupport": "Apoyo a quienes empiezan a leer en grupo",
+      "duringPlay": "Durante el juego: conversar en pareja",
+      "optionalSharing": "Inviten a cada niño a elegir una pregunta, compartir a su manera o pasar. No hay una sola respuesta correcta."
     },
     "pdHub": {
       "title": "Centro de Desarrollo Profesional",
@@ -1739,7 +1749,7 @@
       "youImproved": "¡Mejoraste!",
       "heldYourBest": "¡Perfecto otra vez — mantuviste tu mejor marca!",
       "keepPracticing": "¡Sigue practicando!",
-      "exitQuestion": "¿Cómo sabes que mejoraste?",
+      "exitQuestion": "¿Cómo puedes saber qué cambió entre tus dos intentos?",
       "exitA": "Adiviné",
       "exitB": "Medí y comparé",
       "exitC": "Le pregunté a un amigo",
@@ -1788,7 +1798,9 @@
       "diffCorrect": "¡Bien! Calculaste la diferencia correctamente.",
       "diffTryAgain": "Todavía no. ¡Inténtalo de nuevo!",
       "correct": "¡Correcto!",
-      "notQuite": "No del todo, ¡pero pensaste bien!"
+      "notQuite": "No del todo, ¡pero pensaste bien!",
+      "matched": "¡Igualaste tu primera marca!",
+      "retryPoints": "Puntos del reintento: {{points}}/5"
     },
     "skyShield": {
       "title": "Escudo del Cielo",
@@ -1917,6 +1929,15 @@
       "personalBest": "Récord Personal",
       "newRecord": "¡Nuevo Récord!",
       "previous": "Récord Anterior"
+    },
+    "mazeMaps": {
+      "checkpointLabel": "Punto de control",
+      "tipStep": "Avanza una casilla a la vez.",
+      "tipWatch": "Observa las barredoras antes de moverte.",
+      "tipCheckpoint": "Visita un marcador para guardar tu lugar. Si una barredora te atrapa, vuelves allí con tus orbes.",
+      "collisionHint": "¡Te atrapó! Vuelves a tu punto de control y conservas tus orbes.",
+      "hintSafePad": "Visita el marcador para guardar tu punto de control.",
+      "guidedHint": "Observa la barredora. ¡El marcador guarda tu lugar!"
     }
   },
   "avatar": {

@@ -67,3 +67,7 @@ When a game is created or materially revised, reviewers should confirm that it:
 - uses data/configuration rather than component forks for difficulty variation;
 - has tests proving its supported band variants and K–2 fallback; and
 - clearly distinguishes implemented stages from planned ones.
+
+## Grades 3–5 default assignments
+
+The UPPER35 demo assigns the five Set 1 games with grades 3–5 difficulty: Bounce & Buds, Gotcha Gears, Rhyme & Ride, Tank Trek, and Quantum Quest. Data Dash: Sort & Discover is playable enrichment that teachers can assign explicitly. The rollout migration removes old default lab assignments only from UPPER35. Normal seeding with `SEED_RESET=false` preserves explicit choices in any class and existing student work. The four other lab designs (Quantum Mission, Motion Mission, Variable Quest, and Bridge Lab) stay in the catalog data as drafts until they have playable lessons.

@@ -32,25 +32,79 @@ vi.mock("../utils/auth", async (importOriginal) => {
 // Import app AFTER mocking
 import app from "../server";
 import { MODULE_PREP_DATA } from "./teacherPrep";
-
-// Archived module slugs (mirrors HIDDEN_MODULE_SLUGS in src/constants/stemSets.ts —
-// the backend cannot import frontend constants, so the two archived slugs are
-// pinned here; a drift means this list needs a matching update).
-const ARCHIVED_SLUGS = ["k2-stem-sequencing", "stem-1-intro"];
+import {
+  HIDDEN_MODULE_SLUGS,
+  STEM_SET_1_IDS,
+  STEM_SET_2_IDS,
+} from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+const activeSlugs = [...STEM_SET_1_IDS, ...STEM_SET_2_IDS]
+  .map((id) => "k2-stem-" + id)
+  .filter((slug) => !HIDDEN_MODULE_SLUGS.has(slug));
 
 describe("teacher prep catalog (#K2 adult support)", () => {
-  it("contains no archived module slugs", () => {
-    for (const slug of ARCHIVED_SLUGS) {
+  it("contains no archived or gated module slugs", () => {
+    for (const slug of HIDDEN_MODULE_SLUGS) {
       expect(MODULE_PREP_DATA).not.toHaveProperty(slug);
     }
   });
 
   it("covers exactly the active modules that have authored prep guides", () => {
-    expect(Object.keys(MODULE_PREP_DATA).sort()).toEqual([
-      "k2-stem-bounce-buds",
-      "k2-stem-gotcha-gears",
-      "k2-stem-rhyme-ride",
-    ]);
+    expect(Object.keys(MODULE_PREP_DATA).sort()).toEqual(
+      [...activeSlugs].sort(),
+    );
+  });
+
+  it.each(activeSlugs)(
+    "serves a complete guide in both languages at %s",
+    async (slug) => {
+      const read = (lang: string) =>
+        request(app)
+          .get(`/api/teacher/prep/${slug}?lang=${lang}`)
+          .set("x-test-role", "teacher")
+          .expect(200);
+      const [en, es] = await Promise.all([read("en"), read("es")]);
+      for (const { body } of [en, es]) {
+        expect(body.prepMinutes).toBeGreaterThan(0);
+        expect(body.estimatedMinutes).toBe(
+          body.pacingGuide.reduce(
+            (sum: number, p: { minutes: number }) => sum + p.minutes,
+            0,
+          ),
+        );
+        for (const field of [
+          "objectives",
+          "materials",
+          "misconceptions",
+          "discussionBefore",
+          "turnAndTalk",
+        ]) {
+          expect(body[field].length).toBeGreaterThan(0);
+        }
+        expect(body.discussionAfter.length).toBeGreaterThanOrEqual(3);
+        expect(body.discussionAfter.length).toBeLessThanOrEqual(5);
+      }
+      for (const field of [
+        "instructions",
+        "setup",
+        "rephrase",
+        "whenStuck",
+        "readerSupport",
+      ]) {
+        expect(en.body[field]).toEqual(expect.any(String));
+        expect(es.body[field]).toEqual(expect.any(String));
+        expect(es.body[field]).not.toEqual(en.body[field]);
+      }
+      expect(es.body.discussionAfter).not.toEqual(en.body.discussionAfter);
+      expect(es.body.guideLanguage).toBe("es");
+    },
+  );
+
+  it("identifies the English guide when an unauthored language is requested", async () => {
+    const { body } = await request(app)
+      .get("/api/teacher/prep/k2-stem-tank-trek?lang=vi")
+      .set("x-test-role", "teacher")
+      .expect(200);
+    expect(body.guideLanguage).toBe("en");
   });
 
   it("GET /api/teacher/prep lists only catalog modules, all with hasPrep", async () => {

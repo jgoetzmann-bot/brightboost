@@ -26,7 +26,6 @@ import GameShell, {
 import { getGradeBand, MAPS_G3_5 } from "./gradeBandContent";
 import "./shared/game-effects.css";
 import { pickLocale } from "@/utils/localizedContent";
-import { t } from "i18next";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types
@@ -275,6 +274,7 @@ export function MazeBoard({
   showHintPath?: [number, number][];
   flashCell?: string | null;
 }) {
+  const { t } = useTranslation();
   const w = map.cols * MAZE_CELL;
   const h = map.rows * MAZE_CELL;
 
@@ -359,7 +359,17 @@ export function MazeBoard({
               >
                 {isW && <span className="text-xl">🧱</span>}
                 {isGoal && <span className="text-2xl float-idle">🏁</span>}
-                {isSafe && !isW && <span className="text-lg">🛡️</span>}
+                {isSafe && !isW && (
+                  <span
+                    className="text-lg"
+                    role="img"
+                    aria-label={t("games.mazeMaps.checkpointLabel", {
+                      defaultValue: "Checkpoint",
+                    })}
+                  >
+                    📍
+                  </span>
+                )}
                 {isOrb && <span className="text-xl float-idle">💡</span>}
               </div>
             );
@@ -629,12 +639,11 @@ function MazeMapsCore({
       }
 
       // 3. Update checkpoint if on safe pad or start
-      if (
+      const reachedCheckpoint =
         cellAt(newPos[0], newPos[1], map.safePads) ||
-        (newPos[0] === map.start[0] && newPos[1] === map.start[1])
-      ) {
-        setCheckpoint([...newPos]);
-      }
+        (newPos[0] === map.start[0] && newPos[1] === map.start[1]);
+      const respawn = reachedCheckpoint ? newPos : checkpoint;
+      if (reachedCheckpoint) setCheckpoint([...newPos]);
 
       // 4. Advance sweepers
       const newIndices: Record<string, number> = {};
@@ -657,13 +666,14 @@ function MazeMapsCore({
         setFlashCell(orbKey);
         setFeedback(
           t("games.mazeMaps.collisionHint", {
-            defaultValue: "Oops! Back to safety. Watch the pattern first.",
+            defaultValue:
+              "Caught! Back to your checkpoint. You keep your orbs.",
           }),
         );
 
         // Soft reset to checkpoint — preserve collected orbs
         setTimeout(() => {
-          setPlayerPos([...checkpoint]);
+          setPlayerPos([...respawn]);
           setFlashCell(null);
           setAnimating(false);
 
@@ -673,8 +683,7 @@ function MazeMapsCore({
             setHintsUsed((h) => h + 1);
             setFeedback(
               t("games.mazeMaps.hintSafePad", {
-                defaultValue:
-                  "Try the Safe Pad before moving past the Sweeper.",
+                defaultValue: "Visit the pin to set your checkpoint.",
               }),
             );
           }
@@ -984,7 +993,7 @@ function MazeMapsCore({
             })}
           {phase === "guided" &&
             t("games.mazeMaps.guidedHint", {
-              defaultValue: "Watch the Sweeper. Use the Safe Pad!",
+              defaultValue: "Watch the Sweeper. The pin saves your spot!",
             })}
           {phase === "main" &&
             t("games.mazeMaps.mainHint", {
@@ -1086,20 +1095,16 @@ export default function MazeMapsGame({
       "Help Byte Bot collect the Idea Orbs! Watch the Sweepers and choose a smart path through the maze.",
     ),
     icon: "🗺️",
-    tips: pickLocale(
-      {
-        en: [
-          "Move one step at a time",
-          "Watch the Sweepers before you move",
-          "Safe Pads protect you from Sweepers",
-        ],
-      },
-      [
-        "Move one step at a time",
-        "Watch the Sweepers before you move",
-        "Safe Pads protect you from Sweepers",
-      ],
-    ),
+    tips: [
+      t("games.mazeMaps.tipStep", { defaultValue: "Move one step at a time." }),
+      t("games.mazeMaps.tipWatch", {
+        defaultValue: "Watch the Sweepers before you move.",
+      }),
+      t("games.mazeMaps.tipCheckpoint", {
+        defaultValue:
+          "Visit a pin to save your spot. If a Sweeper catches you, you return there with your orbs.",
+      }),
+    ],
     chapterLabel: t("games.mazeMaps.chapterLabel", { defaultValue: "AI Lab" }),
     themeColor: "cyan",
     controlInstructions: {

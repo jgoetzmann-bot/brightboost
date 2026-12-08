@@ -685,7 +685,17 @@
       "checklistShareJoinCode": "Share the class join code with any new students",
       "module1": "Module 1 — Rhyme & Ride",
       "module2": "Module 2 — Bounce & Buds",
-      "module3": "Module 3 — Gotcha Gears"
+      "module3": "Module 3 — Gotcha Gears",
+      "prepTime": "Prep time: {{minutes}} minutes",
+      "languageNotice": "This guide is in English. English and Spanish guides are available.",
+      "facilitation": "Helping a child play",
+      "instructions": "What the child does",
+      "setup": "Set up before class",
+      "rephrase": "Another way to say it",
+      "stuck": "When a child feels stuck or frustrated",
+      "readerSupport": "Helping early readers in a group",
+      "duringPlay": "During play: turn and talk",
+      "optionalSharing": "Invite children to choose a question, share in their own way, or pass. There is no single right answer."
     },
     "pdHub": {
       "title": "Professional Development Hub",
@@ -1759,8 +1769,8 @@
       "loopSweeper": "Loop Sweeper",
       "lineSweeper": "Line Sweeper",
       "unknownSweeper": "Unknown Sweeper",
-      "collisionHint": "Oops! Back to safety. Watch the pattern first.",
-      "hintSafePad": "Try the Safe Pad before moving past the Sweeper.",
+      "collisionHint": "Caught! Back to your checkpoint. You keep your orbs.",
+      "hintSafePad": "Visit the pin to set your checkpoint.",
       "levelComplete": "All orbs collected! Great path!",
       "collectAll": "Collect all the Idea Orbs first!",
       "introTitle": "Maze Maps & Smart Paths",
@@ -1782,10 +1792,14 @@
       "phaseGuided": "Guided Play",
       "phaseMain": "Main Challenge",
       "tutorialHint": "Collect all Idea Orbs and reach the Goal!",
-      "guidedHint": "Watch the Sweeper. Use the Safe Pad!",
+      "guidedHint": "Watch the Sweeper. The pin saves your spot!",
       "mainHint": "Two Sweepers! Plan a smart path.",
       "movesLabel": "Moves",
-      "controlsHint": "Arrow keys to move • Space to wait"
+      "controlsHint": "Arrow keys to move • Space to wait",
+      "checkpointLabel": "Checkpoint",
+      "tipStep": "Move one step at a time.",
+      "tipWatch": "Watch the Sweepers before you move.",
+      "tipCheckpoint": "Visit a pin to save your spot. If a Sweeper catches you, you return there with your orbs."
     },
     "dataDash": {
       "title": "Data Dash: Sort & Discover",
@@ -1888,7 +1902,7 @@
       "results": "Results",
       "before": "Before",
       "after": "After",
-      "exitQuestion": "How do you know you improved?",
+      "exitQuestion": "How can you tell what changed between your two tries?",
       "exitA": "I guessed",
       "exitB": "I measured and compared",
       "exitC": "I asked a friend",
@@ -1940,7 +1954,9 @@
       "heldYourBest": "Perfect again — you held your best!",
       "keepPracticing": "Keep practicing!",
       "exitCorrect": "That's right! Measuring helps us know!",
-      "exitWrong": "The best way is to measure and compare!"
+      "exitWrong": "The best way is to measure and compare!",
+      "matched": "You matched your first try!",
+      "retryPoints": "Retry points: {{points}}/5"
     },
     "skyShield": {
       "title": "Sky Shield Patterns",

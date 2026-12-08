@@ -15,6 +15,17 @@
  * Pure data. No imports, no I/O — must survive both emit targets.
  */
 
+/** Module slugs that should NOT appear in student-facing UI. */
+export const HIDDEN_MODULE_SLUGS = new Set([
+  "stem-1-intro", // Legacy "Quantum Explorers" — archived
+  "k2-stem-sequencing", // "Fix the Order" / "Lost Steps" — removed from canon
+  // GATED (not removed): Set 3 game 1 is fully wired (registry, seed,
+  // race_track creation type) but held back until Set 3 has more games /
+  // leads sign off. Ungating = delete the next line. See #676.
+  "k2-stem-track-maker",
+  "k2-stem-echo-avenue",
+]);
+
 // ---------------------------------------------------------------------------
 // Set 1 — Foundation
 // ---------------------------------------------------------------------------

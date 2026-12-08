@@ -165,3 +165,9 @@ Practices like:
 - In line comments
 
 - Documentation for anything major
+
+## K–2 session preparation
+
+The launch dialog’s **Prepare for this session** link opens a guide for each of the ten active Set 1 and Set 2 games. The overview separates adult prep time from play time and explains what to set up, how to rephrase directions, and how to help a child who feels stuck without taking over. The discussion tab offers optional before, during, and after prompts. Print includes the full guide from any tab.
+
+English and Spanish guide text is maintained in the repository. Vietnamese and Simplified Chinese interfaces label the English fallback; full guides in those languages still need translation and educator review.

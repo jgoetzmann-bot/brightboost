@@ -13,13 +13,16 @@ vi.mock("react-i18next", async () => {
   return enMock();
 });
 
-// Mirrors the live catalog in backend/src/routes/teacherPrep.ts (asserted
-// exactly by backend/src/routes/teacherPrep.test.ts).
-const AVAILABLE = new Set([
-  "k2-stem-rhyme-ride",
-  "k2-stem-bounce-buds",
-  "k2-stem-gotcha-gears",
-]);
+import {
+  STEM_SET_1_IDS,
+  STEM_SET_2_IDS,
+  HIDDEN_MODULE_SLUGS,
+} from "@/constants/stemSets";
+const AVAILABLE = new Set(
+  [...STEM_SET_1_IDS, ...STEM_SET_2_IDS]
+    .map((id) => "k2-stem-" + id)
+    .filter((slug) => !HIDDEN_MODULE_SLUGS.has(slug)),
+);
 
 function renderLink(slug: string, prepSlugs: Set<string> | null) {
   return render(
@@ -30,17 +33,17 @@ function renderLink(slug: string, prepSlugs: Set<string> | null) {
 }
 
 describe("PrepareSessionLink", () => {
-  it("renders the prep link for a module with prep data", () => {
-    renderLink("k2-stem-rhyme-ride", AVAILABLE);
+  it.each([...AVAILABLE])("links %s to its guide", (slug) => {
+    renderLink(slug, AVAILABLE);
     const link = screen.getByRole("link", {
       name: /prepare for this session/i,
     });
-    expect(link).toHaveAttribute("href", "/teacher/prep/k2-stem-rhyme-ride");
+    expect(link).toHaveAttribute("href", "/teacher/prep/" + slug);
     expect(link).toHaveAttribute("target", "_blank");
   });
 
-  it("renders nothing for an active module without prep data", () => {
-    renderLink("k2-stem-tank-trek", AVAILABLE);
+  it("hides the link when the API does not advertise a guide", () => {
+    renderLink("k2-stem-tank-trek", new Set());
     expect(screen.queryByRole("link")).toBeNull();
   });
 

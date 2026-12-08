@@ -15,6 +15,10 @@ import TeacherModulePrep from "@/pages/TeacherModulePrep";
 import HomeAccessAccept from "@/pages/HomeAccessAccept";
 import { SKY_SHIELD_CONTENT } from "@/components/games/gradeBandContent";
 import es from "@/locales/es/common.json";
+import viCopy from "@/locales/vi/common.json";
+import { MODULE_PREP_DATA } from "../../../backend/src/data/teacherPrepEn";
+import { SPANISH_PREP } from "../../../backend/src/data/teacherPrepEs";
+import { READER_SUPPORT } from "../../../backend/src/data/teacherPrepTypes";
 
 const login = vi.hoisted(() => vi.fn());
 vi.mock("@/contexts/AuthContext", async (original) => ({
@@ -134,19 +138,20 @@ describe("localized classroom journey with the shipped dictionaries", () => {
   });
   it("opens teacher preparation in Spanish and reads the discussion prompts", async () => {
     await changeLanguage("es");
+    const slug = "k2-stem-tank-trek";
+    const english = MODULE_PREP_DATA[slug],
+      spanish = SPANISH_PREP[slug];
     const guide = {
-      moduleSlug: "k2-stem-rhyme-ride",
-      objectives: ["Reconocer palabras que riman."],
-      vocabulary: [],
-      prerequisites: [],
-      misconceptions: [],
-      materials: [],
-      discussionBefore: ["¿Qué palabras riman con gato?"],
-      discussionAfter: [],
-      turnAndTalk: [],
-      pacingGuide: [],
-      estimatedMinutes: 45,
+      ...english,
+      ...spanish,
+      moduleSlug: slug,
+      guideLanguage: "es",
+      readerSupport: READER_SUPPORT.es,
       checklist: null,
+      pacingGuide: english.pacingGuide.map((step, i) => ({
+        ...step,
+        label: spanish.pacingLabels[i],
+      })),
     };
     const fetcher = vi.fn(
       async () =>
@@ -157,15 +162,26 @@ describe("localized classroom journey with the shipped dictionaries", () => {
     );
     vi.stubGlobal("fetch", fetcher);
     render(
-      <MemoryRouter initialEntries={["/prep/k2-stem-rhyme-ride"]}>
+      <MemoryRouter initialEntries={["/prep/k2-stem-tank-trek"]}>
         <Routes>
           <Route path="/prep/:slug" element={<TeacherModulePrep />} />
         </Routes>
       </MemoryRouter>,
     );
     expect(await screen.findByText(guide.objectives[0])).toBeVisible();
+    expect(screen.getByText(guide.instructions)).toBeVisible();
+    expect(screen.getByText(guide.whenStuck)).toBeVisible();
+    expect(screen.getByText(guide.readerSupport)).toBeVisible();
+    expect(
+      screen.getByText(
+        es.teacher.modulePrep.prepTime.replace(
+          "{{minutes}}",
+          String(guide.prepMinutes),
+        ),
+      ),
+    ).toBeVisible();
     expect(fetcher).toHaveBeenCalledWith(
-      expect.stringContaining("/teacher/prep/k2-stem-rhyme-ride?lang=es"),
+      expect.stringContaining("/teacher/prep/k2-stem-tank-trek?lang=es"),
       expect.anything(),
     );
     fireEvent.click(
@@ -176,6 +192,37 @@ describe("localized classroom journey with the shipped dictionaries", () => {
     expect(
       screen.getByText(guide.discussionBefore[0], { exact: false }),
     ).toBeVisible();
+  });
+  it("labels the English guide for a teacher using Vietnamese", async () => {
+    await changeLanguage("vi");
+    const slug = "k2-stem-maze-maps";
+    const guide = {
+      ...MODULE_PREP_DATA[slug],
+      moduleSlug: slug,
+      guideLanguage: "en",
+      readerSupport: READER_SUPPORT.en,
+      checklist: null,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify(guide), {
+            headers: { "Content-Type": "application/json" },
+          }),
+      ),
+    );
+    render(
+      <MemoryRouter initialEntries={["/prep/" + slug]}>
+        <Routes>
+          <Route path="/prep/:slug" element={<TeacherModulePrep />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(
+      await screen.findByText(viCopy.teacher.modulePrep.languageNotice),
+    ).toBeVisible();
+    expect(screen.getByText(guide.instructions)).toHaveAttribute("lang", "en");
   });
   it("lets a family review and accept a home-access invitation in Spanish", async () => {
     await changeLanguage("es");

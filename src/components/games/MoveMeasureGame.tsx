@@ -64,28 +64,19 @@ export function tossMeasurement(value: number) {
   return value * 0.2;
 }
 
-/**
- * The one improvement-credit rule (#734/#803): credit is earned by improving,
- * or by maintaining a result that was already at the ceiling. Without the
- * ceiling clause a perfect retry (10 → 10) scored below an imperfect one
- * (9 → 10); repeating a non-perfect score still earns nothing, so the
- * incentive to improve is intact.
- *
- * Exported as the SINGLE source of truth for both the scorer and the
- * exit-ticket celebration screen — #803 existed because the screen computed
- * its own strict-improvement predicate and told a bonus-earning
- * ceiling-holder to "Keep practicing!".
- */
-export type ImprovementCredit = "improved" | "held_ceiling" | "none";
-export function improvementCredit(
-  before: number,
-  after: number,
-): ImprovementCredit {
-  if (after > before) return "improved";
-  if (before === MAX_EVENT_SCORE && after === MAX_EVENT_SCORE) {
-    return "held_ceiling";
-  }
-  return "none";
+// The first three events keep their points. Score the retry on its own
+// performance so a stronger first attempt can never lower the final score.
+export function retryResult(before: number, after: number) {
+  const points = Math.floor(Math.max(0, Math.min(MAX_EVENT_SCORE, after)) / 2);
+  const outcome =
+    after > before
+      ? "improved"
+      : after < before
+        ? "lower"
+        : after === MAX_EVENT_SCORE
+          ? "held_ceiling"
+          : "held";
+  return { points, outcome };
 }
 
 export function buildMoveMeasureCompletionPayload(params: {
@@ -96,8 +87,7 @@ export function buildMoveMeasureCompletionPayload(params: {
 }): GameResult {
   const { scores, impEvent, impScore, exitAns } = params;
   const base = scores.dash + scores.jump + scores.toss;
-  const before = impEvent ? scores[impEvent] : 0;
-  const bonus = improvementCredit(before, impScore) !== "none" ? 5 : 0;
+  const bonus = impEvent ? retryResult(scores[impEvent], impScore).points : 0;
   const eBonus = exitAns === "correct" ? 5 : 0;
   const total = base + bonus + eBonus;
   return {
@@ -1200,9 +1190,7 @@ function MoveMeasurePlayfield({
 
   if (phase === "exitTicket") {
     const before = impEvent ? scores[impEvent] : 0;
-    // #803: the celebration must agree with the scorer — same predicate, same
-    // source. "held_ceiling" earns the bonus and celebrates, never scolds.
-    const credit = improvementCredit(before, impScore);
+    const { outcome, points } = retryResult(before, impScore);
 
     return (
       <div className="slide-up-fade text-center space-y-6 py-6">
@@ -1236,7 +1224,7 @@ function MoveMeasurePlayfield({
                 </p>
                 <p
                   className={`text-3xl font-extrabold ${
-                    credit !== "none"
+                    outcome !== "lower"
                       ? "text-emerald-600 streak-fire"
                       : "text-amber-500"
                   }`}
@@ -1252,24 +1240,35 @@ function MoveMeasurePlayfield({
             </div>
 
             <p className="text-sm text-slate-500">
-              {credit === "improved"
+              {outcome === "improved"
                 ? t("games.moveMeasure.youImproved", {
                     defaultValue: "You improved!",
                   })
-                : credit === "held_ceiling"
+                : outcome === "held_ceiling"
                   ? t("games.moveMeasure.heldYourBest", {
                       defaultValue: "Perfect again — you held your best!",
                     })
-                  : t("games.moveMeasure.keepPracticing", {
-                      defaultValue: "Keep practicing!",
-                    })}
+                  : outcome === "held"
+                    ? t("games.moveMeasure.matched", {
+                        defaultValue: "You matched your first try!",
+                      })
+                    : t("games.moveMeasure.keepPracticing", {
+                        defaultValue: "Keep practicing!",
+                      })}
+            </p>
+            <p className="text-sm font-semibold">
+              {t("games.moveMeasure.retryPoints", {
+                points,
+                defaultValue: "Retry points: {{points}}/5",
+              })}
             </p>
           </div>
         )}
 
         <h3 className="text-2xl font-extrabold text-slate-800 pt-4">
           {t("games.moveMeasure.exitQuestion", {
-            defaultValue: "How do you know you improved?",
+            defaultValue:
+              "How can you tell what changed between your two tries?",
           })}
         </h3>
 

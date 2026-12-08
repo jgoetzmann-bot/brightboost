@@ -663,7 +663,17 @@
       "checklistShareJoinCode": "Chia sẻ mã tham gia lớp với học sinh mới",
       "module1": "Bài 1 — Vần & Lái",
       "module2": "Bài 2 — Nảy & Bạn bè",
-      "module3": "Bài 3 — Bắt Bánh Răng"
+      "module3": "Bài 3 — Bắt Bánh Răng",
+      "prepTime": "Thời gian chuẩn bị: {{minutes}} phút",
+      "languageNotice": "Hướng dẫn này bằng tiếng Anh. Hiện có hướng dẫn bằng tiếng Anh và tiếng Tây Ban Nha.",
+      "facilitation": "Hỗ trợ trẻ khi chơi",
+      "instructions": "Trẻ sẽ làm gì",
+      "setup": "Chuẩn bị trước giờ học",
+      "rephrase": "Một cách diễn đạt khác",
+      "stuck": "Khi trẻ gặp khó khăn hoặc nản lòng",
+      "readerSupport": "Hỗ trợ trẻ mới tập đọc khi học nhóm",
+      "duringPlay": "Trong khi chơi: trao đổi theo cặp",
+      "optionalSharing": "Mời trẻ chọn một câu hỏi, chia sẻ theo cách riêng hoặc bỏ qua. Không có đáp án duy nhất."
     },
     "pdHub": {
       "title": "Trung tâm Phát triển Chuyên môn",
@@ -1491,7 +1501,7 @@
       "results": "Kết quả",
       "before": "Trước",
       "after": "Sau",
-      "exitQuestion": "Làm sao biết em đã tiến bộ?",
+      "exitQuestion": "Làm sao em biết điều gì đã thay đổi giữa hai lần thử?",
       "exitA": "Em đoán",
       "exitB": "Em đo và so sánh",
       "exitC": "Em hỏi một người bạn",
@@ -1543,7 +1553,9 @@
       "heldYourBest": "Lại đạt điểm tối đa! Em giữ được kết quả tốt nhất!",
       "keepPracticing": "Tiếp tục luyện tập nhé!",
       "exitCorrect": "Đúng rồi! Đo lường giúp chúng ta biết rõ!",
-      "exitWrong": "Cách tốt nhất là đo và so sánh!"
+      "exitWrong": "Cách tốt nhất là đo và so sánh!",
+      "matched": "Em đạt được số điểm bằng lần đầu!",
+      "retryPoints": "Điểm lần thử lại: {{points}}/5"
     },
     "learning": {
       "wordsToKnow": "Từ cần biết"
@@ -1811,6 +1823,15 @@
         "blocked": "Đỏ",
         "missed": "Làn {{lane}}, lượt {{turn}}: {{signal}}. Hãy tìm làn có đèn xanh ở mọi lượt."
       }
+    },
+    "mazeMaps": {
+      "checkpointLabel": "Điểm lưu",
+      "tipStep": "Mỗi lần đi một ô.",
+      "tipWatch": "Quan sát các rô-bốt quét trước khi di chuyển.",
+      "tipCheckpoint": "Đến chỗ có ghim để lưu vị trí. Nếu bị rô-bốt quét bắt, em sẽ quay lại đó và vẫn giữ các quả cầu.",
+      "collisionHint": "Bị bắt rồi! Em quay lại điểm lưu và vẫn giữ các quả cầu.",
+      "hintSafePad": "Đến chỗ có ghim để lưu vị trí.",
+      "guidedHint": "Hãy quan sát rô-bốt quét. Ghim sẽ lưu vị trí của em!"
     }
   },
   "avatar": {

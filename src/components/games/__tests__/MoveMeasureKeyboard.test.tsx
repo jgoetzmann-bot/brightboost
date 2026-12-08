@@ -109,6 +109,10 @@ describe("Move & Measure keyboard completion (#880)", () => {
       advanceFrames(45);
       await user.keyboard(`[/${key}]`);
       advance(1200);
+      expect(screen.getByText("Retry points: 5/5")).toBeVisible();
+      expect(
+        screen.getByText("Perfect again — you held your best!"),
+      ).toBeVisible();
       await tabTo(
         user,
         screen.getByRole("button", { name: "I measured and compared" }),

@@ -663,7 +663,17 @@
       "checklistShareJoinCode": "向新学生分享班级加入代码",
       "module1": "模块 1 — 押韵骑行",
       "module2": "模块 2 — 弹跳伙伴",
-      "module3": "模块 3 — 齿轮大作战"
+      "module3": "模块 3 — 齿轮大作战",
+      "prepTime": "备课时间：{{minutes}} 分钟",
+      "languageNotice": "本指南以英语显示。目前提供英语和西班牙语指南。",
+      "facilitation": "陪伴孩子玩游戏",
+      "instructions": "孩子要做什么",
+      "setup": "课前准备",
+      "rephrase": "换个说法",
+      "stuck": "孩子遇到困难或感到沮丧时",
+      "readerSupport": "在小组中帮助刚开始阅读的孩子",
+      "duringPlay": "游戏中：与同伴交流",
+      "optionalSharing": "邀请孩子任选一个问题，用自己的方式分享，也可以跳过。没有唯一正确的答案。"
     },
     "pdHub": {
       "title": "教师专业发展中心",
@@ -1701,8 +1711,8 @@
       "loopSweeper": "环形清扫器",
       "lineSweeper": "直线清扫器",
       "unknownSweeper": "未知清扫器",
-      "collisionHint": "哎呀！回到安全的地方。先观察移动的规律。",
-      "hintSafePad": "在经过清扫器前先试试安全垫。",
+      "collisionHint": "被抓到了！回到存档点，收集的能量球还在。",
+      "hintSafePad": "走到图钉处保存位置。",
       "levelComplete": "你收集了所有的能量球！很棒的路线！",
       "collectAll": "先收集所有的能量球！",
       "introTitle": "迷宫地图与最佳路线",
@@ -1724,10 +1734,14 @@
       "phaseGuided": "引导练习",
       "phaseMain": "主要挑战",
       "tutorialHint": "收集所有能量球并到达终点！",
-      "guidedHint": "观察清扫器的移动规律，使用安全垫。",
+      "guidedHint": "观察清扫机器人。图钉可以保存你的位置！",
       "mainHint": "有两个清扫器！规划一条合理的路线",
       "movesLabel": "移动步数",
-      "controlsHint": "按方向键移动 • 按空格键等待"
+      "controlsHint": "按方向键移动 • 按空格键等待",
+      "checkpointLabel": "存档点",
+      "tipStep": "每次走一格。",
+      "tipWatch": "移动前先观察清扫机器人。",
+      "tipCheckpoint": "走到图钉处保存位置。如果被清扫机器人抓到，你会带着已收集的能量球回到那里。"
     },
     "moveMeasure": {
       "title": "运动、测量与改进",
@@ -1749,7 +1763,7 @@
       "results": "结果",
       "before": "之前",
       "after": "之后",
-      "exitQuestion": "你如何知道自己进步了呢？",
+      "exitQuestion": "你怎么知道两次尝试之间有什么变化？",
       "exitA": "我猜的",
       "exitB": "我进行了测量并比较了结果",
       "exitC": "我问了一个朋友",
@@ -1801,7 +1815,9 @@
       "heldYourBest": "再次满分——保持住了你的最佳成绩！",
       "keepPracticing": "继续练习！",
       "exitCorrect": "正确！测量帮助我们知道更多。",
-      "exitWrong": "最好的方法是测量和比较！"
+      "exitWrong": "最好的方法是测量和比较！",
+      "matched": "你和第一次得分一样！",
+      "retryPoints": "重试得分：{{points}}/5"
     },
     "skyShield": {
       "title": "天空护盾：寻找规律",
