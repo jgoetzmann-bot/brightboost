@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * `/feedback` — the moved feedback form.
  *
@@ -30,6 +31,7 @@ const SECRET_EMAIL = "zzsecret@example.test";
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/feedback"]}>
+      <DocumentHead />
       <FeedbackPage />
     </MemoryRouter>,
   );
@@ -151,6 +153,7 @@ describe("FeedbackPage (public /feedback route)", () => {
 
     rerender(
       <MemoryRouter initialEntries={["/feedback"]}>
+        <DocumentHead />
         <FeedbackPage />
       </MemoryRouter>,
     );

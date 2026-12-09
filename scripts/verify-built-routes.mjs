@@ -48,10 +48,19 @@ try {
     });
     page.on("pageerror", (e) => errors.push(e.message));
     // A school network can block external fonts; the featured game must still open.
-    if (url === "/")
+    if (url === "/") {
+      await page.addInitScript(() => {
+        let sawMain = false;
+        window.lostPrerenderedMain = false;
+        new MutationObserver(() => {
+          if (document.querySelector("#root main")) sawMain = true;
+          else if (sawMain) window.lostPrerenderedMain = true;
+        }).observe(document, { subtree: true, childList: true });
+      });
       await page.route("https://fonts.googleapis.com/**", (route) =>
         route.abort("failed"),
       );
+    }
     await page.goto(host + url, { waitUntil: "domcontentloaded" });
     const loaded = (pattern) => requests.some((path) => pattern.test(path));
     const coveEngine = /\/QubitCoveGame-[^/]+\.js$/;
@@ -85,6 +94,11 @@ try {
         "Qubit Cove must not download the Tank Trek maze",
       );
       if (url === "/") {
+        assert.equal(
+          await page.evaluate(() => window.lostPrerenderedMain),
+          false,
+          "The public content must remain visible while the first route downloads",
+        );
         const fullScreen = page.getByRole("link", {
           name: "Open in full screen",
           exact: true,

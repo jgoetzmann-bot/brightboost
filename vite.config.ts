@@ -102,6 +102,8 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     outDir: "dist",
+    manifest: true,
+    ssrManifest: true,
     sourcemap: mode === "development",
     target: "es2021",
     cssCodeSplit: true,

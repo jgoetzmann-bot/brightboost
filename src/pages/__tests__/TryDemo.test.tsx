@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * /try public demo — isolation contract tests.
  *
@@ -45,6 +46,7 @@ describe("TryDemo (public /try route)", () => {
   function renderTry(entry = "/try") {
     return render(
       <MemoryRouter initialEntries={[entry]}>
+        <DocumentHead />
         <TryDemo />
       </MemoryRouter>,
     );

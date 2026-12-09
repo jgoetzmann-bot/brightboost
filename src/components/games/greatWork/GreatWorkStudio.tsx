@@ -24,7 +24,7 @@ import {
   UPPER_STUDIO_SLOTS,
 } from "@shared/greatwork-engine";
 import type { RunResult, StudioDraft } from "@shared/greatwork-engine";
-import { changeLanguage } from "@/i18n";
+import { useLanguageChange } from "@/public/language";
 import { GreatWorkBuilder } from "./GreatWorkBuilder";
 import { resolveBandConfig } from "./greatWorkBandConfig";
 import { StudioWorkbench } from "./StudioWorkbench";
@@ -47,6 +47,7 @@ export function GreatWorkStudio({
   band = "k2",
   onFinish,
 }: GreatWorkStudioProps) {
+  const changeLanguage = useLanguageChange();
   const { t, i18n } = useTranslation();
   const s = (key: string, vars?: Record<string, unknown>) =>
     t(`games.greatWork.studio.${key}`, vars);

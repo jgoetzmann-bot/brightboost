@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * The public entry pages against the REAL i18n instance.
  *
@@ -17,8 +18,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route, Link } from "react-router-dom";
 import { StrictMode } from "react";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { staticPublicDocument } from "@/test/staticPublicDocument";
 import i18n, { changeLanguage } from "@/i18n";
 import GameShell from "@/components/games/shared/GameShell";
 import ForTeachers from "../ForTeachers";
@@ -75,6 +75,7 @@ async function setLanguage(code: string) {
 function renderTeachers() {
   return render(
     <MemoryRouter initialEntries={["/for-teachers"]}>
+      <DocumentHead />
       <ForTeachers />
     </MemoryRouter>,
   );
@@ -144,14 +145,7 @@ describe("public entry pages with the real i18n instance", () => {
   let previousHead: string;
   beforeEach(() => {
     previousHead = document.head.innerHTML;
-    const html = readFileSync(
-      path.resolve(__dirname, "../../../index.html"),
-      "utf8",
-    );
-    document.head.innerHTML = new DOMParser().parseFromString(
-      html,
-      "text/html",
-    ).head.innerHTML;
+    document.head.innerHTML = staticPublicDocument().head.innerHTML;
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   });
   afterEach(async () => {
@@ -187,6 +181,7 @@ describe("public entry pages with the real i18n instance", () => {
     await setLanguage("es");
     render(
       <MemoryRouter initialEntries={["/for-families"]}>
+        <DocumentHead />
         <ForFamilies />
       </MemoryRouter>,
     );
@@ -209,6 +204,7 @@ describe("public entry pages with the real i18n instance", () => {
       await setLanguage("es");
       render(
         <MemoryRouter initialEntries={[page.entry]}>
+          <DocumentHead />
           {page.element}
         </MemoryRouter>,
       );
@@ -226,6 +222,7 @@ describe("public entry pages with the real i18n instance", () => {
       await setLanguage("vi");
       render(
         <MemoryRouter initialEntries={[page.entry]}>
+          <DocumentHead />
           {page.element}
         </MemoryRouter>,
       );
@@ -327,6 +324,7 @@ describe("public entry pages with the real i18n instance", () => {
     const { unmount } = render(
       <StrictMode>
         <MemoryRouter initialEntries={["/"]}>
+          <DocumentHead />
           <Index />
         </MemoryRouter>
       </StrictMode>,
@@ -375,7 +373,7 @@ describe("public entry pages with the real i18n instance", () => {
         .querySelector('meta[property="og:title"]')
         ?.getAttribute("content"),
     ).toBe(enMeta.title);
-    expect(document.getElementById("bb-home-schema")).toBeNull();
+    expect(document.querySelectorAll("#bb-home-schema")).toHaveLength(1);
   });
 
   it("updates the same static tags when navigating to another public page", async () => {
@@ -385,6 +383,7 @@ describe("public entry pages with the real i18n instance", () => {
     render(
       <StrictMode>
         <MemoryRouter initialEntries={["/"]}>
+          <DocumentHead />
           <Routes>
             <Route
               path="/"

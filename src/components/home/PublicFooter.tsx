@@ -26,7 +26,7 @@
  * The contact address is the one that already ships on `main`. This slice does
  * not verify, approve or add an address.
  */
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import { track } from "@/lib/analytics";
 

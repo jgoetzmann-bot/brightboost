@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "vite",
     "local": "vite --mode local-be",
-    "build": "vite build",
-    "build:dev": "vite build --mode development",
-    "build:prod": "vite build --mode production",
+    "build": "vite build && node scripts/prerender.mjs",
+    "build:dev": "vite build --mode development && node scripts/prerender.mjs development",
+    "build:prod": "npm run build",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "node scripts/run-bash.mjs scripts/format-check.sh",

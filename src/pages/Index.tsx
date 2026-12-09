@@ -8,17 +8,12 @@
  *
  * The hero opens the signed-out Qubit Cove game, with Tank Trek available
  * for grades 3–5. Both can be played in the hero or on their own demo page.
- *
- * `index.html` ships title, description, Open Graph, Twitter and canonical
- * metadata before JavaScript. Keep its English title/description byte-identical
- * to `home.meta.title` / `home.meta.description`. `usePublicPageMeta` updates
- * those same nodes after hydration, including language and route changes, and
- * restores the static defaults on unmount. Only JSON-LD is added here after
- * hydration and removed on unmount. Change the static and locale copy together.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
+import { publicPath } from "@/public/pages";
 import PublicHeader from "@/components/home/PublicHeader";
 import PublicFooter from "@/components/home/PublicFooter";
 import PublicDemo from "@/components/home/PublicDemo";
@@ -26,15 +21,11 @@ import { homeDemoHref } from "@/components/home/featuredDemo";
 import RolePanel from "@/components/home/RolePanel";
 import {
   PUBLIC_ACTION_QUIET,
-  PUBLIC_SITE_ORIGIN,
   PUBLIC_SKY_BAND,
-  usePublicPageMeta,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
 import "@/styles/public-entry.css";
-
-const JSON_LD_ID = "bb-home-schema";
 
 /**
  * The legacy one-shot handoff the deleted `HomeSectionRedirect` used to write.
@@ -67,40 +58,8 @@ const Index = () => {
   const navigate = useNavigate();
   const { hash } = useLocation();
 
-  const title = t("home.meta.title");
-  const description = t("home.meta.description");
-
-  usePublicPageMeta(title, description, lang);
-
   useEffect(() => {
     track({ kind: "homepage_viewed" });
-  }, []);
-
-  /* ---- Organization JSON-LD -----------------------------------------------
-   *
-   * The structured data says exactly two things that are true and checkable:
-   * Bright Boost is an organization, and it is part of Bright Bots Initiative.
-   * It does NOT carry a `url` for the nonprofit — this origin is the product's,
-   * not the nonprofit's, and no verified address for the nonprofit exists in
-   * this repository — and it claims no educational level, rating, outcome or
-   * aggregate. Everything here is removed or restored on unmount. */
-  useEffect(() => {
-    document.getElementById(JSON_LD_ID)?.remove();
-    const schema = document.createElement("script");
-    schema.id = JSON_LD_ID;
-    schema.type = "application/ld+json";
-    schema.text = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "Bright Boost",
-      url: `${PUBLIC_SITE_ORIGIN}/`,
-      parentOrganization: {
-        "@type": "Organization",
-        name: "Bright Bots Initiative",
-      },
-    });
-    document.head.appendChild(schema);
-    return () => schema.remove();
   }, []);
 
   /* ---- Fragment and one-shot storage handling ------------------------------
@@ -184,11 +143,11 @@ const Index = () => {
 
     const target = stored ?? (hash ? hash.replace(/^#/, "") : null);
     if (target === LEGACY_DONATION) {
-      navigate("/donate", { replace: true });
+      navigate(publicPath("/donate", lang), { replace: true });
       return;
     }
     if (target === LEGACY_FEEDBACK) {
-      navigate("/feedback", { replace: true });
+      navigate(publicPath("/feedback", lang), { replace: true });
       return;
     }
     if (

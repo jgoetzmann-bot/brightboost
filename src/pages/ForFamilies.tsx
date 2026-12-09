@@ -19,7 +19,8 @@
  *
  * No giving link: the footer's `giving` prop is left at its default.
  */
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import PublicHeader from "@/components/home/PublicHeader";
 import PublicFooter from "@/components/home/PublicFooter";
@@ -28,7 +29,6 @@ import {
   PUBLIC_ACTION_QUIET,
   PUBLIC_ACTION_SECONDARY,
   PUBLIC_SKY_BAND,
-  usePublicPageMeta,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
@@ -44,12 +44,6 @@ const ForFamilies = () => {
 
   /** Exact literal match; anything else behaves as a direct entry. */
   const fromNonprofit = searchParams.get("source") === "nonprofit";
-
-  usePublicPageMeta(
-    t("forFamilies.meta.title"),
-    t("forFamilies.meta.description"),
-    lang,
-  );
 
   const fits = ["classroom", "afterschool", "home"] as const;
 

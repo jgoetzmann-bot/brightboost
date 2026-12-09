@@ -1666,7 +1666,10 @@
       "achFirstTry": "Primer Intento",
       "achCollector": "Colector de Chips",
       "achMaster": "Maestro del Laberinto",
-      "achNoHints": "Planificador Inteligente"
+      "achNoHints": "Planificador Inteligente",
+      "keyboardInstructions": "Usa Tab para moverte por los controles. Pulsa Intro o Espacio para añadir comandos.",
+      "pathInstructions": "Elige Avanzar, Girar a la izquierda o Girar a la derecha para crear un camino.",
+      "stepInstructions": "Intenta usar menos pasos. ¡Los giros no cuentan!"
     },
     "quantumQuest": {
       "title": "Quantum Quest",
@@ -2175,7 +2178,8 @@
       "foundationDesc": "Introducciones a las ideas STEM con mucha estructura y apoyo. Cada actividad guía a los niños paso a paso.",
       "explorationDesc": "Los niños predicen, planean, prueban, miden y revisan — con más espacio para tomar sus propias decisiones.",
       "masteryDesc": "Experiencias centradas en crear, construidas alrededor de Imaginar → Crear → Jugar → Compartir → Reflexionar. Los niños hacen cosas propias.",
-      "afterExploration": "Se abre después de Exploración"
+      "afterExploration": "Se abre después de Exploración",
+      "masteryLabel": "Conjunto 3: Dominio"
     },
     "role": {
       "title": "Tu papel: guía, no supervisor",
@@ -2196,7 +2200,15 @@
       "join": "Únete con un código de clase",
       "home": "Crea un grupo de hogar"
     },
-    "backHome": "Volver a la página principal"
+    "backHome": "Volver a la página principal",
+    "strands": {
+      "Biotech": "Biotecnología",
+      "Quantum": "Tecnología cuántica",
+      "AI": "IA",
+      "AI + Biotech": "IA y biotecnología",
+      "Quantum + AI": "Tecnología cuántica e IA",
+      "Capstone": "Proyecto final"
+    }
   },
   "parentGuide": {
     "docTitle": "Guía rápida para facilitadores K–2 — Bright Boost",
@@ -3538,5 +3550,90 @@
         "mix": "0 y 1 tienen la misma probabilidad. Una muestra pequeña no tiene por qué dividirse por igual."
       }
     }
+  },
+  "publicTitles": {
+    "greatWork": "La Gran Obra · Bright Boost",
+    "qubitCove": "Cala Cúbit · Bright Boost",
+    "waterworks": "都江堰水利工坊 · Obras hidráulicas",
+    "sharedBuddy": "Un Biome Buddy compartido",
+    "sharedBuddyDescription": "Abre un Buddy compartido para explorar sus adaptaciones y probar tu propio diseño.",
+    "biomeBuddy": "Biome Buddy: diseña para un hábitat",
+    "pathways": "Acerca de Bright Boost Pathways"
+  },
+  "publicAudience": {
+    "students": "Estudiantes en Bright Boost",
+    "organizations": "Organizaciones en Bright Boost",
+    "studentsDescription": "Página de entrada para estudiantes de Bright Boost.",
+    "organizationsDescription": "Página de entrada para organizaciones en Bright Boost.",
+    "placeholder": "Esta página provisional mantiene activos los enlaces de la página principal. Se podrá ampliar su contenido más adelante."
+  },
+  "publicPlans": {
+    "free": "Siempre gratis",
+    "learner": {
+      "title": "Bright Boost para estudiantes",
+      "tagline": "Juegos prácticos de STEM que puedes empezar ahora mismo, gratis y sin preparación.",
+      "b1": "Juega con temas de inteligencia artificial, tecnología cuántica y biotecnología",
+      "b2": "Gana puntos de experiencia, sube de nivel con tu avatar y sigue tu progreso",
+      "b3": "Disponible en inglés y español",
+      "b4": "Contenido de kínder a 2.º y de 3.º a 5.º grado",
+      "primary": "Juega ahora",
+      "secondary": "Regístrate gratis"
+    },
+    "classroom": {
+      "title": "Bright Boost para el aula",
+      "tagline": "Herramientas gratuitas para docentes. Crea una clase en minutos.",
+      "b1": "Crea una clase y comparte un solo código de acceso",
+      "b2": "Los estudiantes acceden con un emoji y un número secreto, sin correo electrónico",
+      "b3": "Consulta el progreso de cada estudiante en los juegos de STEM",
+      "b4": "En inglés y español, con contenido de kínder a 2.º y de 3.º a 5.º grado",
+      "primary": "Crea tu clase gratis",
+      "secondary": "Prueba una demostración para estudiantes"
+    },
+    "organization": {
+      "title": "Bright Boost para organizaciones",
+      "tagline": "Gratis para escuelas, bibliotecas y programas comunitarios.",
+      "b1": "Reúne a varios docentes y clases en una sola plataforma",
+      "b2": "Acceso bilingüe en inglés y español para distintas comunidades",
+      "b3": "Los docentes pueden ver y medir el progreso de sus estudiantes",
+      "b4": "Siempre gratis, sin costo por usuario",
+      "primary": "Empieza con una cuenta de docente",
+      "secondary": "Contáctanos"
+    }
+  },
+  "publicLegal": {
+    "privacyDescription": "Consulta cómo Bright Boost recopila, usa y conserva los datos del alumnado y de las clases.",
+    "termsDescription": "Consulta las condiciones de Bright Boost sobre el uso educativo, las cuentas y el contenido de la plataforma.",
+    "updated": "Última actualización: febrero de 2026",
+    "dataTitle": "Qué datos recopilamos",
+    "dataIntro": "Recopilamos la siguiente información cuando usas Bright Boost:",
+    "registration": "Nombre y dirección de correo electrónico (facilitados al registrarse)",
+    "progress": "Progreso de aprendizaje y puntuaciones de las actividades",
+    "enrollment": "Información sobre las clases y la inscripción",
+    "useTitle": "Cómo usamos tus datos",
+    "retentionTitle": "Conservación de datos",
+    "retention": "Los datos recopilados durante el programa piloto se eliminarán al finalizar el programa, salvo que des tu consentimiento explícito para seguir usando la plataforma y conservar tus datos.",
+    "coppaTitle": "Cumplimiento de la ley COPPA",
+    "coppa": "Bright Boost se compromete a cumplir la Ley de Protección de la Privacidad Infantil en Internet (COPPA). Para usuarios menores de 13 años, se requiere el consentimiento de un padre, madre o tutor antes de recopilar cualquier dato personal.",
+    "schools": "Según la excepción escolar de la ley COPPA, las escuelas pueden actuar en representación de los padres para consentir la recopilación de datos de estudiantes con fines educativos. Los docentes que registran estudiantes confirman que cuentan con la autorización correspondiente.",
+    "contactTitle": "Contacto",
+    "contact": "Si tienes preguntas sobre esta política de privacidad o el tratamiento de tus datos, contáctanos:",
+    "email": "Correo electrónico",
+    "educationTitle": "Solo para uso educativo",
+    "education": "Bright Boost es una plataforma educativa diseñada exclusivamente para el aprendizaje. Todas sus funciones, contenidos y actividades tienen como fin apoyar la enseñanza en el aula y el desarrollo de habilidades de los estudiantes.",
+    "accountTitle": "Responsabilidad sobre la cuenta",
+    "account": "Los usuarios son responsables de proteger sus credenciales de acceso. Los docentes también son responsables de gestionar sus clases y a los estudiantes inscritos en ellas.",
+    "sharing": "Aceptas no compartir tus credenciales con otras personas ni permitir el acceso no autorizado a tu cuenta.",
+    "ownershipTitle": "Propiedad del contenido",
+    "ownership": "Todo el contenido de la plataforma, incluidos los materiales educativos, las actividades y los elementos de la interfaz, pertenece a Bright Bots Initiative. Los datos generados por cada usuario, como sus registros de progreso y puntuaciones, le pertenecen.",
+    "liabilityTitle": "Limitación de responsabilidad",
+    "liability": "Bright Boost se ofrece «tal cual» durante el programa piloto. No damos garantías, expresas ni implícitas, sobre la disponibilidad, la exactitud o la idoneidad de la plataforma para un fin particular. Usas la plataforma bajo tu propia responsabilidad."
+  },
+  "tryDemo": {
+    "tagline": "Un juego de Bright Boost sin necesidad de registrarse",
+    "resultsHeading": "¡Lo lograste!",
+    "bestStars": "Tu mejor marca: {{stars}}",
+    "playAgain": "Volver a jugar",
+    "teacherWhisper": "¿Eres docente?",
+    "teacherWhisperCta": "Crea tu clase en menos de 2 minutos"
   }
 }

@@ -6,7 +6,7 @@
  * here pretends to be one. Nothing on this page or the game talks to a
  * backend; everything a reviewer builds stays in their own browser.
  */
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { BiomeBuddyShell } from "./BiomeBuddy";
 import { useBuddyLocale } from "@/components/biomeBuddy/useBuddyLocale";
 import {

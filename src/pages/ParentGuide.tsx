@@ -6,19 +6,12 @@
  * Tailwind `print:` utilities (same pattern as TeacherModulePrep); the Print
  * button calls window.print() on click — never automatically.
  */
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import { Printer, ChevronLeft } from "lucide-react";
 
 const ParentGuide = () => {
   const { t } = useTranslation();
-
-  useEffect(() => {
-    document.title = t("parentGuide.docTitle", {
-      defaultValue: "K–2 Facilitator Quick Start — Bright Boost",
-    });
-  }, [t]);
 
   const sections = [
     {

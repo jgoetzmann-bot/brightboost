@@ -83,7 +83,7 @@ describe("the public Bright Boost games", () => {
   it("plays the original three Tank Trek mazes at /try", () => {
     const apiCalls = watchApiCalls();
     cy.visit("/try");
-    cy.contains("button", "Start Mission").should("be.visible").click();
+    cy.contains("button:enabled", "Start Mission").click();
     cy.get(GAME_AREA).should("have.length", 1);
 
     LEVELS.forEach((program, index) => {
@@ -132,7 +132,7 @@ describe("the public Bright Boost games", () => {
   it("keeps the selected grade band when opening the full-screen demo", () => {
     const apiCalls = watchApiCalls();
     cy.visit("/");
-    cy.contains("button", "Grades 3–5").click();
+    cy.contains("button:enabled", "Grades 3–5").click();
     cy.contains("a", "Open in full screen").click();
     cy.location("search").should("eq", "?band=g3_5");
     cy.contains("button", "Start Mission").click();
@@ -152,7 +152,7 @@ describe("the public Bright Boost games", () => {
       },
     });
     cy.get(COVE_CANVAS).should("be.visible");
-    cy.contains("button", "Grades 3–5").click();
+    cy.contains("button:enabled", "Grades 3–5").click();
     cy.contains("button", "Start Mission").should("be.visible");
     cy.contains("Best").should("not.exist");
 

@@ -8,77 +8,38 @@
 // Honesty rule: only promise features that exist TODAY. In particular we do NOT
 // claim teachers can "assign modules" — that UI is a known gap.
 //
-// i18n NOTE: copy is intentionally hardcoded English to match the rest of the
-// landing/marketing surface (Index.tsx is not i18n'd). i18n for the whole
-// marketing surface is tracked as debt — see the PR.
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { ArrowLeft, Check } from "lucide-react";
 import GameBackground from "../components/GameBackground";
 import LanguageToggle from "../components/LanguageToggle";
 import { track } from "@/lib/analytics";
 
-type PlanCta = { label: string; to: string; cta: string };
-type PlanContent = {
-  title: string;
-  tagline: string;
-  bullets: string[];
-  primary: PlanCta;
-  secondary: PlanCta;
-};
-
-const PLAN_CONTENT: Record<string, PlanContent> = {
+const actions = {
   learner: {
-    title: "Bright Boost for Learners",
-    tagline:
-      "Hands-on STEM games you can jump into right now — no setup, no cost.",
-    bullets: [
-      "Play STEM games across AI, quantum, and biotech themes",
-      "Earn XP, level up an avatar, and track your own progress",
-      "Available in English and Spanish",
-      "Content for K-2 and grades 3-5",
-    ],
-    primary: { label: "Play a game now", to: "/try", cta: "try" },
-    secondary: { label: "Sign up free", to: "/signup", cta: "signup" },
+    primary: { to: "/try", cta: "try" },
+    secondary: { to: "/signup", cta: "signup" },
   },
   classroom: {
-    title: "Bright Boost for Classrooms",
-    tagline: "Free tools for teachers — set up a class in minutes.",
-    bullets: [
-      "Create a class and share one join code",
-      "Students sign in with an emoji and a secret number — no email needed",
-      "See each student's progress across the STEM games",
-      "English and Spanish, with K-2 and grades 3-5 content",
-    ],
-    primary: {
-      label: "Create your class — it's free",
-      to: "/teacher/signup",
-      cta: "teacher_signup",
-    },
-    secondary: { label: "See a student demo", to: "/try", cta: "try" },
+    primary: { to: "/teacher/signup", cta: "teacher_signup" },
+    secondary: { to: "/try", cta: "try" },
   },
   organization: {
-    title: "Bright Boost for Organizations",
-    tagline: "Free for schools, libraries, and community programs.",
-    bullets: [
-      "Bring multiple teachers and classrooms onto one platform",
-      "Bilingual access (English and Spanish) for diverse communities",
-      "Measurable student progress teachers can see",
-      "Always free — no per-seat cost",
-    ],
-    primary: {
-      label: "Get started — teacher sign up",
-      to: "/teacher/signup",
-      cta: "teacher_signup",
-    },
-    secondary: { label: "Contact us", to: "/feedback", cta: "contact" },
+    primary: { to: "/teacher/signup", cta: "teacher_signup" },
+    secondary: { to: "/feedback", cta: "contact" },
   },
 };
 
-export default function PlanDetail() {
-  const { plan } = useParams();
-  const key = (plan ?? "").toLowerCase();
-  const content = PLAN_CONTENT[key];
+export default function PlanDetail({ plan }: { plan?: string }) {
+  const params = useParams();
+  const { t } = useTranslation();
+  const key = (plan ?? params.plan ?? "").toLowerCase();
+  const content = Object.prototype.hasOwnProperty.call(actions, key)
+    ? actions[key as keyof typeof actions]
+    : undefined;
+  const prefix = `publicPlans.${key}`;
 
   useEffect(() => {
     if (content) track({ kind: "plan_page_viewed", plan: key });
@@ -98,28 +59,28 @@ export default function PlanDetail() {
             to="/"
             className="inline-flex items-center gap-1 text-sm font-semibold text-brightboost-navy hover:underline"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to home
+            <ArrowLeft className="h-4 w-4" /> {t("notFound.backToHome")}
           </Link>
 
           <div className="mt-4 rounded-[18px] border-2 border-[#46B1E6]/20 bg-white p-6 shadow-sm">
             <span className="inline-flex w-fit rounded-full bg-[#69D681]/25 px-3 py-1 text-xs font-bold text-brightboost-navy">
-              Always Free
+              {t("publicPlans.free")}
             </span>
             <h1 className="mt-3 text-2xl font-extrabold text-brightboost-navy">
-              {content.title}
+              {t(`${prefix}.title`)}
             </h1>
             <p className="mt-1 font-medium text-brightboost-navy/80">
-              {content.tagline}
+              {t(`${prefix}.tagline`)}
             </p>
 
             <ul className="mt-4 space-y-2">
-              {content.bullets.map((b) => (
+              {["b1", "b2", "b3", "b4"].map((b) => (
                 <li
                   key={b}
                   className="flex items-start gap-2 font-medium text-brightboost-navy/90"
                 >
                   <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#69D681]" />
-                  <span>{b}</span>
+                  <span>{t(`${prefix}.${b}`)}</span>
                 </li>
               ))}
             </ul>
@@ -136,7 +97,7 @@ export default function PlanDetail() {
                 }
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-brightboost-navy px-5 py-2.5 text-sm font-extrabold text-white hover:brightness-110"
               >
-                {content.primary.label} →
+                {t(`${prefix}.primary`)} →
               </Link>
               <Link
                 to={content.secondary.to}
@@ -149,7 +110,7 @@ export default function PlanDetail() {
                 }
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border-2 border-brightboost-navy px-5 py-2.5 text-sm font-extrabold text-brightboost-navy hover:bg-brightboost-navy/5"
               >
-                {content.secondary.label}
+                {t(`${prefix}.secondary`)}
               </Link>
             </div>
           </div>

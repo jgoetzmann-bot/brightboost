@@ -1,6 +1,6 @@
 // src/pages/PrivacyPolicy.tsx
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import GameBackground from "../components/GameBackground";
 import LanguageToggle from "../components/LanguageToggle";
@@ -15,30 +15,28 @@ const PrivacyPolicy: React.FC = () => {
         </div>
         <div className="game-card p-8 w-full max-w-2xl text-left">
           <h1 className="text-3xl font-bold text-brightboost-navy mb-2">
-            Privacy Policy
+            {t("landing.privacy")}
           </h1>
           <p className="text-sm text-brightboost-navy/60 mb-6">
-            Last updated: February 2026
+            {t("publicLegal.updated")}
           </p>
 
           <div className="space-y-6 text-sm leading-relaxed text-brightboost-navy">
             <section>
               <h2 className="text-lg font-semibold mb-2">
-                What Data We Collect
+                {t("publicLegal.dataTitle")}
               </h2>
-              <p>
-                We collect the following information when you use Bright Boost:
-              </p>
+              <p>{t("publicLegal.dataIntro")}</p>
               <ul className="list-disc list-inside mt-2 space-y-1">
-                <li>Name and email address (provided during registration)</li>
-                <li>Learning progress and activity scores</li>
-                <li>Classroom and enrollment information</li>
+                <li>{t("publicLegal.registration")}</li>
+                <li>{t("publicLegal.progress")}</li>
+                <li>{t("publicLegal.enrollment")}</li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold mb-2">
-                How We Use Your Data
+                {t("publicLegal.useTitle")}
               </h2>
               <p>{t("privacy.usage")}</p>
             </section>
@@ -57,47 +55,36 @@ const PrivacyPolicy: React.FC = () => {
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold mb-2">Data Retention</h2>
-              <p>
-                Data collected during the pilot program will be deleted at the
-                conclusion of the pilot unless you provide explicit consent to
-                continue using the platform and retain your data.
-              </p>
+              <h2 className="text-lg font-semibold mb-2">
+                {t("publicLegal.retentionTitle")}
+              </h2>
+              <p>{t("publicLegal.retention")}</p>
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold mb-2">COPPA Compliance</h2>
-              <p>
-                Bright Boost is committed to complying with the Children's
-                Online Privacy Protection Act (COPPA). For users under the age
-                of 13, parental or guardian consent is required before
-                collecting any personal information.
-              </p>
-              <p className="mt-2">
-                Under the COPPA school exception, schools may act as the agent
-                of the parent to provide consent for the collection of student
-                information for educational purposes. Teachers who register
-                students confirm they have obtained appropriate authorization.
-              </p>
+              <h2 className="text-lg font-semibold mb-2">
+                {t("publicLegal.coppaTitle")}
+              </h2>
+              <p>{t("publicLegal.coppa")}</p>
+              <p className="mt-2">{t("publicLegal.schools")}</p>
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold mb-2">Contact Us</h2>
-              <p>
-                If you have questions about this Privacy Policy or how your data
-                is handled, please contact us:
-              </p>
+              <h2 className="text-lg font-semibold mb-2">
+                {t("publicLegal.contactTitle")}
+              </h2>
+              <p>{t("publicLegal.contact")}</p>
               <p className="mt-2 font-medium">
                 Bright Bots Initiative
                 <br />
-                Email: nwalker@brightbotsint.com
+                {t("publicLegal.email")}: nwalker@brightbotsint.com
               </p>
             </section>
           </div>
 
           <div className="mt-8 text-center">
             <Link to="/" className="game-button inline-block">
-              Back to Home
+              {t("notFound.backToHome")}
             </Link>
           </div>
         </div>

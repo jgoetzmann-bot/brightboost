@@ -13,9 +13,12 @@ describe("public hero — rendered text stays inside its column", () => {
     for (const width of [...desktopWidths, 320, 375]) {
       it(`${language} at ${width}px`, () => {
         cy.viewport(width, 900);
-        cy.visit("/", {
+        cy.visit(language === "es" ? "/es/" : "/", {
           onBeforeLoad(win) {
-            win.localStorage.setItem("preferredLanguage", language);
+            win.localStorage.setItem(
+              "preferredLanguage",
+              language === "es" ? "en" : "es",
+            );
             win.localStorage.setItem("brightboost.reducedGameEffects", "true");
           },
         });

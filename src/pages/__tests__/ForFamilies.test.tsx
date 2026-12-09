@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * `/for-families` — the public family landing.
  *
@@ -44,6 +45,7 @@ describe("ForFamilies (public /for-families route)", () => {
   function renderPage(search = "") {
     return render(
       <MemoryRouter initialEntries={[`/for-families${search}`]}>
+        <DocumentHead />
         <ForFamilies />
       </MemoryRouter>,
     );

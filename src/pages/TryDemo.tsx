@@ -7,7 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import { Star } from "lucide-react";
 import {
@@ -32,10 +33,6 @@ import {
   QUBIT_COVE_DEMO_GAME,
   QUBIT_COVE_DEMO_ID,
 } from "@/components/home/featuredDemo";
-import {
-  usePublicPageMeta,
-  useRenderedLanguage,
-} from "@/components/home/publicEntry";
 
 const TankTrekGame = lazy(() => import("@/components/games/PublicTankTrek"));
 const QubitCoveGame = lazy(
@@ -60,16 +57,8 @@ export default function TryDemo() {
 
 function TrySession({ selection }: { selection: DemoSelection }) {
   const { t } = useTranslation();
-  const lang = useRenderedLanguage();
   const isCove = selection === QUBIT_COVE_DEMO_GAME;
   const gameId = isCove ? QUBIT_COVE_DEMO_ID : DEMO_GAME_ID;
-  usePublicPageMeta(
-    isCove
-      ? `${t("qubitCove.title", { lng: lang })} · Bright Boost`
-      : t("home.demo.metaTitle"),
-    t(isCove ? "qubitCove.goal" : "home.demo.metaDescription", { lng: lang }),
-    lang,
-  );
   const [finished, setFinished] = useState<GameResult | null>(null);
   // Remount key — bumping it restarts the game cleanly for "Play again".
   const [playKey, setPlayKey] = useState(0);

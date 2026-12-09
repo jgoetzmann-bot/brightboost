@@ -27,7 +27,6 @@ import PublicFooter from "@/components/home/PublicFooter";
 import {
   PUBLIC_ACTION_PRIMARY,
   PUBLIC_SKY_BAND,
-  usePublicPageMeta,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
@@ -53,12 +52,6 @@ export function resolveDonationUrl(raw: unknown): string | null {
 const Donate = () => {
   const { t } = useTranslation();
   const lang = useRenderedLanguage();
-
-  usePublicPageMeta(
-    t("donatePage.meta.title"),
-    t("donatePage.meta.description"),
-    lang,
-  );
 
   const donationUrl = resolveDonationUrl(import.meta.env.VITE_DONATION_URL);
 

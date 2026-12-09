@@ -9,6 +9,7 @@
  */
 import { useId, useRef, useState } from "react";
 import type { BuddyRecipe } from "./biomeBuddyModel";
+import { findPublicPage, publicHref } from "@/public/pages";
 import { buildShareUrl } from "./biomeBuddyShare";
 import { useBuddyLocale } from "./useBuddyLocale";
 
@@ -34,11 +35,12 @@ export default function ShareButton({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const statusId = useId();
 
-  const url = () =>
-    buildShareUrl(
-      typeof window !== "undefined" ? window.location.origin : "",
-      recipe,
+  const url = () => {
+    const language = findPublicPage(window.location.pathname)?.language ?? "en";
+    return (
+      window.location.origin + publicHref(buildShareUrl("", recipe), language)
     );
+  };
 
   const copy = async (link: string): Promise<boolean> => {
     try {

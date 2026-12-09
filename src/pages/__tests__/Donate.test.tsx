@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * `/donate` — the standalone support page.
  *
@@ -27,6 +28,7 @@ const trackMock = vi.mocked(track);
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/donate"]}>
+      <DocumentHead />
       <Donate />
     </MemoryRouter>,
   );

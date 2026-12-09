@@ -1647,7 +1647,10 @@
       "achFirstTry": "一次过关",
       "achCollector": "芯片收集者",
       "achMaster": "迷宫大师",
-      "achNoHints": "聪明计划家"
+      "achNoHints": "聪明计划家",
+      "keyboardInstructions": "用 Tab 键切换控件，用回车键或空格键添加指令。",
+      "pathInstructions": "选择前进、左转或右转来规划路线。",
+      "stepInstructions": "尽量少用几步。转弯不计步数。"
     },
     "quantumQuest": {
       "title": "量子探险",
@@ -2576,7 +2579,13 @@
       "intro": "幼儿园至八年级的学生账户由教师或家长创建。学生可以使用班级代码登录。"
     },
     "meta": {
-      "imageAlt": "Bright Boost mascot beside the words A world you build by learning."
+      "imageAlt": "Bright Boost mascot beside the words A world you build by learning.",
+      "title": "Bright Boost — A world you build by learning",
+      "description": "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family."
+    },
+    "demo": {
+      "metaTitle": "Try Bright Boost — free STEM game, no signup",
+      "metaDescription": "Play a free Bright Boost robot mission for K–2 or grades 3–5. No account needed."
     }
   },
   "privacy": {
@@ -2728,7 +2737,18 @@
   },
   "parents": {
     "stages": {
-      "afterExploration": "完成探索后开放"
+      "afterExploration": "完成探索后开放",
+      "masteryLabel": "第 3 组：精通"
+    },
+    "docTitle": "Bright Boost for Parents & Families",
+    "subtitle": "Bright Boost is a multilingual STEM learning platform for kids — built for classrooms, after-school programs, and home.",
+    "strands": {
+      "Biotech": "生物技术",
+      "Quantum": "量子技术",
+      "AI": "人工智能",
+      "AI + Biotech": "人工智能与生物技术",
+      "Quantum + AI": "量子技术与人工智能",
+      "Capstone": "综合项目"
     }
   },
   "masteryLab": {
@@ -2800,5 +2820,130 @@
         "mix": "0 和 1 的机会相同。少量测量中，两者出现的次数不一定一样。"
       }
     }
+  },
+  "publicTitles": {
+    "greatWork": "伟大工程 · Bright Boost",
+    "qubitCove": "量子比特湾 · Bright Boost",
+    "waterworks": "都江堰水利工坊 · Waterworks",
+    "sharedBuddy": "分享的 Biome Buddy",
+    "sharedBuddyDescription": "打开分享的 Buddy，了解它如何适应环境，并试着设计自己的伙伴。",
+    "biomeBuddy": "Biome Buddy 生境设计游戏",
+    "pathways": "关于 Bright Boost Pathways"
+  },
+  "publicAudience": {
+    "students": "Bright Boost 学生",
+    "organizations": "Bright Boost 合作机构",
+    "studentsDescription": "Bright Boost 学生入口。",
+    "organizationsDescription": "Bright Boost 机构入口。",
+    "placeholder": "此临时页面让主页上的相关链接保持可用。以后可在此补充内容。"
+  },
+  "publicPlans": {
+    "free": "永久免费",
+    "learner": {
+      "title": "面向学生的 Bright Boost",
+      "tagline": "立即体验动手实践的 STEM 游戏，无需设置，完全免费。",
+      "b1": "体验人工智能、量子和生物技术主题的 STEM 游戏",
+      "b2": "获得经验值，升级角色，跟踪自己的进度",
+      "b3": "支持英语和西班牙语",
+      "b4": "提供幼儿园至二年级及三至五年级的内容",
+      "primary": "立即开始游戏",
+      "secondary": "免费注册"
+    },
+    "classroom": {
+      "title": "面向课堂的 Bright Boost",
+      "tagline": "教师可免费使用这些工具，几分钟内即可创建班级。",
+      "b1": "创建班级并分享一个加入码",
+      "b2": "学生可通过表情符号和秘密数字登录，无需电子邮箱",
+      "b3": "查看每位学生在 STEM 游戏中的进度",
+      "b4": "提供英语和西班牙语内容，适合幼儿园至二年级及三至五年级",
+      "primary": "免费创建班级",
+      "secondary": "查看学生演示"
+    },
+    "organization": {
+      "title": "面向机构的 Bright Boost",
+      "tagline": "学校、图书馆和社区项目均可免费使用。",
+      "b1": "将多位教师和多个班级汇集到同一平台",
+      "b2": "为不同社区提供英语和西班牙语双语支持",
+      "b3": "教师可以查看和衡量学生的进度",
+      "b4": "永久免费，不按人数收费",
+      "primary": "注册教师账号，开始使用",
+      "secondary": "联系我们"
+    }
+  },
+  "publicLegal": {
+    "privacyDescription": "了解 Bright Boost 如何收集、使用及保存学生和班级数据。",
+    "termsDescription": "阅读 Bright Boost 关于教育用途、账号和平台内容的使用条款。",
+    "updated": "上次更新：2026 年 2 月",
+    "dataTitle": "我们收集哪些数据",
+    "dataIntro": "使用 Bright Boost 时，我们会收集以下信息：",
+    "registration": "姓名和电子邮箱地址（注册时提供）",
+    "progress": "学习进度及活动得分",
+    "enrollment": "班级和注册信息",
+    "useTitle": "我们如何使用你的数据",
+    "retentionTitle": "数据保留",
+    "retention": "试点期间收集的数据将在试点结束时删除，除非你明确同意继续使用平台并保留数据。",
+    "coppaTitle": "遵守 COPPA",
+    "coppa": "Bright Boost 致力于遵守《儿童在线隐私保护法》(COPPA)。收集未满 13 岁用户的任何个人信息前，须获得其家长或监护人的同意。",
+    "schools": "根据 COPPA 对学校的例外规定，学校可代表家长同意出于教育目的收集学生信息。为学生注册的教师确认已获得相应授权。",
+    "contactTitle": "联系我们",
+    "contact": "如对本隐私政策或数据处理方式有疑问，请联系我们：",
+    "email": "电子邮箱",
+    "educationTitle": "仅供教育用途",
+    "education": "Bright Boost 是专为学习设计的教育平台。所有功能、内容和活动均旨在支持课堂教学和培养学生技能。",
+    "accountTitle": "账号责任",
+    "account": "用户有责任保护自己的账号凭据。教师还负责管理自己的班级和已加入班级的学生。",
+    "sharing": "你同意不向他人分享登录凭据，也不允许他人未经授权访问你的账号。",
+    "ownershipTitle": "内容所有权",
+    "ownership": "平台上的所有内容，包括教育材料、活动和界面元素，均归 Bright Bots Initiative 所有。用户生成的数据，如进度记录和得分，归相应用户所有。",
+    "liabilityTitle": "责任限制",
+    "liability": "试点期间，Bright Boost 按“现状”提供。对于平台的可用性、准确性或对特定用途的适用性，我们不作任何明示或暗示的保证。使用平台的风险由你自行承担。"
+  },
+  "forTeachers": {
+    "meta": {
+      "title": "For Teachers — Bright Boost",
+      "description": "Bright Boost is free for classrooms. Create a class, share a join code, and try the public K-2 demo — no student e-mail addresses needed."
+    }
+  },
+  "forFamilies": {
+    "meta": {
+      "title": "For Families — Bright Boost",
+      "description": "Bright Boost is free for families. Join a class your child is already in, or create a home group — an adult always opens the door."
+    }
+  },
+  "feedbackPage": {
+    "meta": {
+      "title": "Feedback — Bright Boost",
+      "description": "Share what is working and what is not. This form is stored only in your browser."
+    }
+  },
+  "donatePage": {
+    "meta": {
+      "title": "Support Bright Boost — Bright Boost",
+      "description": "Giving is optional and never required to use Bright Boost. This page carries the one support link for adults."
+    }
+  },
+  "parentGuide": {
+    "docTitle": "K–2 Facilitator Quick Start — Bright Boost",
+    "subtitle": "For any adult alongside a young learner — parents, tutors, program leaders, and teachers."
+  },
+  "biomeBuddy": {
+    "shell": {
+      "title": "Biome Buddy"
+    },
+    "title": {
+      "intro": "Pick a home, build a Buddy from real animal parts, and see what it can do there."
+    },
+    "review": {
+      "title": "Biome Buddy Prototype",
+      "intro": "Build an organism for a biome, see how its adaptations change what it can do, and experiment with another design."
+    }
+  },
+  "tryDemo": {
+    "tagline": "无需注册就能体验 Bright Boost 游戏",
+    "resultsHeading": "你做到了！",
+    "bestStars": "你的最佳成绩：{{stars}}",
+    "playAgain": "再玩一次",
+    "teacherWhisper": "你是教师吗？",
+    "teacherWhisperCta": "在两分钟内创建班级"
   }
 }

@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { findPublicPage } from "./public/pages";
 import { initReactI18next } from "react-i18next";
 import enCommon from "./locales/en/common.json";
 import esCommon from "./locales/es/common.json";
@@ -26,13 +27,18 @@ function normalizeLocale(code: string): string {
   return lc;
 }
 
-let stored: string | null = null;
-try {
-  stored = localStorage.getItem(LANGUAGE_KEY);
-} catch {
-  /* Keep localization available when browser storage is denied. */
+export function preferredLanguage() {
+  try {
+    return normalizeLocale(localStorage.getItem(LANGUAGE_KEY) || "en");
+  } catch {
+    return "en";
+  }
 }
-const initialLang = stored ? normalizeLocale(stored) : "en";
+
+const initialLang =
+  (typeof window !== "undefined" &&
+    findPublicPage(window.location.pathname)?.language) ||
+  preferredLanguage();
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -110,16 +116,30 @@ if (initialLang === "vi" || initialLang === "zh-CN") {
   ensureLocaleLoaded(initialLang);
 }
 
-/** Change language, loading the bundle first if needed, then persist. */
-export async function changeLanguage(lng: string) {
+// A slow app-only locale must not override a public URL visited while its
+// dictionaries were downloading.
+let lastLanguageRequest = 0;
+
+export async function activateLanguage(lng: string) {
+  const request = ++lastLanguageRequest;
   const canonical = normalizeLocale(lng);
-  await ensureLocaleLoaded(canonical);
-  await i18n.changeLanguage(canonical);
+  if (!i18n.hasResourceBundle(canonical, "translation"))
+    await ensureLocaleLoaded(canonical);
+  if (request === lastLanguageRequest && i18n.language !== canonical)
+    await i18n.changeLanguage(canonical);
+}
+
+export function rememberLanguage(lng: string) {
   try {
-    localStorage.setItem(LANGUAGE_KEY, canonical);
+    localStorage.setItem(LANGUAGE_KEY, normalizeLocale(lng));
   } catch {
     /* Language changes still work for this page without persistence. */
   }
+}
+
+export async function changeLanguage(lng: string) {
+  rememberLanguage(lng);
+  await activateLanguage(lng);
 }
 
 export const SUPPORTED_LANGUAGES = [

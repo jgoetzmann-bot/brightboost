@@ -54,7 +54,9 @@ export default function Waterworks() {
         </span>
         <div className="ww-shell-title flex-1 min-w-0">
           <h1 className="text-xl font-black leading-tight tracking-wide">
-            都江堰水利工坊 · Waterworks
+            {t("publicTitles.waterworks", {
+              defaultValue: "都江堰水利工坊 · Waterworks",
+            })}
           </h1>
           <p className="text-xs font-bold text-[#7d6c52]">
             {t("waterworks.shell.credit", {

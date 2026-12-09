@@ -44,7 +44,16 @@ describe("privacy provider disclosure", () => {
           i18n.getResource(language, "translation", `privacy.analytics.${key}`),
         ).toBeTruthy();
       }
-      expect(screen.getByText("Last updated: February 2026")).toBeVisible();
+      expect(
+        screen.getByText(
+          {
+            en: "Last updated: February 2026",
+            es: "Última actualización: febrero de 2026",
+            vi: "Cập nhật lần cuối: tháng 2 năm 2026",
+            "zh-CN": "上次更新：2026 年 2 月",
+          }[language]!,
+        ),
+      ).toBeVisible();
       expect(
         screen.queryByText(/exclusively for educational progress tracking/),
       ).toBeNull();

@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import { RadioTower, Star } from "lucide-react";
 import type { GameResult } from "@/components/games/shared/GameShell";

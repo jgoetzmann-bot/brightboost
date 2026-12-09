@@ -1732,7 +1732,10 @@
       "achFirstTry": "Sửa đúng lần đầu",
       "achCollector": "Nhà sưu tập chip",
       "achMaster": "Bậc thầy mê cung",
-      "achNoHints": "Lập kế hoạch thông minh"
+      "achNoHints": "Lập kế hoạch thông minh",
+      "keyboardInstructions": "Dùng Tab để di chuyển qua các nút. Nhấn Enter hoặc phím cách để thêm lệnh.",
+      "pathInstructions": "Chọn Tiến lên, Rẽ trái hoặc Rẽ phải để tạo đường đi.",
+      "stepInstructions": "Cố gắng dùng ít bước hơn. Các lượt rẽ không tính là bước."
     },
     "quantumQuest": {
       "title": "Quantum Quest",
@@ -2478,7 +2481,13 @@
       "intro": "Giáo viên và gia đình tạo tài khoản cho học sinh từ mẫu giáo đến lớp 8. Học sinh có thể đăng nhập bằng mã lớp."
     },
     "meta": {
-      "imageAlt": "Bright Boost mascot beside the words A world you build by learning."
+      "imageAlt": "Bright Boost mascot beside the words A world you build by learning.",
+      "title": "Bright Boost — A world you build by learning",
+      "description": "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family."
+    },
+    "demo": {
+      "metaTitle": "Try Bright Boost — free STEM game, no signup",
+      "metaDescription": "Play a free Bright Boost robot mission for K–2 or grades 3–5. No account needed."
     }
   },
   "privacy": {
@@ -2630,7 +2639,18 @@
   },
   "parents": {
     "stages": {
-      "afterExploration": "Mở sau phần Khám phá"
+      "afterExploration": "Mở sau phần Khám phá",
+      "masteryLabel": "Bộ 3: Thành thạo"
+    },
+    "docTitle": "Bright Boost for Parents & Families",
+    "subtitle": "Bright Boost is a multilingual STEM learning platform for kids — built for classrooms, after-school programs, and home.",
+    "strands": {
+      "Biotech": "Công nghệ sinh học",
+      "Quantum": "Công nghệ lượng tử",
+      "AI": "AI",
+      "AI + Biotech": "AI và công nghệ sinh học",
+      "Quantum + AI": "Công nghệ lượng tử và AI",
+      "Capstone": "Dự án tổng kết"
     }
   },
   "masteryLab": {
@@ -2702,5 +2722,130 @@
         "mix": "0 và 1 có khả năng như nhau. Trong ít lần đo, số lần mỗi kết quả không nhất thiết bằng nhau."
       }
     }
+  },
+  "publicTitles": {
+    "greatWork": "Công trình lớn · Bright Boost",
+    "qubitCove": "Vịnh Qubit · Bright Boost",
+    "waterworks": "都江堰水利工坊 · Công trình thủy lợi",
+    "sharedBuddy": "Một Biome Buddy được chia sẻ",
+    "sharedBuddyDescription": "Mở một Buddy được chia sẻ để khám phá các đặc điểm thích nghi và thử thiết kế của em.",
+    "biomeBuddy": "Biome Buddy: thiết kế theo môi trường sống",
+    "pathways": "Giới thiệu Bright Boost Pathways"
+  },
+  "publicAudience": {
+    "students": "Học sinh tại Bright Boost",
+    "organizations": "Các tổ chức tại Bright Boost",
+    "studentsDescription": "Trang dành cho học sinh của Bright Boost.",
+    "organizationsDescription": "Trang dành cho các tổ chức của Bright Boost.",
+    "placeholder": "Trang tạm thời này giữ cho các liên kết từ trang chủ hoạt động. Nội dung có thể được bổ sung sau."
+  },
+  "publicPlans": {
+    "free": "Luôn miễn phí",
+    "learner": {
+      "title": "Bright Boost dành cho người học",
+      "tagline": "Các trò chơi STEM thực hành, có thể chơi ngay, miễn phí và không cần thiết lập.",
+      "b1": "Chơi các trò STEM về AI, lượng tử và công nghệ sinh học",
+      "b2": "Nhận điểm kinh nghiệm, nâng cấp nhân vật và theo dõi tiến bộ",
+      "b3": "Có tiếng Anh và tiếng Tây Ban Nha",
+      "b4": "Nội dung từ mẫu giáo đến lớp 2 và từ lớp 3 đến lớp 5",
+      "primary": "Chơi ngay",
+      "secondary": "Đăng ký miễn phí"
+    },
+    "classroom": {
+      "title": "Bright Boost dành cho lớp học",
+      "tagline": "Công cụ miễn phí giúp giáo viên tạo lớp chỉ trong vài phút.",
+      "b1": "Tạo lớp và chia sẻ một mã tham gia",
+      "b2": "Học sinh đăng nhập bằng biểu tượng cảm xúc và mã số bí mật, không cần email",
+      "b3": "Xem tiến bộ của từng học sinh trong các trò STEM",
+      "b4": "Có tiếng Anh và tiếng Tây Ban Nha, cho mẫu giáo đến lớp 2 và lớp 3 đến lớp 5",
+      "primary": "Tạo lớp miễn phí",
+      "secondary": "Xem bản chơi thử dành cho học sinh"
+    },
+    "organization": {
+      "title": "Bright Boost dành cho các tổ chức",
+      "tagline": "Miễn phí cho trường học, thư viện và các chương trình cộng đồng.",
+      "b1": "Kết nối nhiều giáo viên và lớp học trên cùng một nền tảng",
+      "b2": "Hỗ trợ song ngữ Anh và Tây Ban Nha cho các cộng đồng đa dạng",
+      "b3": "Giáo viên có thể xem và đo lường tiến bộ của học sinh",
+      "b4": "Luôn miễn phí, không thu phí theo người dùng",
+      "primary": "Bắt đầu bằng tài khoản giáo viên",
+      "secondary": "Liên hệ"
+    }
+  },
+  "publicLegal": {
+    "privacyDescription": "Tìm hiểu cách Bright Boost thu thập, sử dụng và lưu giữ dữ liệu học sinh và lớp học.",
+    "termsDescription": "Đọc điều khoản của Bright Boost về việc sử dụng cho giáo dục, tài khoản và nội dung.",
+    "updated": "Cập nhật lần cuối: tháng 2 năm 2026",
+    "dataTitle": "Dữ liệu chúng tôi thu thập",
+    "dataIntro": "Chúng tôi thu thập các thông tin sau khi bạn sử dụng Bright Boost:",
+    "registration": "Họ tên và địa chỉ email (cung cấp khi đăng ký)",
+    "progress": "Tiến độ học tập và điểm hoạt động",
+    "enrollment": "Thông tin lớp học và ghi danh",
+    "useTitle": "Cách chúng tôi sử dụng dữ liệu của bạn",
+    "retentionTitle": "Lưu giữ dữ liệu",
+    "retention": "Dữ liệu thu thập trong chương trình thí điểm sẽ được xóa khi chương trình kết thúc, trừ khi bạn đồng ý rõ ràng tiếp tục sử dụng nền tảng và lưu giữ dữ liệu.",
+    "coppaTitle": "Tuân thủ COPPA",
+    "coppa": "Bright Boost cam kết tuân thủ Đạo luật Bảo vệ Quyền riêng tư Trực tuyến của Trẻ em (COPPA). Với người dùng dưới 13 tuổi, phải có sự đồng ý của cha mẹ hoặc người giám hộ trước khi thu thập thông tin cá nhân.",
+    "schools": "Theo ngoại lệ của COPPA dành cho trường học, nhà trường có thể thay mặt cha mẹ đồng ý cho thu thập thông tin học sinh vì mục đích giáo dục. Giáo viên đăng ký cho học sinh xác nhận đã có sự cho phép thích hợp.",
+    "contactTitle": "Liên hệ",
+    "contact": "Nếu bạn có thắc mắc về chính sách quyền riêng tư này hoặc cách xử lý dữ liệu, hãy liên hệ với chúng tôi:",
+    "email": "Email",
+    "educationTitle": "Chỉ dùng cho mục đích giáo dục",
+    "education": "Bright Boost là nền tảng giáo dục chỉ dành cho học tập. Mọi tính năng, nội dung và hoạt động đều nhằm hỗ trợ giảng dạy trên lớp và phát triển kỹ năng của học sinh.",
+    "accountTitle": "Trách nhiệm đối với tài khoản",
+    "account": "Người dùng chịu trách nhiệm bảo mật thông tin đăng nhập. Giáo viên còn chịu trách nhiệm quản lý lớp và các học sinh đã ghi danh.",
+    "sharing": "Bạn đồng ý không chia sẻ thông tin đăng nhập với người khác hoặc cho phép truy cập trái phép tài khoản.",
+    "ownershipTitle": "Quyền sở hữu nội dung",
+    "ownership": "Toàn bộ nội dung nền tảng, bao gồm học liệu, hoạt động và các thành phần giao diện, thuộc sở hữu của Bright Bots Initiative. Dữ liệu do người dùng tạo, như tiến độ và điểm số, thuộc về người dùng tương ứng.",
+    "liabilityTitle": "Giới hạn trách nhiệm",
+    "liability": "Bright Boost được cung cấp theo hiện trạng trong suốt chương trình thí điểm. Chúng tôi không đưa ra bảo đảm nào, dù rõ ràng hay ngụ ý, về tính khả dụng, độ chính xác hoặc sự phù hợp của nền tảng cho bất kỳ mục đích cụ thể nào. Bạn tự chịu rủi ro khi sử dụng nền tảng."
+  },
+  "forTeachers": {
+    "meta": {
+      "title": "For Teachers — Bright Boost",
+      "description": "Bright Boost is free for classrooms. Create a class, share a join code, and try the public K-2 demo — no student e-mail addresses needed."
+    }
+  },
+  "forFamilies": {
+    "meta": {
+      "title": "For Families — Bright Boost",
+      "description": "Bright Boost is free for families. Join a class your child is already in, or create a home group — an adult always opens the door."
+    }
+  },
+  "feedbackPage": {
+    "meta": {
+      "title": "Feedback — Bright Boost",
+      "description": "Share what is working and what is not. This form is stored only in your browser."
+    }
+  },
+  "donatePage": {
+    "meta": {
+      "title": "Support Bright Boost — Bright Boost",
+      "description": "Giving is optional and never required to use Bright Boost. This page carries the one support link for adults."
+    }
+  },
+  "parentGuide": {
+    "docTitle": "K–2 Facilitator Quick Start — Bright Boost",
+    "subtitle": "For any adult alongside a young learner — parents, tutors, program leaders, and teachers."
+  },
+  "biomeBuddy": {
+    "shell": {
+      "title": "Biome Buddy"
+    },
+    "title": {
+      "intro": "Pick a home, build a Buddy from real animal parts, and see what it can do there."
+    },
+    "review": {
+      "title": "Biome Buddy Prototype",
+      "intro": "Build an organism for a biome, see how its adaptations change what it can do, and experiment with another design."
+    }
+  },
+  "tryDemo": {
+    "tagline": "Trò chơi Bright Boost không cần đăng ký",
+    "resultsHeading": "Em làm được rồi!",
+    "bestStars": "Thành tích tốt nhất: {{stars}}",
+    "playAgain": "Chơi lại",
+    "teacherWhisper": "Bạn là giáo viên?",
+    "teacherWhisperCta": "Tạo lớp trong chưa đầy 2 phút"
   }
 }

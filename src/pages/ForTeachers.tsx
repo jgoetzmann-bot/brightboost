@@ -15,7 +15,8 @@
  * `teacher.getStarted.*` strings, so the page cannot promise a flow that
  * differs from the one a teacher actually meets.
  */
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import PublicHeader from "@/components/home/PublicHeader";
 import PublicFooter from "@/components/home/PublicFooter";
@@ -24,7 +25,6 @@ import {
   PUBLIC_ACTION_QUIET,
   PUBLIC_ACTION_SECONDARY,
   PUBLIC_SKY_BAND,
-  usePublicPageMeta,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
@@ -38,12 +38,6 @@ const ForTeachers = () => {
   /** Exact literal match. Anything else — including `?source=` — is a direct
    *  entry, and the value itself never reaches the DOM. */
   const fromNonprofit = searchParams.get("source") === "nonprofit";
-
-  usePublicPageMeta(
-    t("forTeachers.meta.title"),
-    t("forTeachers.meta.description"),
-    lang,
-  );
 
   const steps = [
     t("teacher.getStarted.step1"),

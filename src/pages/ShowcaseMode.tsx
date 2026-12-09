@@ -1,7 +1,7 @@
 // src/pages/ShowcaseMode.tsx
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
@@ -36,9 +36,13 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showTakeHome, setShowTakeHome] = useState(false);
-  const [classCode] = useState(
-    () => localStorage.getItem("bb_last_showcase_code") || "STARS1",
-  );
+  const [classCode] = useState(() => {
+    try {
+      return localStorage.getItem("bb_last_showcase_code") || "STARS1";
+    } catch {
+      return "STARS1";
+    }
+  });
 
   // Keyboard navigation
   useEffect(() => {
@@ -101,7 +105,9 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
             <div className="bg-white/[0.07] backdrop-blur-sm border border-white/10 rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Eye className="w-5 h-5 text-blue-300" />
-                <h2 className="text-base font-bold">{t("showcase.preWhatTitle")}</h2>
+                <h2 className="text-base font-bold">
+                  {t("showcase.preWhatTitle")}
+                </h2>
               </div>
               <ul className="space-y-2 text-sm text-blue-100/80">
                 <li className="flex items-start gap-2">
@@ -123,7 +129,9 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
             <div className="bg-white/[0.07] backdrop-blur-sm border border-white/10 rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Heart className="w-5 h-5 text-purple-300" />
-                <h2 className="text-base font-bold">{t("showcase.preWhyTitle")}</h2>
+                <h2 className="text-base font-bold">
+                  {t("showcase.preWhyTitle")}
+                </h2>
               </div>
               <ul className="space-y-2 text-sm text-blue-100/80">
                 <li className="flex items-start gap-2">
@@ -166,9 +174,7 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
               <Globe className="w-3 h-3" />
               {t("showcase.preKeyboard")}
             </p>
-            <p className="text-xs text-white/30">
-              {t("showcase.prePowered")}
-            </p>
+            <p className="text-xs text-white/30">{t("showcase.prePowered")}</p>
           </div>
         </div>
 
@@ -185,7 +191,10 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
   // ─── Fullscreen showcase ───────────────────────────────────────────
   const slides = [
     // Slide 1: Welcome
-    <div key="s1" className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white px-8">
+    <div
+      key="s1"
+      className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white px-8"
+    >
       <motion.h1
         initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -220,7 +229,10 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
     </div>,
 
     // Slide 2: What We Learned
-    <div key="s2" className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 text-white px-8">
+    <div
+      key="s2"
+      className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 text-white px-8"
+    >
       <motion.h1
         initial={{ x: -50, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
@@ -257,7 +269,10 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
     </div>,
 
     // Slide 3: Student Achievements
-    <div key="s3" className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-purple-900 via-violet-900 to-fuchsia-900 text-white px-8">
+    <div
+      key="s3"
+      className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-purple-900 via-violet-900 to-fuchsia-900 text-white px-8"
+    >
       <motion.h1
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -283,7 +298,10 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
     </div>,
 
     // Slide 4: Live Demo
-    <div key="s4" className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-orange-900 via-red-900 to-rose-900 text-white px-8">
+    <div
+      key="s4"
+      className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-orange-900 via-red-900 to-rose-900 text-white px-8"
+    >
       <motion.h1
         initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -318,7 +336,10 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
     </div>,
 
     // Slide 5: Family Activities
-    <div key="s5" className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-cyan-900 via-blue-900 to-indigo-900 text-white px-8">
+    <div
+      key="s5"
+      className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-cyan-900 via-blue-900 to-indigo-900 text-white px-8"
+    >
       <motion.h1
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -349,16 +370,17 @@ export default function ShowcaseMode({ isPublic = false }: ShowcaseModeProps) {
             className="bg-white/10 rounded-xl p-5 flex items-start gap-3"
           >
             <span className="text-3xl">{item.emoji}</span>
-            <p className="text-sm md:text-base">
-              {t(`showcase.${item.key}`)}
-            </p>
+            <p className="text-sm md:text-base">{t(`showcase.${item.key}`)}</p>
           </motion.div>
         ))}
       </div>
     </div>,
 
     // Slide 6: Thank You
-    <div key="s6" className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-yellow-800 via-amber-900 to-orange-900 text-white px-8">
+    <div
+      key="s6"
+      className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-yellow-800 via-amber-900 to-orange-900 text-white px-8"
+    >
       <motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}

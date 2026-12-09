@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { changeLanguage, SUPPORTED_LANGUAGES } from "@/i18n";
+import { useLanguageChange } from "@/public/language";
+import { SUPPORTED_LANGUAGES } from "@/i18n";
 
 type LanguageToggleProps = {
   variant?: "light" | "dark" | "public";
@@ -16,6 +17,7 @@ const LanguageToggle = ({
   languages,
   renderedLanguage,
 }: LanguageToggleProps) => {
+  const changeLanguage = useLanguageChange();
   const { i18n, t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [, setTick] = useState(0);

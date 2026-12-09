@@ -73,12 +73,10 @@ export function TankTrekBriefing({
     ),
 
     controlInstructions: {
-      keyboard: [
-        "Use Tab to move through controls. Use Enter or Space to add commands.",
-      ],
+      keyboard: [t("games.tankTrek.keyboardInstructions")],
       buttons: [
-        "Choose Forward, Turn Left, or Turn Right to build a path.",
-        "Use fewer steps when possible — turns are free.",
+        t("games.tankTrek.pathInstructions"),
+        t("games.tankTrek.stepInstructions"),
       ],
     },
   };

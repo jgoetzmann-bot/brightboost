@@ -27,7 +27,6 @@ import PublicFooter from "@/components/home/PublicFooter";
 import {
   PUBLIC_ACTION_PRIMARY,
   PUBLIC_SKY_BAND,
-  usePublicPageMeta,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
@@ -50,12 +49,6 @@ const FeedbackPage = () => {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
-
-  usePublicPageMeta(
-    t("feedbackPage.meta.title"),
-    t("feedbackPage.meta.description"),
-    lang,
-  );
 
   const submitFeedback = (event: FormEvent) => {
     event.preventDefault();

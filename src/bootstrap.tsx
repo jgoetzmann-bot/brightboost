@@ -24,7 +24,7 @@ export function bootstrap(
     recover();
   };
   window.addEventListener("vite:preloadError", onPreloadError);
-  root.render(<LoadingScreen />);
+  if (!element.hasChildNodes()) root.render(<LoadingScreen />);
   // A slow import may still succeed. Only a rejected or stale import is terminal.
   const timeout = setTimeout(() => {
     if (!disposed && !failed) root.render(<RecoveryScreen reason="slow" />);

@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * `/` — the homepage.
  *
@@ -15,8 +16,7 @@
  * `src/components/home/__tests__/PublicDemo.test.tsx`.
  */
 import * as React from "react";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { staticPublicDocument } from "@/test/staticPublicDocument";
 import {
   act,
   cleanup,
@@ -127,6 +127,7 @@ describe("Index (public / route)", () => {
   function renderPage(entry = "/") {
     return render(
       <MemoryRouter initialEntries={[entry]}>
+        <DocumentHead />
         <Index />
       </MemoryRouter>,
     );
@@ -136,6 +137,7 @@ describe("Index (public / route)", () => {
   function renderRouted(entry = "/") {
     return render(
       <MemoryRouter initialEntries={[entry]}>
+        <DocumentHead />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/donate" element={<div>donate page</div>} />
@@ -512,14 +514,7 @@ describe("Index (public / route)", () => {
     let previousHead: string;
     beforeEach(() => {
       previousHead = document.head.innerHTML;
-      const html = readFileSync(
-        path.resolve(__dirname, "../../../index.html"),
-        "utf8",
-      );
-      document.head.innerHTML = new DOMParser().parseFromString(
-        html,
-        "text/html",
-      ).head.innerHTML;
+      document.head.innerHTML = staticPublicDocument().head.innerHTML;
     });
     afterEach(() => {
       cleanup();
@@ -579,6 +574,7 @@ describe("Index (public / route)", () => {
       expect(data.parentOrganization).toEqual({
         "@type": "Organization",
         name: "Bright Bots Initiative",
+        nonprofitStatus: "Nonprofit501c3",
       });
       // The product origin is not the nonprofit's address, and no rating,
       // outcome or grade-level claim rides along.
@@ -587,7 +583,7 @@ describe("Index (public / route)", () => {
       expect(JSON.stringify(data)).not.toContain("aggregateRating");
 
       unmount();
-      expect(document.getElementById("bb-home-schema")).toBeNull();
+      expect(document.querySelectorAll("#bb-home-schema")).toHaveLength(1);
     });
   });
 

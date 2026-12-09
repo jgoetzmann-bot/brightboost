@@ -12,7 +12,8 @@
  *   Build a new Buddy   → /biome-buddy?new=1
  */
 import { useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { BiomeBuddyShell } from "./BiomeBuddy";
 import BiomeScene from "@/components/biomeBuddy/BiomeScene";
 import BuddySprite from "@/components/biomeBuddy/BuddySprite";

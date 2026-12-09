@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * /parents public page — renders for a fully anonymous visitor with no
  * AuthProvider and no fetch activity, and presents the curriculum honestly:
@@ -33,6 +34,7 @@ describe("Parents (public /parents route)", () => {
   function renderPage() {
     return render(
       <MemoryRouter initialEntries={["/parents"]}>
+        <DocumentHead />
         <Parents />
       </MemoryRouter>,
     );

@@ -1,3 +1,4 @@
+import "@/i18n";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { vi } from "vitest";
@@ -6,7 +7,9 @@ import PlanDetail from "../PlanDetail";
 const track = vi.fn();
 vi.mock("@/lib/analytics", () => ({ track: (e: unknown) => track(e) }));
 vi.mock("../../components/GameBackground", () => ({
-  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  default: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 vi.mock("../../components/LanguageToggle", () => ({ default: () => null }));
 

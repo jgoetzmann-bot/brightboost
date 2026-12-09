@@ -26,7 +26,7 @@
  * Sign in only. `/signup` still resolves and the role pages still carry their
  * own account actions; the header does not duplicate them.
  */
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
 import LanguageToggle from "@/components/LanguageToggle";
 

@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * `/for-teachers` — the public teacher landing.
  *
@@ -52,6 +53,7 @@ describe("ForTeachers (public /for-teachers route)", () => {
   function renderPage(search = "") {
     return render(
       <MemoryRouter initialEntries={[`/for-teachers${search}`]}>
+        <DocumentHead />
         <ForTeachers />
       </MemoryRouter>,
     );

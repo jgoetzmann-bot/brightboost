@@ -8,6 +8,10 @@ import {
   Outlet,
   useLocation,
 } from "react-router-dom";
+import { publicRoutes } from "./public/routes";
+export { preloadPublicRoute } from "./public/routes";
+import { PublicLocale } from "./public/PublicLocale";
+import DocumentHead from "./public/DocumentHead";
 import { AuthProvider } from "./contexts/AuthContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LoadingScreen } from "./components/RecoveryScreen";
@@ -28,12 +32,6 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 import ProtectedRoute from "./components/ProtectedRoute";
 const LoginSelection = lazy(() => import("./pages/LoginSelection"));
 const SignupSelection = lazy(() => import("./pages/SignupSelection"));
-const Index = lazy(() => import("./pages/Index"));
-const ForTeachers = lazy(() => import("./pages/ForTeachers"));
-const ForFamilies = lazy(() => import("./pages/ForFamilies"));
-const Donate = lazy(() => import("./pages/Donate"));
-const FeedbackPage = lazy(() => import("./pages/FeedbackPage"));
-const AudiencePlaceholder = lazy(() => import("./pages/AudiencePlaceholder"));
 const Modules = lazy(() => import("./pages/Modules"));
 const ModuleDetail = lazy(() => import("./pages/ModuleDetail"));
 const Avatar = lazy(() => import("./pages/Avatar"));
@@ -58,8 +56,6 @@ const TeacherSettings = lazy(() => import("./pages/TeacherSettings"));
 const TeacherStudentRoster = lazy(() => import("./pages/TeacherStudentRoster"));
 const JoinClass = lazy(() => import("./pages/JoinClass"));
 const StudentClasses = lazy(() => import("./pages/StudentClasses"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const TeacherModulePrep = lazy(() => import("./pages/TeacherModulePrep"));
 const TeacherResources = lazy(() => import("./pages/TeacherResources"));
 const TeacherPDHub = lazy(() => import("./pages/TeacherPDHub"));
@@ -71,18 +67,6 @@ const StudentClassLogin = lazy(() => import("./pages/StudentClassLogin"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const HomeAccessAccept = lazy(() => import("./pages/HomeAccessAccept"));
-const ForReviewers = lazy(() => import("./pages/ForReviewers"));
-const TryDemo = lazy(() => import("./pages/TryDemo"));
-const GreatWorkDemo = lazy(() => import("./pages/GreatWorkDemo"));
-const Waterworks = lazy(() => import("./pages/Waterworks"));
-// Biome Buddy prototype: unlisted routes, lazy so its content tables never
-// ride in the main chunk.
-const BiomeBuddy = lazy(() => import("./pages/BiomeBuddy"));
-const BiomeBuddyShare = lazy(() => import("./pages/BiomeBuddyShare"));
-const BiomeBuddyReview = lazy(() => import("./pages/BiomeBuddyReview"));
-const PlanDetail = lazy(() => import("./pages/PlanDetail"));
-const Parents = lazy(() => import("./pages/Parents"));
-const ParentGuide = lazy(() => import("./pages/ParentGuide"));
 const StudentBenchmark = lazy(() => import("./pages/StudentBenchmark"));
 const StudentSettings = lazy(() => import("./pages/StudentSettings"));
 const ExperimentDashboard = lazy(
@@ -128,7 +112,6 @@ const PathwaysProfile = lazy(
   () => import("./components/pathways/PathwaysProfile"),
 );
 const JoinCohort = lazy(() => import("./components/pathways/JoinCohort"));
-const PathwaysAbout = lazy(() => import("./components/pathways/PathwaysAbout"));
 const ProgramOverviewPage = lazy(
   () => import("./components/pathways/facilitator/ProgramOverview"),
 );
@@ -194,15 +177,26 @@ function RouteContent({ children }: { children: ReactNode }) {
   );
 }
 
-function App() {
+function SiteRouter({ children }: { children: ReactNode }) {
   return (
     <Router>
+      <PublicLocale>
+        <DocumentHead />
+        {children}
+      </PublicLocale>
+    </Router>
+  );
+}
+
+function App() {
+  return (
+    <SiteRouter>
       <AuthProvider>
         <TooltipProvider>
           <div className="app">
             <RouteContent>
               {/* Public routes */}
-              <Route path="/" element={<Index />} />
+              {publicRoutes()}
               <Route path="/teacher-login" element={<TeacherLogin />} />
               <Route path="/student-login" element={<LoginSelection />} />
               <Route path="/class-login" element={<StudentClassLogin />} />
@@ -229,46 +223,6 @@ function App() {
                 path="/home-access/accept"
                 element={<HomeAccessAccept />}
               />
-              <Route path="/showcase" element={<ShowcaseMode isPublic />} />
-              {/* Public zero-signup playable demo — the homepage growth
-                  lever from docs/audits/k8-engagement-audit.md Part 3.
-                  Must stay outside any auth-gated layout. */}
-              <Route path="/try" element={<TryDemo />} />
-              <Route path="/try/great-work" element={<GreatWorkDemo />} />
-              {/* 都江堰水利工坊 · Waterworks — standalone showcase. Public, no
-                  auth, deliberately linked from NOTHING (direct URL only);
-                  device-local persistence, zero backend. Placement (#676)
-                  decided later. See docs/games/waterworks-design.md. */}
-              <Route path="/waterworks" element={<Waterworks />} />
-              {/* Biome Buddy — reviewable prototype (docs/games/biome-buddy-design.md).
-                  Public, no auth, linked from NOTHING; device-local persistence,
-                  zero backend. /share renders a recipe carried in the URL
-                  fragment; /review is the reviewer intro. Unlisted is not
-                  authentication. */}
-              <Route
-                path="/biome-buddy"
-                element={
-                  <Suspense fallback={<LoadingScreen />}>
-                    <BiomeBuddy />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/biome-buddy/share"
-                element={
-                  <Suspense fallback={<LoadingScreen />}>
-                    <BiomeBuddyShare />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/biome-buddy/review"
-                element={
-                  <Suspense fallback={<LoadingScreen />}>
-                    <BiomeBuddyReview />
-                  </Suspense>
-                }
-              />
               {import.meta.env.DEV && (
                 <Route
                   path="/dev/echo-spike"
@@ -289,30 +243,7 @@ function App() {
                   }
                 />
               )}
-              <Route path="/for-reviewers" element={<ForReviewers />} />
-              <Route path="/for-teachers" element={<ForTeachers />} />
-              <Route path="/for-families" element={<ForFamilies />} />
-              {/* Free Access Plans detail pages — reached from the homepage
-                  "Learn more" buttons. Public, persona-routed CTAs. */}
-              <Route path="/plans/:plan" element={<PlanDetail />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/terms" element={<TermsOfService />} />
-              <Route path="/feedback" element={<FeedbackPage />} />
-              <Route path="/donate" element={<Donate />} />
-              <Route
-                path="/students"
-                element={<AudiencePlaceholder audience="Students" />}
-              />
               <Route path="/teachers" element={<TeachersRedirect />} />
-              <Route path="/parents" element={<Parents />} />
-              {/* Public print-friendly K-2 facilitator guide — linked from
-                  /parents and Teacher Resources (single source, no copies). */}
-              <Route path="/parents/guide" element={<ParentGuide />} />
-              <Route
-                path="/organizations"
-                element={<AudiencePlaceholder audience="Organizations" />}
-              />
-
               {/* Protected Teacher routes (nested) */}
               <Route
                 path="/teacher"
@@ -410,9 +341,6 @@ function App() {
                   </ProtectedRoute>
                 }
               />
-
-              {/* Pathways: public landing page */}
-              <Route path="/pathways/about" element={<PathwaysAbout />} />
 
               {/* Pathways: Cyber Skills 101 welcome flow — rendered OUTSIDE
                   PathwaysLayout so it has its own minimal chrome. Each step
@@ -534,7 +462,7 @@ function App() {
           </div>
         </TooltipProvider>
       </AuthProvider>
-    </Router>
+    </SiteRouter>
   );
 }
 

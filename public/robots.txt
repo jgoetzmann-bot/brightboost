@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /qubitgame/
+
+Sitemap: https://brightboost.org/sitemap.xml

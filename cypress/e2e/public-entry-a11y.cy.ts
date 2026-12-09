@@ -264,7 +264,8 @@ describe("public entry — legacy compatibility", () => {
     });
     cy.location("pathname").should("eq", "/");
     cy.get("#hero-heading").should("be.visible");
-    cy.window().then((win) => {
+    // The heading is already readable while the client consumes the handoff.
+    cy.window().should((win) => {
       expect(win.sessionStorage.getItem("bb-home-scroll")).to.equal(null);
     });
   });
