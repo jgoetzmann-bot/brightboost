@@ -1106,3 +1106,14 @@ model Creation {
   // Author's own list
   @@index([authorId])
 }
+
+// A campaign gift's confirmed USD principal and cumulative successful refunds.
+model DonationReceipt {
+  campaignId    String   @db.VarChar(128)
+  paymentId     String   @db.VarChar(128)
+  paidCents     Int
+  refundedCents Int      @default(0)
+  paidAt        DateTime @db.Timestamptz(3)
+
+  @@id([campaignId, paymentId])
+}

@@ -1,4 +1,4 @@
-> **Canonical for:** deployment. Last verified against code: 2026-09-01; seed wipe guard 2026-10-27; HTTP shutdown 2026-12-02.
+> **Canonical for:** deployment. Last verified against code: 2026-09-01; seed wipe guard 2026-10-27; HTTP shutdown 2026-12-02. Donation campaign verified 2026-12-07.
 
 # BrightBoost Deployment Guide
 
@@ -84,6 +84,29 @@ Prerequisites: accounts on [Railway](https://railway.app) and [Supabase](https:/
    - `VITE_API_BASE`: `/api` (default) — same-origin API calls. Nginx (`docs/nginx.conf`) proxies `/api/` → `${BACKEND_URL}/api/`.
    - `BACKEND_URL`: deployed Railway backend URL (no trailing slash).
    - `VITE_*` vars are inlined at build time — they must be present when the image builds.
+
+### Donation campaign
+
+The public Support page at `/donate` starts at $2,023 toward the $3,000 goal. Set `DONATION_CHECKOUT_URL` on the backend to the nonprofit’s verified public HTTPS checkout. The frontend build also accepts `VITE_DONATION_URL` as an outage fallback. Use the same destination for both. Until checkout is configured, the page offers the nonprofit’s donor inquiry address, `info@brightbotsint.org`.
+
+To count new gifts, connect the payment platform’s successful payment and refund notifications to a private server-side workflow. Configure the backend and the workflow with the following values.
+
+| Backend setting        | Value                                                                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DONATION_CAMPAIGN_ID` | The provider’s identifier for this specific campaign or payment link. Filter incoming payments to this campaign before forwarding them.                                                        |
+| `DONATION_SYNC_START`  | The ISO 8601 instant at which new gifts start counting, including a timezone. The $2,023 opening balance covers gifts before that instant. Keep the cutoff fixed when retrying or backfilling. |
+| `DONATION_SYNC_TOKEN`  | A dedicated random secret of at least 32 characters, shared only with the sending workflow.                                                                                                    |
+
+Have the workflow authenticate the provider notification and look up the settled payment when needed. POST the following fields to `/api/donations/receipts` as JSON with `Authorization: Bearer <DONATION_SYNC_TOKEN>`.
+
+| Field                        | Source                                                                                                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `campaignId`, `paymentId`    | The campaign and the original payment’s stable ID. Reuse the payment ID for every refund and retry.                                                                  |
+| `paidAt`                     | The original successful payment timestamp, including its timezone.                                                                                                   |
+| `live`, `status`, `currency` | Forward only live, successfully paid USD gifts as `true`, `"paid"`, `"USD"`. A refund notification still references that original paid gift.                         |
+| `paidCents`, `refundedCents` | Original gift principal in integer cents, excluding platform tips, and the cumulative amount successfully refunded on that gift. A new gift has zero refunded cents. |
+
+The backend acknowledges deliveries with HTTP 204. It checks the campaign and cutoff, deduplicates each payment and preserves the highest confirmed cumulative refund across out-of-order deliveries. A 409 indicates the original payment amount or timestamp conflicts with the stored receipt. Retry transient failures and reconcile missed deliveries with the same payment IDs. The public `GET /api/donations/progress` returns only the checkout URL and net additional cents. The open page refreshes once a minute and on return to the tab.
 
 ### Database initialization (production)
 

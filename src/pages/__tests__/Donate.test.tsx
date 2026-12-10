@@ -1,29 +1,17 @@
-import DocumentHead from "@/public/DocumentHead";
-/**
- * `/donate` — the standalone support page.
- *
- * The failure this page is built to avoid is a control that looks like it
- * works: a dead `href="#"`, a cadence nothing can honour, or an amount chip
- * that carries nothing anywhere. So the two states are asserted as a pair —
- * a real external link when the URL is configured and usable, and an honest
- * sentence when it is not — and the removed controls are asserted absent in
- * both.
- */
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import Donate, { resolveDonationUrl } from "../Donate";
+import DocumentHead from "@/public/DocumentHead";
+import Donate from "../Donate";
+import { resolveDonationUrl } from "@/hooks/useDonationCampaign";
 import { track } from "@/lib/analytics";
 
 vi.mock("react-i18next", async () => {
   const { enMock } = await import("@/test/i18nMock");
   return enMock();
 });
-
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-
-const trackMock = vi.mocked(track);
 
 function renderPage() {
   return render(
@@ -33,127 +21,143 @@ function renderPage() {
     </MemoryRouter>,
   );
 }
+const getGivingLink = () =>
+  screen.getByRole("link", { name: "Donate to Bright Bots Initiative" });
+const fetchCampaign = vi.fn<typeof fetch>();
+const snapshot = (additionalCents: unknown, checkoutUrl: unknown = null) =>
+  Response.json({ additionalCents, checkoutUrl });
 
-function expectNoDeadControls() {
-  for (const link of screen.getAllByRole("link")) {
-    expect(link.getAttribute("href")).not.toBe("#");
-  }
-  expect(screen.queryByRole("link", { name: /give monthly/i })).toBeNull();
-  expect(screen.queryByRole("button", { name: /\$\d+/ })).toBeNull();
-  expect(screen.queryByRole("button", { name: /other/i })).toBeNull();
-}
-
-describe("resolveDonationUrl", () => {
-  it.each([
-    ["https://example.org/give", "https://example.org/give"],
-    ["  https://example.org/give  ", "https://example.org/give"],
-    ["http://example.org/give", "http://example.org/give"],
-  ])("accepts the http(s) value %s", (raw, expected) => {
-    expect(resolveDonationUrl(raw)).toBe(expected);
+describe("checkout URLs", () => {
+  it("keeps a valid HTTPS payment link and its campaign parameters", () => {
+    expect(resolveDonationUrl(" https://example.org/give?campaign=test ")).toBe(
+      "https://example.org/give?campaign=test",
+    );
   });
-
   it.each([
-    ["undefined", undefined],
-    ["an empty string", ""],
-    ["whitespace", "   "],
-    ["a javascript: URL", "javascript:alert(1)"],
-    ["a data: URL", "data:text/html,<h1>hi</h1>"],
-    ["a bare path", "/give"],
-    ["garbage", "not a url at all"],
-    ["a non-string", 42],
-  ])("rejects %s", (_name, raw) => {
+    undefined,
+    "",
+    "/give",
+    "http://example.org/give",
+    "javascript:alert(1)",
+    "data:text/html,hi",
+    "https://user:password@example.org/",
+    42,
+  ])("rejects %s", (raw) => {
     expect(resolveDonationUrl(raw)).toBeNull();
   });
 });
 
-describe("Donate (public /donate route)", () => {
-  let fetchSpy: ReturnType<typeof vi.spyOn>;
-  let originalTitle: string;
-
+describe("public donation campaign", () => {
   beforeEach(() => {
-    trackMock.mockClear();
-    fetchSpy = vi.spyOn(globalThis, "fetch");
-    originalTitle = document.title;
+    vi.clearAllMocks();
+    fetchCampaign.mockReset().mockResolvedValue(snapshot(null));
+    vi.stubGlobal("fetch", fetchCampaign);
+    vi.stubEnv("VITE_DONATION_URL", "");
   });
-
   afterEach(() => {
-    fetchSpy.mockRestore();
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
-    document.title = originalTitle;
   });
 
-  it("offers one external link when a usable URL is configured", async () => {
-    vi.stubEnv("VITE_DONATION_URL", "https://example.org/give");
+  it("shows the confirmed opening amount and a contact when checkout is unavailable", async () => {
+    renderPage();
+    expect(screen.getByText("67.4% funded")).toBeInTheDocument();
+    expect(screen.getByText("$977 to go")).toBeInTheDocument();
+    expect(screen.getByText("Confirmed opening balance")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuetext",
+      "$2,023 raised toward a $3,000 goal",
+    );
+    expect(
+      screen.getByRole("link", { name: "Ask about donating" }),
+    ).toHaveAttribute("href", "mailto:info@brightbotsint.org");
+    expect(
+      screen.queryByRole("link", { name: "Donate to Bright Bots Initiative" }),
+    ).toBeNull();
+    expect(screen.getByText(/501\(c\)\(3\) nonprofit/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Support Bright Boost" }),
+    ).toBeNull();
+    await act(async () => {});
+  });
+
+  it("opens the published checkout and a click leaves the amount alone", async () => {
+    fetchCampaign.mockResolvedValueOnce(
+      snapshot(2_550, "https://example.org/give"),
+    );
     const user = userEvent.setup();
     renderPage();
+    await screen.findByText("$2,048.50");
+    const donate = getGivingLink();
+    expect(donate).toHaveAttribute("href", "https://example.org/give");
+    expect(donate).toHaveAttribute("target", "_blank");
+    expect(donate).toHaveAttribute("rel", "noreferrer");
+    await user.click(donate);
+    expect(track).toHaveBeenCalledWith({ kind: "donation_clicked" });
+    expect(screen.getByText("$951.50 to go")).toBeInTheDocument();
+    expect(fetchCampaign).toHaveBeenCalledTimes(1);
+    expect(fetchCampaign).toHaveBeenCalledWith(
+      "/api/donations/progress",
+      expect.objectContaining({ credentials: "omit" }),
+    );
+  });
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Support Bright Boost" }),
-    ).toBeInTheDocument();
+  it("refreshes a returned tab, handles refunds, and caps the bar at its goal", async () => {
+    fetchCampaign
+      .mockResolvedValueOnce(snapshot(100_000))
+      .mockResolvedValueOnce(snapshot(95_000));
+    renderPage();
+    await screen.findByText("$3,023");
+    expect(screen.getByText("Goal reached")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("value", "300000");
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await screen.findByText("$2,973");
+    expect(screen.getByText("$27 to go")).toBeInTheDocument();
+  });
+
+  it("retains a confirmed total and checkout during a failed refresh", async () => {
+    fetchCampaign
+      .mockResolvedValueOnce(snapshot(5_000, "https://example.org/campaign"))
+      .mockRejectedValueOnce(new Error("offline"));
+    renderPage();
+    await screen.findByText("$2,073");
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(fetchCampaign).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("$2,073")).toBeInTheDocument();
+    expect(getGivingLink()).toHaveAttribute(
+      "href",
+      "https://example.org/campaign",
+    );
+  });
+
+  it("uses the build-time link during an outage and ignores malformed totals", async () => {
+    vi.stubEnv("VITE_DONATION_URL", "https://example.org/give");
+    fetchCampaign.mockResolvedValueOnce(snapshot(-51, "javascript:alert(1)"));
+    renderPage();
+    await waitFor(() => expect(fetchCampaign).toHaveBeenCalledOnce());
+    expect(getGivingLink()).toHaveAttribute("href", "https://example.org/give");
+    expect(screen.getByText("$977 to go")).toBeInTheDocument();
+  });
+
+  it("retains the optional giving notice, feedback link and page title", async () => {
+    const previousTitle = document.title;
+    const { unmount } = renderPage();
+    expect(document.title).toBe("Support Bright Boost — Bright Boost");
     expect(
       screen.getByText(
         "Donating is optional and never required to use Bright Boost.",
       ),
     ).toBeInTheDocument();
-
-    const donate = screen.getByRole("link", { name: "Donate" });
-    expect(donate).toHaveAttribute("href", "https://example.org/give");
-    expect(donate).toHaveAttribute("target", "_blank");
-    expect(donate).toHaveAttribute("rel", "noreferrer");
-    expectNoDeadControls();
-
-    await user.click(donate);
-    expect(trackMock).toHaveBeenCalledTimes(1);
-    // A click is an intent to look at a giving page, not a donation, and no
-    // cadence is claimed.
-    expect(trackMock).toHaveBeenCalledWith({ kind: "donation_clicked" });
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["no configuration", ""],
-    ["a javascript: URL", "javascript:alert(1)"],
-    ["garbage", "not a url at all"],
-  ])("renders the honest unavailable state for %s", (_name, value) => {
-    vi.stubEnv("VITE_DONATION_URL", value);
-    renderPage();
-
-    expect(
-      screen.getByText("A donation link is not available yet."),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Donate" })).toBeNull();
-    expectNoDeadControls();
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  it("never renders a giving link back to itself in the footer", () => {
-    vi.stubEnv("VITE_DONATION_URL", "https://example.org/give");
-    renderPage();
-    expect(
-      screen.queryByRole("link", { name: "Support Bright Boost" }),
-    ).toBeNull();
-  });
-
-  it("carries the footer feedback link, firing feedback_clicked once", async () => {
-    vi.stubEnv("VITE_DONATION_URL", "");
-    const user = userEvent.setup();
-    renderPage();
-
-    const feedback = screen.getByRole("link", { name: "Give feedback" });
-    expect(feedback).toHaveAttribute("href", "/feedback");
-
-    trackMock.mockClear();
-    await user.click(feedback);
-    expect(trackMock).toHaveBeenCalledTimes(1);
-    expect(trackMock).toHaveBeenCalledWith({ kind: "feedback_clicked" });
-  });
-
-  it("sets the document title and restores it on unmount", () => {
-    vi.stubEnv("VITE_DONATION_URL", "");
-    document.title = "previous title";
-    const { unmount } = renderPage();
-    expect(document.title).toBe("Support Bright Boost — Bright Boost");
+    expect(screen.getByRole("link", { name: "Give feedback" })).toHaveAttribute(
+      "href",
+      "/feedback",
+    );
+    await act(async () => {});
     unmount();
-    expect(document.title).toBe("previous title");
+    expect(document.title).toBe(previousTitle);
   });
 });

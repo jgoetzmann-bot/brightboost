@@ -3459,15 +3459,24 @@
   "donatePage": {
     "meta": {
       "title": "Support Bright Boost — Bright Boost",
-      "description": "Giving is optional and never required to use Bright Boost. This page carries the one support link for adults."
+      "description": "Support Bright Bots Initiative’s bilingual STEM programs and see progress toward the fundraising goal."
     },
     "nav": {
       "label": "Support Bright Boost"
     },
     "title": "Support Bright Boost",
     "optional": "Donating is optional and never required to use Bright Boost.",
-    "donateCta": "Donate",
-    "unavailable": "A donation link is not available yet."
+    "donateCta": "Donate to Bright Bots Initiative",
+    "mission": "Help bring bilingual STEM games and hands-on learning to K–8 students in Chicago.",
+    "nonprofit": "Bright Boost is a program of Bright Bots Initiative, a 501(c)(3) nonprofit.",
+    "campaignHeading": "Fundraising progress",
+    "ofGoal": "of our {{goal}} goal",
+    "progressText": "{{raised}} raised toward a {{goal}} goal",
+    "funded": "{{percent}} funded",
+    "remaining": "{{amount}} to go",
+    "goalMet": "Goal reached",
+    "opening": "Confirmed opening balance",
+    "contact": "Ask about donating"
   },
   "feedbackPage": {
     "meta": {

@@ -3154,15 +3154,24 @@
   "donatePage": {
     "meta": {
       "title": "Apoya a Bright Boost — Bright Boost",
-      "description": "Donar es opcional y nunca es necesario para usar Bright Boost. Esta página lleva el único enlace de apoyo, dirigido a adultos."
+      "description": "Apoya los programas bilingües de ciencias y tecnología de Bright Bots Initiative y consulta el progreso de la recaudación."
     },
     "nav": {
       "label": "Apoya a Bright Boost"
     },
     "title": "Apoya a Bright Boost",
     "optional": "Donar es opcional y nunca es necesario para usar Bright Boost.",
-    "donateCta": "Donar",
-    "unavailable": "Todavía no hay un enlace de donación disponible."
+    "donateCta": "Donar a Bright Bots Initiative",
+    "mission": "Ayuda a llevar juegos bilingües de ciencias y tecnología y actividades prácticas a estudiantes de kínder a octavo grado en Chicago.",
+    "nonprofit": "Bright Boost es un programa de Bright Bots Initiative, una organización sin fines de lucro 501(c)(3).",
+    "campaignHeading": "Progreso de la recaudación",
+    "ofGoal": "de nuestra meta de {{goal}}",
+    "progressText": "{{raised}} recaudados para una meta de {{goal}}",
+    "funded": "{{percent}} de la meta",
+    "remaining": "Faltan {{amount}}",
+    "goalMet": "Meta alcanzada",
+    "opening": "Saldo inicial confirmado",
+    "contact": "Consultar cómo donar"
   },
   "feedbackPage": {
     "meta": {

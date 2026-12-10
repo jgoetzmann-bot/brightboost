@@ -1,26 +1,3 @@
-/**
- * `/donate` — a small standalone support page.
- *
- * It replaces the homepage donation module, and it deliberately does less than
- * that module did. What went, and why:
- *
- *  - the amount chips ($5 / $15 / $50 / $100 / Other) set React state and were
- *    never read by anything — no amount was ever carried to a destination, so
- *    they were a control that looked like it worked;
- *  - "Give monthly" rendered `href={donationUrl || "#"}`, which means it was a
- *    dead link whenever the URL was absent, and it fired
- *    `donation_clicked{cadence:"monthly"}` for a cadence nothing here can
- *    honour. Both are gone; no cadence is claimed or measured.
- *
- * What is left is one honest state or the other: a single external link when
- * `VITE_DONATION_URL` is configured and parses to `http:`/`https:`, and a
- * plain "not available yet" sentence when it is not. There is never an
- * `href="#"`, never a simulated checkout, and no tax, frequency, policy or
- * destination claim — none of those is verified in this repository.
- *
- * `donation_clicked` fires on the link click. A click is an intent to look at
- * a giving page; it is not a donation, and nothing here can observe one.
- */
 import { useTranslation } from "react-i18next";
 import PublicHeader from "@/components/home/PublicHeader";
 import PublicFooter from "@/components/home/PublicFooter";
@@ -29,77 +6,109 @@ import {
   PUBLIC_SKY_BAND,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
+import { GOAL_CENTS, useDonationCampaign } from "@/hooks/useDonationCampaign";
 import { track } from "@/lib/analytics";
 import "@/styles/public-entry.css";
-
-/**
- * A configured value is only usable if it parses AND is http(s). A `javascript:`
- * or `data:` value, or anything `new URL()` rejects, is treated exactly like no
- * configuration at all.
- */
-export function resolveDonationUrl(raw: unknown): string | null {
-  if (typeof raw !== "string" || raw.trim() === "") return null;
-  try {
-    const parsed = new URL(raw.trim());
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:")
-      return null;
-    return parsed.toString();
-  } catch {
-    return null;
-  }
-}
 
 const Donate = () => {
   const { t } = useTranslation();
   const lang = useRenderedLanguage();
+  const { checkoutUrl, raisedCents, openingOnly } = useDonationCampaign();
 
-  const donationUrl = resolveDonationUrl(import.meta.env.VITE_DONATION_URL);
+  const locale = lang === "es" ? "es-US" : "en-US";
+  const dollars = (cents: number) =>
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    }).format(cents / 100);
+  const funded = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(raisedCents / GOAL_CENTS);
+  const raised = dollars(raisedCents);
+  const goal = dollars(GOAL_CENTS);
+  const summary = t("donatePage.progressText", { raised, goal });
 
   return (
     <div className="bb-public flex min-h-screen flex-col bg-white text-[color:var(--bb-color-text)]">
       <PublicHeader label={t("donatePage.nav.label")} renderedLanguage={lang} />
-
       <main className="flex-1">
         <section style={PUBLIC_SKY_BAND}>
-          <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6 md:py-12">
-            <h1 className="max-w-[20ch] text-[clamp(1.875rem,4vw,2.5rem)] font-extrabold leading-tight tracking-[-0.01em]">
-              {t("donatePage.title")}
-            </h1>
-
-            <p className="mt-4 max-w-[62ch] text-lg leading-[1.65]">
-              {t("publicChrome.footer.relationship")}
-            </p>
-
-            <p className="mt-3 max-w-[62ch] leading-relaxed">
-              {t("donatePage.optional")}
-            </p>
-
-            {donationUrl ? (
-              <p className="mt-6">
-                <a
-                  href={donationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={PUBLIC_ACTION_PRIMARY}
-                  onClick={() => track({ kind: "donation_clicked" })}
-                >
-                  {t("donatePage.donateCta")}
-                </a>
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-2 md:items-center md:gap-12 md:py-20">
+            <div>
+              <h1 className="max-w-[20ch] text-[clamp(1.875rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.01em]">
+                {t("donatePage.title")}
+              </h1>
+              <p className="mt-4 max-w-[48ch] text-lg leading-relaxed">
+                {t("donatePage.mission")}
               </p>
-            ) : (
-              <p
-                role="note"
-                className="mt-6 max-w-[62ch] rounded-[var(--bb-radius-md)] border border-[color:var(--bb-color-warn-border)] bg-[color:var(--bb-color-warn-soft)] px-4 py-3 text-[color:var(--bb-color-warn-text)]"
-              >
-                {t("donatePage.unavailable")}
+              <p className="mt-3 max-w-[48ch] leading-relaxed">
+                {t("donatePage.nonprofit")}
               </p>
-            )}
+            </div>
+            <section
+              aria-labelledby="campaign-heading"
+              className="rounded-[var(--bb-radius-lg)] border border-[color:var(--bb-color-border-strong)] bg-white p-5 shadow-sm sm:p-7"
+            >
+              <h2 id="campaign-heading" className="text-lg font-bold">
+                {t("donatePage.campaignHeading")}
+              </h2>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-brightboost-navy">
+                <strong className="text-4xl font-extrabold tabular-nums">
+                  {raised}
+                </strong>
+                <span>{t("donatePage.ofGoal", { goal })}</span>
+              </p>
+              <progress
+                className="bb-donation-progress mt-4"
+                max={GOAL_CENTS}
+                value={Math.min(raisedCents, GOAL_CENTS)}
+                aria-labelledby="campaign-heading"
+                aria-valuetext={summary}
+              />
+              <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm font-semibold">
+                <span>{t("donatePage.funded", { percent: funded })}</span>
+                <span>
+                  {raisedCents >= GOAL_CENTS
+                    ? t("donatePage.goalMet")
+                    : t("donatePage.remaining", {
+                        amount: dollars(GOAL_CENTS - raisedCents),
+                      })}
+                </span>
+              </div>
+              {openingOnly && (
+                <p className="mt-2 text-sm text-[color:var(--bb-color-text-muted)]">
+                  {t("donatePage.opening")}
+                </p>
+              )}
+              <div className="mt-6">
+                {checkoutUrl ? (
+                  <a
+                    href={checkoutUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={PUBLIC_ACTION_PRIMARY}
+                    onClick={() => track({ kind: "donation_clicked" })}
+                  >
+                    {t("donatePage.donateCta")}
+                  </a>
+                ) : (
+                  <a
+                    href="mailto:info@brightbotsint.org"
+                    className={PUBLIC_ACTION_PRIMARY}
+                  >
+                    {t("donatePage.contact")}
+                  </a>
+                )}
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-[color:var(--bb-color-text-muted)]">
+                {t("donatePage.optional")}
+              </p>
+            </section>
           </div>
         </section>
       </main>
-
-      {/* No giving link in the footer here: this page IS the giving link's
-          destination, and a footer link back to itself is noise. */}
       <PublicFooter />
     </div>
   );

@@ -281,11 +281,22 @@ describe("public entry — honest states", () => {
     cy.contains("captured in this browser session").should("not.exist");
   });
 
-  it("never renders a dead link on the support page", () => {
-    // VITE_DONATION_URL is deliberately not set for this run, so the page must
-    // be in its unavailable state — with no placeholder href and no cadence
-    // action that nothing can honour.
+  it("shows campaign progress and an active checkout on the support page", () => {
+    cy.intercept("GET", "**/api/donations/progress", {
+      additionalCents: 2500,
+      checkoutUrl: "https://example.org/give",
+    });
     cy.visit("/donate");
+    cy.get("progress").should(
+      "have.attr",
+      "aria-valuetext",
+      "$2,048 raised toward a $3,000 goal",
+    );
+    cy.contains("a", "Donate to Bright Bots Initiative").should(
+      "have.attr",
+      "href",
+      "https://example.org/give",
+    );
     cy.contains(
       "Donating is optional and never required to use Bright Boost.",
     ).should("be.visible");

@@ -15,6 +15,7 @@ import authRouter from "./routes/auth";
 import profileRouter from "./routes/profile";
 import userAvatarRouter from "./routes/userAvatar";
 import contextRouter from "./routes/context";
+import donationsRouter from "./routes/donations";
 import coursesRouter from "./routes/courses";
 import assignmentsRouter from "./routes/assignments";
 import pulseRouter from "./routes/pulse";
@@ -184,6 +185,7 @@ app.use(express.json({ limit: "50kb" }));
 // Public routes (Auth + Class Login) - Mount before auth middleware to ensure access
 app.use("/api", authRouter);
 app.use("/api", classLoginRouter);
+app.use("/api/donations", donationsRouter);
 
 // Public route for Task Ranker integration
 app.use("/context", contextRouter);
