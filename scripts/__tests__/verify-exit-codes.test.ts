@@ -1,9 +1,10 @@
 /* @vitest-environment node */
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { config as loadEnv } from "dotenv";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -24,8 +25,14 @@ function resolveBash(): string {
   return process.env.BB_BASH || "bash";
 }
 
-/** Absolute bash path so PATH can be stripped of node without losing the shell. */
-function resolveAbsoluteBash(): string {
+/**
+ * Absolute bash path so PATH can be stripped of node without losing the shell.
+ * Git Bash answers `command -v bash` with its MSYS path (/usr/bin/bash), which
+ * Windows cannot spawn (#788), so a probed path must exist on the host; else
+ * fall back to run-bash.mjs's Git-for-Windows lookup (scripts/lib/find-bash).
+ * Null when no bash on disk is found.
+ */
+async function resolveAbsoluteBash(): Promise<string | null> {
   const candidate = resolveBash();
   if (path.isAbsolute(candidate)) {
     return candidate;
@@ -35,12 +42,21 @@ function resolveAbsoluteBash(): string {
     env: process.env,
   });
   const found = (probed.stdout || "").trim().split(/\r?\n/)[0];
-  if (probed.status === 0 && found && path.isAbsolute(found)) {
+  if (
+    probed.status === 0 &&
+    found &&
+    path.isAbsolute(found) &&
+    existsSync(found)
+  ) {
     return found;
   }
-  throw new Error(
-    `Could not resolve absolute bash path from ${JSON.stringify(candidate)}`,
+  const { findBash } = await import(
+    pathToFileURL(path.join(repoRoot, "scripts/lib/find-bash.mjs")).href
   );
+  const gitBash: string | null = findBash();
+  return gitBash && path.isAbsolute(gitBash) && existsSync(gitBash)
+    ? gitBash
+    : null;
 }
 
 function runBash(
@@ -162,13 +178,23 @@ describe("reserved exit codes (§7 / U1-06)", () => {
     expect(status).not.toBe(2);
   });
 
-  it("step-presence: PATH without node exits 2 (could not run)", async () => {
+  it("step-presence: PATH without node exits 2 (could not run)", async (ctx) => {
     // U1-06: remove node from PATH. On Linux node often shares /usr/bin with
     // bash, so spawn via an absolute bash path and use a minimal PATH that
     // cannot resolve node (empty bin + win32 System32 when present).
     const emptyBin = mkdtempSync(path.join(tmpdir(), "no-node-bin-"));
     tempDirs.push(emptyBin);
-    const bashAbs = resolveAbsoluteBash();
+    const bashAbs = await resolveAbsoluteBash();
+    if (!bashAbs) {
+      if (process.platform === "win32") {
+        ctx.skip(
+          "#788: no bash.exe found on this Windows host; install Git for Windows or set BB_BASH / GIT_BASH to an absolute bash.exe path",
+        );
+      }
+      throw new Error(
+        `Could not resolve absolute bash path from ${JSON.stringify(resolveBash())}`,
+      );
+    }
     const slimParts = [emptyBin];
     if (process.env.SystemRoot) {
       slimParts.push(path.join(process.env.SystemRoot, "System32"));
@@ -189,7 +215,7 @@ describe("reserved exit codes (§7 / U1-06)", () => {
       status,
       `PATH without node must be exit 2 (could not run), got ${status}:\n${output}`,
     ).toBe(2);
-    expect(output).toMatch(/ERROR: node is required|ERROR: missing/);
+    expect(output).toMatch(/ERROR: node is required/);
   });
 
   it("type-program: missing manifest exits 2 (could not run)", async () => {

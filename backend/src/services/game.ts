@@ -13,6 +13,14 @@ export const rewardedCompletions = (studentId: string) => ({
 export const XP_PER_ACTIVITY = 50;
 export const XP_PER_LEVEL_UP = 100;
 
+/**
+ * #628: activity XP scales with the learner's grade band. g3_5 = 1.2× is the
+ * multiplier specced with the grades 3–5 content (B4 in
+ * docs/audits/g35-first-set-audit.md). k2 is 1, so K–2 awards are unchanged.
+ */
+export const XP_BAND_MULTIPLIER = { k2: 1, g3_5: 1.2 } as const;
+export type XpBand = keyof typeof XP_BAND_MULTIPLIER;
+
 // Stat constants
 export const STAT_MAX = 100;
 
@@ -24,6 +32,20 @@ type AbilityRow = { id: string };
  * authoritative reward operation must run inside the same transaction).
  */
 export type Db = Prisma.TransactionClient | typeof prisma;
+
+/**
+ * The band a learner's activity XP is scaled by, resolved from enrollment
+ * the same way the activity's content band is (`useGradeBand`: any enrolled
+ * course whose gradeBand is "g3_5"). Never taken from the request. No
+ * enrollment, or any other stored band value, is k2.
+ */
+export async function resolveXpBand(studentId: string): Promise<XpBand> {
+  const g35 = await prisma.enrollment.findFirst({
+    where: { studentId, course: { gradeBand: "g3_5" } },
+    select: { id: true },
+  });
+  return g35 ? "g3_5" : "k2";
+}
 
 /**
  * Level = 1 + ⌊completed activities / 2⌋. The advance is *claimed*, not

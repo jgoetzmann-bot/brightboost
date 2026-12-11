@@ -79,11 +79,11 @@ type Canon =
   typeof import("@brightboost/greatwork-engine/dist/progression/stemSetIds");
 let canon: Canon;
 
-/** Shared-package specifiers, per route file. */
+/** Count the set-ID module only; routes can import other shared modules too. */
 function shippedSpecifiers(): { file: string; specifiers: string[] }[] {
   return ROUTE_SOURCES.map((file) => {
     const source = readFileSync(file, "utf8");
-    const pattern = /from "(@brightboost\/greatwork-engine[^"]*)"/g;
+    const pattern = /from\s+["']([^"']+\/stemSetIds)["']/g;
     const specifiers: string[] = [];
     let match: RegExpExecArray | null;
     while ((match = pattern.exec(source)) !== null) specifiers.push(match[1]);

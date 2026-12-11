@@ -25,6 +25,8 @@ const prismaMock = vi.hoisted(() => ({
   activity: {
     findUnique: vi.fn(),
   },
+  // #628: no grades 3–5 enrollment, so the K–2 XP band.
+  enrollment: { findFirst: vi.fn() },
   ability: {
     findMany: vi.fn(), // Used by checkUnlocks
   },

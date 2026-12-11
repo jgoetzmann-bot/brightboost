@@ -67,7 +67,12 @@ NOTHING`); this never completes anything.
 3. Lock the learner's Avatar row with `SELECT … FOR UPDATE`. Every stat
    below is computed from that locked row, never from the pre-transaction
    read, and the response deltas are taken against it.
-4. Base reward (XP increment, clamped energy/HP/speed/control/focus).
+4. Base reward (XP increment, clamped energy/HP/speed/control/focus). The XP
+   increment is sized before the transaction (#628): `XP_PER_ACTIVITY` times
+   the learner's band multiplier (`k2` 1, `g3_5` 1.2), the band read from
+   their enrollments (any `g3_5` course), never from the request. A partial
+   `roundsCompleted` is clamped to the content's rounds and the award to that
+   band maximum.
 5. Level: `checkUnlocks` runs on the same transaction, counts completed rows
    (which now include this claim), and claims the transition with a guarded
    `updateMany` (`level < computed`), so the bonus and any ability grants

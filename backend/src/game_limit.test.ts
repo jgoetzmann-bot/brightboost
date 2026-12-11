@@ -24,6 +24,8 @@ const prismaMock = vi.hoisted(() => ({
   activity: {
     findUnique: vi.fn(),
   },
+  // #628: no grades 3–5 enrollment, so the K–2 XP band.
+  enrollment: { findFirst: vi.fn() },
   $queryRaw: vi.fn(),
   $transaction: vi.fn(),
 }));
@@ -103,6 +105,8 @@ describe("Game Action Rate Limiting", () => {
       if (response.status === 429) {
         throw new Error(`Rate limit hit prematurely at request ${i + 1}`);
       }
+      // An allowed request must complete, not fail for another reason (#628).
+      expect(response.status).toBe(200);
     }
 
     // The 6th request should fail

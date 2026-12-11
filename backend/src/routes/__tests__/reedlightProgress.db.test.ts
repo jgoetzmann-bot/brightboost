@@ -169,7 +169,7 @@ describe.skipIf(!url)("Reedlight classroom journal on PostgreSQL", () => {
     expect(both.map((r) => r.status)).toEqual([200, 200]);
     expect(
       both.map((r) => r.body.reward.xpDelta).sort((a, b) => a - b),
-    ).toEqual([0, 50]);
+    ).toEqual([0, 60]);
     const progress = await db.progress.findUniqueOrThrow({
       where: { studentId_activityId: { studentId: student, activityId } },
     });
@@ -195,6 +195,12 @@ describe.skipIf(!url)("Reedlight classroom journal on PostgreSQL", () => {
       completedConditions: [],
     });
     expect((await submit("normal", "k2")).body.reward.xpDelta).toBe(0);
+    // The initial 100 XP plus one grades 3–5 award, even after changing bands.
+    const avatar = await db.avatar.findUniqueOrThrow({
+      where: { studentId: student },
+      select: { xp: true },
+    });
+    expect(avatar.xp).toBe(160);
     const findings = await db.reedlightFinding.findMany({
       where: { progressId: progress.id },
     });

@@ -18,6 +18,8 @@ import {
   checkUnlocks,
   ensureAvatarWithBackfill,
   calculateStatGains,
+  resolveXpBand,
+  XP_BAND_MULTIPLIER,
   XP_PER_ACTIVITY,
   STAT_MAX,
 } from "../services/game";
@@ -637,8 +639,15 @@ router.post(
     }
 
     // Award size is server-authoritative: roundsCompleted is clamped to the
-    // rounds the activity content declares.
-    let xpAward = XP_PER_ACTIVITY;
+    // rounds the activity content declares. #628: the award is scaled by the
+    // learner's enrollment band (never the body's gradeBand) BEFORE that
+    // clamp, and the clamp's ceiling is the band's own maximum, so no
+    // roundsCompleted can lift an award past XP_PER_ACTIVITY × multiplier.
+    // Reedlight already resolved enrollment when it validated the report.
+    // Grade the report and award XP using the same server-side band.
+    const xpBand = fieldFinding?.gradeBand ?? (await resolveXpBand(studentId));
+    const maxXpAward = Math.round(XP_PER_ACTIVITY * XP_BAND_MULTIPLIER[xpBand]);
+    let xpAward = maxXpAward;
     if (result?.roundsCompleted !== undefined) {
       let totalRoundsFromContent = 0;
       try {
@@ -656,8 +665,8 @@ router.post(
           Math.max(result.roundsCompleted, 0),
           totalRoundsFromContent,
         );
-        xpAward = Math.round((rc / totalRoundsFromContent) * XP_PER_ACTIVITY);
-        xpAward = Math.min(Math.max(xpAward, 0), XP_PER_ACTIVITY);
+        xpAward = Math.round((rc / totalRoundsFromContent) * maxXpAward);
+        xpAward = Math.min(Math.max(xpAward, 0), maxXpAward);
       }
     }
     const energyGain = 5;
