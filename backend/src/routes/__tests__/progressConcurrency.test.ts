@@ -78,6 +78,12 @@ vi.mock("../../services/analytics", () => ({
 }));
 
 import app from "../../server";
+import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+import {
+  LANTERN_ACTIVITY_ID,
+  LANTERN_SLUG,
+  LANTERN_LESSON_ID,
+} from "@brightboost/greatwork-engine/dist/progression/advanced";
 import { GAME_SPECIFIC_SCHEMAS } from "../../validation/gameSpecific";
 
 const ACTIVITY = {
@@ -446,16 +452,57 @@ describe("#809 — gameKey validation", () => {
     // Self-maintaining (#827 review N8): iterate the real registry so a new
     // game key that fails the pattern is caught here, not in production.
     for (const key of Object.keys(GAME_SPECIFIC_SCHEMAS)) {
+      const grove = key === "lantern_grove";
+      const chain = grove
+        ? {
+            moduleSlug: LANTERN_SLUG,
+            lessonId: LANTERN_LESSON_ID,
+            activityId: LANTERN_ACTIVITY_ID,
+          }
+        : IN_PROGRESS_ROW;
+      if (grove) {
+        prismaMock.avatar.findUnique.mockResolvedValue({
+          ...AVATAR,
+          stage: "SPECIALIZED",
+        });
+        prismaMock.progress.findMany.mockResolvedValue(
+          [...STEM_SET_3_IDS, "sparbots"].map((activityId) => ({ activityId })),
+        );
+      }
       // #876: the activity must declare the game the result names.
       prismaMock.activity.findUnique.mockResolvedValue({
         ...ACTIVITY,
+        id: chain.activityId,
+        lessonId: chain.lessonId,
+        Lesson: {
+          id: chain.lessonId,
+          Unit: { Module: { slug: chain.moduleSlug } },
+        },
         content: JSON.stringify({ gameKey: key }),
       });
       prismaMock.progress.findUnique.mockResolvedValue(null);
       prismaMock.progress.findUniqueOrThrow.mockResolvedValue(COMPLETED_ROW);
       const res = await completeActivity({
         ...BODY,
-        result: { gameKey: key, score: 1 },
+        moduleSlug: chain.moduleSlug,
+        lessonId: chain.lessonId,
+        activityId: chain.activityId,
+        result: {
+          gameKey: key,
+          score: 1,
+          ...(grove
+            ? {
+                total: 1,
+                streakMax: 0,
+                roundsCompleted: 3,
+                gameSpecific: {
+                  examples: 4,
+                  revisions: 1,
+                  reflection: "examples",
+                },
+              }
+            : {}),
+        },
       });
       expect(res.status, `gameKey ${key}`).toBe(200);
     }

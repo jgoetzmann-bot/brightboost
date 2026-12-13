@@ -397,11 +397,11 @@
 }
 
 @media (min-width: 769px) {
-  .specialty-hub:has(.specialty-reedlight) .specialty-field-note {
+  .specialty-hub:has(.specialty-second) .specialty-field-note {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
-  .specialty-reedlight {
+  .specialty-second {
     grid-column: 1;
   }
 }

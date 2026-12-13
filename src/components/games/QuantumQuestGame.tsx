@@ -12,6 +12,7 @@ import {
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
 import GameShell, { GameResult, MissionBriefing } from "./shared/GameShell";
 import {
   Zap,
@@ -274,7 +275,10 @@ const BUILTIN_CONFIG: QuantumQuestConfig = {
         },
         {
           id: "s2-2",
-          prompts: { en: "What comes next: 1, 2, 3, ?" },
+          prompts: {
+            en: "What comes next: 1, 2, 3, ?",
+            es: "¿Qué sigue? 1, 2, 3, ?",
+          },
           correctAnswer: 4,
           decoys: [2, 5, 6],
           skillTag: "patterns",
@@ -288,7 +292,10 @@ const BUILTIN_CONFIG: QuantumQuestConfig = {
         },
         {
           id: "s2-4",
-          prompts: { en: "What comes next: 2, 4, 6, ?" },
+          prompts: {
+            en: "What comes next: 2, 4, 6, ?",
+            es: "¿Qué sigue? 2, 4, 6, ?",
+          },
           correctAnswer: 8,
           decoys: [7, 9, 10],
           skillTag: "patterns",
@@ -552,7 +559,6 @@ function QQHud({
   lives,
   problemIdx,
   totalProblems,
-  sectorTheme,
   powerUps,
   onUsePower,
 }: {
@@ -562,7 +568,6 @@ function QQHud({
   lives: number | null;
   problemIdx: number;
   totalProblems: number;
-  sectorTheme: (typeof SECTOR_THEMES)[string];
   powerUps: Record<PowerUp, number>;
   onUsePower: (p: PowerUp) => void;
 }) {
@@ -570,9 +575,7 @@ function QQHud({
   return (
     <div className="space-y-2">
       {/* Prompt bar */}
-      <div
-        className={`bg-gradient-to-r from-${sectorTheme.accent}-900/90 to-${sectorTheme.accent}-800/90 text-white px-5 py-3 rounded-xl font-extrabold text-xl text-center shadow-lg border border-white/10`}
-      >
+      <div className="bg-indigo-950 text-white px-4 py-3 rounded-xl font-extrabold text-xl text-center shadow-lg">
         {prompt}
       </div>
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -607,7 +610,7 @@ function QQHud({
         </div>
         {/* Power-ups */}
         <div className="flex gap-1.5">
-          {powerUps.slowTime > 0 && (
+          {lives !== null && powerUps.slowTime > 0 && (
             <button
               onClick={() => onUsePower("slowTime")}
               className="flex items-center gap-1 px-2 py-1 bg-cyan-100 text-cyan-700 rounded-lg text-xs font-bold hover:bg-cyan-200 active:scale-95 transition-all"
@@ -625,7 +628,7 @@ function QQHud({
               <Shield className="w-3 h-3" /> {powerUps.shield}
             </button>
           )}
-          {powerUps.reveal > 0 && (
+          {lives !== null && powerUps.reveal > 0 && (
             <button
               onClick={() => onUsePower("reveal")}
               className="flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-200 active:scale-95 transition-all"
@@ -642,6 +645,54 @@ function QQHud({
 
 // ── Core Game ──────────────────────────────────────────────────────────────
 
+function StarCounter({ skill }: { skill?: string }) {
+  const [count, setCount] = useState(0);
+  const { t } = useTranslation();
+  const supported = [
+    "counting",
+    "patterns",
+    "comparison",
+    "addition",
+    "subtraction",
+  ];
+  return (
+    <div className="bb-counter">
+      <p>
+        {t(
+          "earlyPlay." +
+            (skill && supported.includes(skill) ? skill : "counting"),
+        )}
+      </p>
+      <button
+        type="button"
+        aria-label={t("earlyPlay.less")}
+        disabled={count === 0}
+        onClick={() => setCount((n) => n - 1)}
+      >
+        −
+      </button>
+      <div className="bb-stars" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} className={i < count ? "on" : ""}>
+            {i < count ? "★" : "☆"}
+          </span>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label={t("earlyPlay.add")}
+        disabled={count === 12}
+        onClick={() => setCount((n) => n + 1)}
+      >
+        +
+      </button>
+      <span className="font-bold text-slate-900" aria-live="polite">
+        <span className="sr-only">{t("earlyPlay.stars", { n: count })}</span>
+        <span aria-hidden="true">{count}</span>
+      </span>
+    </div>
+  );
+}
 function QuantumQuestCore({
   config,
   onFinish,
@@ -655,6 +706,7 @@ function QuantumQuestCore({
 
   const practice = usePracticeRound();
   const isPractice = getGradeBand(config) === "k2";
+  const [moving, setMoving] = useState(false);
   const usedPracticeRetry = useRef(false);
   const [sectorIdx, setSectorIdx] = useState(0);
   const [problemIdx, setProblemIdx] = useState(0);
@@ -722,7 +774,7 @@ function QuantumQuestCore({
 
   // Animate
   useEffect(() => {
-    if (sectorComplete || gameOver) return;
+    if (isPractice || sectorComplete || gameOver) return;
     const animate = () => {
       setTargets((prev) =>
         prev.map((tgt) => {
@@ -755,7 +807,7 @@ function QuantumQuestCore({
     };
     animFrameRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [sectorComplete, gameOver, problemIdx, sectorIdx]);
+  }, [sectorComplete, gameOver, problemIdx, sectorIdx, isPractice]);
 
   // Clean hit effects
   useEffect(() => {
@@ -831,7 +883,9 @@ function QuantumQuestCore({
             retry
               ? () => {
                   setFeedback(null);
-                  spawnTargets();
+                  setTargets((prev) =>
+                    prev.map((target) => ({ ...target, missed: false })),
+                  );
                 }
               : advanceProblem,
           );
@@ -864,7 +918,6 @@ function QuantumQuestCore({
       isPractice,
       practice,
       problem,
-      spawnTargets,
     ],
   );
 
@@ -1034,19 +1087,47 @@ function QuantumQuestCore({
         lives={isPractice ? null : lives}
         problemIdx={problemIdx}
         totalProblems={sector.problems.length}
-        sectorTheme={sectorTheme}
         powerUps={powerUps}
         onUsePower={usePower}
       />
-      <TargetField
-        targets={targets}
-        onHit={handleHit}
-        sectorTheme={sectorTheme}
-        streak={streak}
-        hitEffects={hitEffects}
-        slowActive={slowActive}
-        reducedEffects={reducedEffects}
-      />
+      {isPractice ? (
+        <>
+          <PracticeTools
+            text={promptText + " " + targets.map((x) => x.value).join(". ")}
+            moving={moving && !reducedEffects}
+            toggle={reducedEffects ? undefined : () => setMoving((x) => !x)}
+          />
+          <StarCounter key={problem.id} skill={problem.skillTag} />
+          <div
+            className={
+              "bb-picks bb-space" +
+              (moving && !reducedEffects ? " bb-moving" : "")
+            }
+          >
+            {targets.map((target) => (
+              <button
+                type="button"
+                key={target.id}
+                data-hit={target.hit}
+                disabled={target.hit || target.missed || practice.waiting}
+                onClick={() => handleHit(target.id)}
+              >
+                {target.value}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <TargetField
+          targets={targets}
+          onHit={handleHit}
+          sectorTheme={sectorTheme}
+          streak={streak}
+          hitEffects={hitEffects}
+          slowActive={slowActive}
+          reducedEffects={reducedEffects}
+        />
+      )}
       {feedback && (
         <div
           role="status"
@@ -1147,9 +1228,24 @@ export default function QuantumQuestGame({
 
   return (
     <GameShell
+      remix={
+        gameConfig.gradeBand === "k2" ? (
+          <PracticeRemix kind="space" />
+        ) : undefined
+      }
       gameKey="quantum_quest"
       title={t("games.quantumQuest.title")}
-      briefing={briefing}
+      briefing={
+        gameConfig.gradeBand === "k2"
+          ? {
+              ...briefing,
+              compact: true,
+              story: t("earlyPlay.space"),
+              tips: [],
+              controlInstructions: { buttons: [t("earlyPlay.space")] },
+            }
+          : briefing
+      }
       onComplete={onComplete ?? (() => {})}
     >
       {({ onFinish, reducedEffects }) => (

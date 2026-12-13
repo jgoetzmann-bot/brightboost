@@ -208,6 +208,37 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
       kept,
     );
   });
+  it("adds the grove twice to an existing SparBots classroom without changing its first mission", async () => {
+    const spar = await db.unit.findUniqueOrThrow({
+      where: { id: "sparbots-coaching" },
+    });
+    const read = () =>
+      db.activity.findUniqueOrThrow({
+        where: { id: "lantern-grove" },
+        include: {
+          Lesson: { include: { Unit: { include: { Module: true } } } },
+        },
+      });
+    const fresh = await read();
+    await db.activity.delete({ where: { id: "lantern-grove" } });
+    await db.lesson.delete({ where: { id: "lantern-grove-trail" } });
+    await db.unit.delete({ where: { id: "lantern-trail" } });
+    await db.module.delete({ where: { slug: "advanced-ai-lantern-grove" } });
+    const upgrade = resolve(
+      root,
+      "prisma/migrations/20261212180000_add_lantern_grove/migration.sql",
+    );
+    for (let i = 0; i < 2; i++)
+      await node(cli, "db", "execute", "--schema", model, "--file", upgrade);
+    const upgraded = await read();
+    expect(upgraded.Lesson.Unit.teacherId).toEqual(spar.teacherId);
+    expect(upgraded.Lesson.Unit.Module.slug).toEqual(
+      fresh.Lesson.Unit.Module.slug,
+    );
+    expect(upgraded.content).toEqual(fresh.content);
+    expect(upgraded.lessonId).toEqual(fresh.lessonId);
+    expect(await db.unit.findUnique({ where: { id: spar.id } })).toEqual(spar);
+  });
   it("publishes the same two Mastery activities on upgrades as on fresh seeds without replacing prior work", async () => {
     const ids = ["waterworks", "biome-buddy"];
     const read = async () =>

@@ -12,6 +12,7 @@ import {
  */
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
 import GameShell, { GameResult, MissionBriefing } from "./shared/GameShell";
 import {
   pickLocale,
@@ -196,7 +197,9 @@ function GearField({
 function GotchaGearsCore({
   config,
   onFinish,
+  reducedEffects,
 }: {
+  reducedEffects: boolean;
   config: GotchaGearsConfig;
   onFinish: (result: GameResult) => void;
 }) {
@@ -217,6 +220,8 @@ function GotchaGearsCore({
   const practice = usePracticeRound();
   const isPractice = getGradeBand(config) === "k2";
   const [attempt, setAttempt] = useState(0);
+  const [moving, setMoving] = useState(false);
+  const [learned, setLearned] = useState("");
   const baseSpeed = config?.settings?.speed ?? 0.55;
   const speedRamp = config?.settings?.speedRamp ?? 0.04;
   const maxSpeed = config?.settings?.maxSpeed ?? 1.4;
@@ -237,6 +242,10 @@ function GotchaGearsCore({
   const [streak, setStreak] = useState(0);
   const [gears, setGears] = useState<FallingGear[]>([]);
   const gearsRef = useRef<FallingGear[]>([]);
+  const lastLayout = useRef<{
+    round: (typeof rounds)[number];
+    labels: string[];
+  } | null>(null);
   const [feedback, setFeedback] = useState<{
     text: string;
     type: "correct" | "wrong";
@@ -270,7 +279,10 @@ function GotchaGearsCore({
     if (livesRef.current <= 0 || finished.current) return;
     practice.reset();
     if (roundIdx + 1 >= rounds.length) finishGame();
-    else setRoundIdx(roundIdx + 1);
+    else {
+      setAttempt(0);
+      setRoundIdx(roundIdx + 1);
+    }
   }, [roundIdx, rounds.length, finishGame, practice]);
 
   const endRound = useCallback(
@@ -324,9 +336,12 @@ function GotchaGearsCore({
   // so rapid input cannot count one gear twice before React renders again.
   useEffect(() => {
     if (!round) return;
-    const labels = [round.correct, ...round.distractors].sort(
-      () => Math.random() - 0.5,
-    );
+    // Keep the same word in the same place while a learner replays a clue.
+    const labels =
+      isPractice && lastLayout.current?.round === round
+        ? lastLayout.current.labels
+        : [round.correct, ...round.distractors].sort(() => Math.random() - 0.5);
+    lastLayout.current = { round, labels };
     const speed = Math.min(baseSpeed + roundIdx * speedRamp, maxSpeed);
     const slotWidth = 90 / labels.length;
     const next = labels.map((label, i) => ({
@@ -341,20 +356,16 @@ function GotchaGearsCore({
     setGears(next);
     resolved.current = false;
     setRoundComplete(false);
-  }, [round, roundIdx, attempt, baseSpeed, speedRamp, maxSpeed]);
+  }, [round, roundIdx, attempt, baseSpeed, speedRamp, maxSpeed, isPractice]);
 
   useEffect(() => {
-    if (gameOver || roundComplete) return;
+    if (isPractice || gameOver || roundComplete) return;
     let frame = 0;
     const animate = () => {
       if (resolved.current || finished.current) return;
       const next = gearsRef.current.map((g) => ({ ...g, y: g.y + g.speed }));
       if (next.length > 0 && next.every((g) => g.y >= FIELD_H + GEAR_H)) {
         stats.current.attempts++;
-        if (isPractice) {
-          practiceMiss();
-          return;
-        }
         loseLife();
         gearsRef.current = [];
         setGears([]);
@@ -375,16 +386,7 @@ function GotchaGearsCore({
     };
     frame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frame);
-  }, [
-    gameOver,
-    roundComplete,
-    round,
-    loseLife,
-    endRound,
-    t,
-    isPractice,
-    practiceMiss,
-  ]);
+  }, [gameOver, roundComplete, round, loseLife, endRound, t, isPractice]);
 
   const handleCatch = useCallback(
     (gearId: string) => {
@@ -400,6 +402,7 @@ function GotchaGearsCore({
           stats.current.streak,
         );
         stats.current.correctCount++;
+        if (isPractice) setLearned(round.hint || round.correct);
         setScore(stats.current.score);
         setStreak(stats.current.streak);
         gearsRef.current = [];
@@ -491,7 +494,59 @@ function GotchaGearsCore({
       </div>
 
       {/* Play field */}
-      <GearField gears={gears} onCatch={handleCatch} />
+      {isPractice ? (
+        <>
+          <div className="bb-track" aria-hidden="true">
+            <span className="text-3xl">🤖</span>
+            {rounds.map((_, i) => (
+              <i
+                key={i}
+                className={i < stats.current.correctCount ? "on" : ""}
+              />
+            ))}
+            <span>⚡</span>
+          </div>
+          <PracticeTools
+            text={
+              round.clue +
+              " " +
+              gears.map((gear) => gear.label).join(". ") +
+              (feedback ? " " + feedback.text : "")
+            }
+            moving={moving && !reducedEffects}
+            toggle={reducedEffects ? undefined : () => setMoving((x) => !x)}
+          />
+          <div
+            className={
+              "bb-picks bb-gears" +
+              (moving && !reducedEffects ? " bb-moving" : "")
+            }
+          >
+            {gears.map((gear) => (
+              <button
+                type="button"
+                key={gear.id}
+                onClick={() => handleCatch(gear.id)}
+              >
+                <span>⚙️</span> {gear.label}
+              </button>
+            ))}
+            {feedback && (
+              <div className="col-span-full m-auto text-center font-extrabold text-slate-900">
+                {feedback.type === "correct" ? "🤖 ✓" : "💡"}{" "}
+                {feedback.type === "correct" ? round.correct : round.clue}
+              </div>
+            )}
+          </div>
+          {!feedback && ((attempt > 0 && round.hint) || learned) && (
+            <p className="text-center font-bold text-slate-700">
+              {attempt > 0 && round.hint ? "💡 " + round.hint : "✓ " + learned}
+            </p>
+          )}
+        </>
+      ) : (
+        <GearField gears={gears} onCatch={handleCatch} />
+      )}
 
       {/* Feedback */}
       {feedback && (
@@ -562,15 +617,34 @@ export default function GotchaGearsGame({
 
   return (
     <GameShell
+      remix={
+        getGradeBand(gameConfig) === "k2" ? (
+          <PracticeRemix kind="gear" />
+        ) : undefined
+      }
       gameKey="gotcha_gears_unity"
       title={t("games.gotchaGears.title", { defaultValue: "Gotcha Gears" })}
-      briefing={briefing}
+      briefing={
+        getGradeBand(gameConfig) === "k2"
+          ? {
+              ...briefing,
+              compact: true,
+              story: t("earlyPlay.gear"),
+              tips: [],
+              controlInstructions: { buttons: [t("earlyPlay.gear")] },
+            }
+          : briefing
+      }
       onComplete={onComplete!}
       useReportedAccuracy
       scoreDisplay="points"
     >
-      {({ onFinish, reducedEffects: _reducedEffects }) => (
-        <GotchaGearsCore config={gameConfig} onFinish={onFinish} />
+      {({ onFinish, reducedEffects }) => (
+        <GotchaGearsCore
+          reducedEffects={reducedEffects}
+          config={gameConfig}
+          onFinish={onFinish}
+        />
       )}
     </GameShell>
   );

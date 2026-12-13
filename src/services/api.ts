@@ -1,5 +1,8 @@
 import { parseSpecialtyStatus, SPECIALTY_UPDATED } from "@/lib/specialty";
-import { BIOTRAIL_ACTIVITY_ID } from "@shared/progression/advanced";
+import {
+  BIOTRAIL_ACTIVITY_ID,
+  SPARBOTS_ACTIVITY_ID,
+} from "@shared/progression/advanced";
 import type {
   FieldReport,
   Condition,
@@ -584,6 +587,7 @@ export const api = {
       );
     }
     if (
+      data.activityId === SPARBOTS_ACTIVITY_ID ||
       data.activityId === BIOTRAIL_ACTIVITY_ID ||
       (STEM_SET_3_IDS as readonly string[]).includes(data.activityId)
     )

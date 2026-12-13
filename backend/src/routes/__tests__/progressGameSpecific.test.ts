@@ -58,6 +58,12 @@ vi.mock("../../services/analytics", () => ({
 }));
 
 import app from "../../server";
+import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+import {
+  LANTERN_ACTIVITY_ID,
+  LANTERN_SLUG,
+  LANTERN_LESSON_ID,
+} from "@brightboost/greatwork-engine/dist/progression/advanced";
 
 const VALID_ACTIVITY = {
   id: "valid-activity",
@@ -82,6 +88,7 @@ const AVATAR = {
 
 /** A2-01 plus #895 Gotcha Gears payloads (remember.md) — self-contained for route suite. */
 const validByKey: Record<RegisteredGameKey, unknown> = {
+  lantern_grove: { examples: 4, revisions: 2, reflection: "crown" },
   gotcha_gears_unity: { correctCount: 1, attempts: 4, requiredRounds: 7 },
   move_measure: {
     dash: 3,
@@ -126,6 +133,7 @@ const A2_01_KEYS = [
   "qualify_tune_race",
   "boost_path_planner",
   "sparbots",
+  "lantern_grove",
 ] as const satisfies readonly RegisteredGameKey[];
 
 const REGISTRY_KEYS = Object.keys(GAME_SPECIFIC_SCHEMAS) as RegisteredGameKey[];
@@ -231,28 +239,47 @@ describe("POST /api/progress/complete-activity gameSpecific persistence", () => 
       const payload = validByKey[gameKey];
       const expected = GAME_SPECIFIC_SCHEMAS[gameKey].parse(payload);
 
+      // The grove can only report against its own eligible curriculum chain.
+      const lantern = gameKey === "lantern_grove";
+      const moduleSlug = lantern ? LANTERN_SLUG : "test-module";
+      const lessonId = lantern ? LANTERN_LESSON_ID : "lesson-1";
+      const activityId = lantern ? LANTERN_ACTIVITY_ID : "valid-activity";
+      if (lantern) {
+        prismaMock.avatar.findUnique.mockResolvedValue({
+          ...AVATAR,
+          stage: "SPECIALIZED",
+        });
+        prismaMock.progress.findMany.mockResolvedValue(
+          [...STEM_SET_3_IDS, "sparbots"].map((activityId) => ({ activityId })),
+        );
+      }
       // #876: the activity must declare the game the result names.
       prismaMock.activity.findUnique.mockResolvedValue({
         ...VALID_ACTIVITY,
+        id: activityId,
+        lessonId,
+        Lesson: { id: lessonId, Unit: { Module: { slug: moduleSlug } } },
         content: JSON.stringify({ gameKey }),
       });
       prismaMock.progress.findUnique.mockResolvedValue(null);
       prismaMock.progress.findUniqueOrThrow.mockResolvedValue({
         id: "prog-1",
         studentId: "student-123",
-        activityId: "valid-activity",
+        activityId,
         status: "COMPLETED",
         gameSpecific: expected,
       });
 
       const res = await completeActivity({
-        moduleSlug: "test-module",
-        lessonId: "lesson-1",
-        activityId: "valid-activity",
+        moduleSlug,
+        lessonId,
+        activityId,
         timeSpentS: 10,
         result: {
           gameKey,
-          score: 5,
+          ...(lantern
+            ? { score: 1, total: 1, roundsCompleted: 3, streakMax: 0 }
+            : { score: 5 }),
           gameSpecific: payload,
         },
       });

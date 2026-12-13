@@ -3,6 +3,9 @@ import { lazy, Suspense, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSearchParams } from "react-router-dom";
 import type { Band } from "@shared/progression/reedlight";
+const LanternGrove = lazy(
+  () => import("@/components/games/lanternGrove/LanternGrove"),
+);
 const ReedlightGame = lazy(
   () => import("@/components/games/reedlight/ReedlightGame"),
 );
@@ -22,6 +25,19 @@ export default function AdvancedPreview() {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const [band, setBand] = useState<Band>("k2");
+  if (
+    params.get("preview") === "lantern" &&
+    user &&
+    ["teacher", "admin"].includes(user.role.toLowerCase())
+  )
+    return (
+      <main className="max-w-6xl mx-auto p-3">
+        <LanguageToggle languages={["en", "es"]} />
+        <Suspense fallback={<p role="status">{t("specialty.loading")}</p>}>
+          <LanternGrove scope={"staff-preview:" + user.id} />
+        </Suspense>
+      </main>
+    );
   if (
     params.get("preview") === "reedlight" &&
     user &&

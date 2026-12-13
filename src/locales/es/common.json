@@ -1418,7 +1418,7 @@
         "hint": "Un plan son pasos en orden."
       },
       "r5": {
-        "clue": "Buscamos pistas para encontrar una respuesta. Eso se llama…",
+        "clue": "Rojo, azul, rojo, azul. ¿Qué se repite?",
         "correct": "patrón",
         "d1": "suerte",
         "d2": "magia",
@@ -1714,7 +1714,7 @@
       "seeResults": "Ver Resultados",
       "soundOn": "Sonido",
       "soundOff": "Sin Sonido",
-      "keyboardHint": "Presiona 1 2 3 o toca un carril | M silenciar",
+      "keyboardHint": "Presiona 1 2 3 o toca un carril",
       "showdownLabel": "¡DESAFÍO!",
       "finish": "Terminar"
     },
@@ -2684,6 +2684,12 @@
         "question": "¿Qué pueden enseñar una hoja, una rana o una semilla a quien inventa?"
       }
     },
+    "lantern": {
+      "second": "IA / AA · Aventura 2",
+      "title": "Bosque de luces",
+      "description": "Enseña a Pip con ejemplos, prueba con otro amigo y busca la pista que falta.",
+      "locked": "Termina SparBots para entrar al Bosque de luces."
+    },
     "reedlight": {
       "title": "Expedición Luz de Junco",
       "second": "Biotecnología · Misión 2",
@@ -3644,5 +3650,52 @@
     "playAgain": "Volver a jugar",
     "teacherWhisper": "¿Eres docente?",
     "teacherWhisperCta": "Crea tu clase en menos de 2 minutos"
+  },
+  "earlyPlay": {
+    "gear": "Ayuda a encender a Gearbot. Elige la pieza que va con la pista. ¡Sin prisa!",
+    "rhyme": "Busca una palabra que suene igual al final. En la última vuelta, toca la palabra si rima. Si no, toca Pasar.",
+    "bounce": "¡Ayuda a cultivar el jardín! Toca un dibujo para lanzar la pelota hacia él. También puedes mover la paleta y tocar para lanzar.",
+    "space": "Enciende estrellas para contar. Luego toca el número correcto.",
+    "move": "Con movimiento",
+    "still": "Sin movimiento",
+    "pass": "Pasar",
+    "lane": "Carril {{n}}",
+    "match": "¿Rima con",
+    "ending": "Di despacio el final de {{word}}.",
+    "keyboard": "Toca una palabra o pulsa 1, 2 o 3.",
+    "score": "Puntos",
+    "round": "Ronda {{n}} de {{total}}",
+    "ready": "¡Prepárate!",
+    "good": "¡Sí! {{word}}",
+    "aim": "Arrastra para apuntar. ¡Toca para lanzar!",
+    "garden": "Ciencias de la vida",
+    "gardenName": "Rebota y Amigos",
+    "grow": "Elige un dibujo o apunta con ← → y pulsa Espacio.",
+    "add": "Encender una estrella",
+    "less": "Apagar una estrella",
+    "stars": "Estrellas encendidas {{n}}",
+    "counting": "Enciende una estrella por cada dibujo.",
+    "patterns": "¿Cuántas se suman cada vez? Prueba ese salto.",
+    "comparison": "Forma cada grupo y compara los tamaños.",
+    "addition": "Forma el primer grupo. Agrega el segundo grupo.",
+    "subtraction": "Forma el primer número. Apaga algunas estrellas.",
+    "make": "Crea algo para compartir",
+    "first": "Cambiar el primero",
+    "second": "Cambiar el segundo",
+    "repeat": "Crea un patrón para Gearbot. Pregunta qué sigue.",
+    "chant": "Crea una rima. Marca el ritmo con un amigo.",
+    "left": "Grupo izquierdo",
+    "right": "Grupo derecho",
+    "sum": "Forma seis estrellas. ¿Puedes hacer seis de otra forma?",
+    "bloom": "¡Tu planta tiene luz y agua! ¿Qué pasa si cambias una cosa?",
+    "dry": "Tu planta tiene luz. ¿Qué podrías agregar?",
+    "dim": "Regaste tu planta. ¿Qué más la ayuda a crecer?",
+    "both": "Prueba con luz y agua. ¿Qué cambia?",
+    "light": "Luz",
+    "water": "Agua",
+    "word0": "gato",
+    "word1": "pato",
+    "word2": "plato",
+    "word3": "rato"
   }
 }

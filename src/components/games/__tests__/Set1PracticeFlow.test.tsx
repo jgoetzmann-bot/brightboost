@@ -167,3 +167,67 @@ describe("K–2 keeps the same prompt for two retries, then teaches the answer",
     );
   });
 });
+
+describe("self-paced early play", () => {
+  it("keeps the paddle parked for a reader until a launch", async () => {
+    render(<Bounce config={{ gradeBand: "k2" }} />);
+    await tick(40000);
+    expect(screen.getByRole("button", { name: "Water" })).toBeEnabled();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+  it("never spends a gear attempt while waiting and preserves the buttons on retry", async () => {
+    const { container } = render(
+      <Gears
+        config={{
+          gradeBand: "k2",
+          settings: { speed: 9 },
+          rounds: [
+            {
+              clueText: "Pick water",
+              correctLabel: "Water",
+              distractors: ["Rock", "Ice"],
+            },
+          ],
+        }}
+      />,
+    );
+    const before = container.querySelector(".bb-gears")!.textContent;
+    await tick(30000);
+    click("⚙️ Rock");
+    retry();
+    await tick(RETRY_MS);
+    expect(container.querySelector(".bb-gears")!.textContent).toBe(before);
+  });
+  it("keeps three visible word choices and requires an intentional pass for a non-rhyme", async () => {
+    const { container } = render(<Rhyme config={{ gradeBand: "k2" }} />);
+    await tick(60000);
+    for (let i = 0; i < 6; i++) {
+      expect(container.querySelectorAll(".bb-lanes button")).toHaveLength(3);
+      click("Lane 1");
+      if (i === 5) vi.mocked(Math.random).mockReturnValue(0.15);
+      await tick(901);
+    }
+    const pass = screen.getByRole("button", { name: "Pass →" });
+    await tick(30000);
+    expect(pass).toBeEnabled();
+    fireEvent.click(pass);
+    expect(screen.getByRole("status")).not.toHaveTextContent(
+      "Try this one again.",
+    );
+  });
+  it("lets a child build a group, undo and start fresh on the next question", async () => {
+    render(
+      <Quantum
+        config={{ gradeBand: "k2", gameKey: "quantum_quest", sectors: [] }}
+      />,
+    );
+    click("Light one star");
+    click("Light one star");
+    click("Turn off one star");
+    expect(screen.getByText("Stars lit • 1")).toBeInTheDocument();
+    click("3");
+    await tick(710);
+    expect(screen.getByText("Stars lit • 0")).toBeInTheDocument();
+    expect(screen.getByText("2/5")).toBeInTheDocument();
+  });
+});

@@ -18,6 +18,7 @@ import {
  */
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
 import GameShell, { GameResult, MissionBriefing } from "./shared/GameShell";
 import { cn } from "@/lib/utils";
 import { pickLocale } from "@/utils/localizedContent";
@@ -250,9 +251,40 @@ const G35_WORLDS: World[] = [
   },
 ];
 
-/** Exported for the band-integrity test. */
-export function getWorldsForBand(band: GradeBand): World[] {
-  return band === "g3_5" ? G35_WORLDS : WORLDS;
+// Author rhyming sets in the target language. Translating individual English
+// answer words would silently change which pairs share their ending sound.
+const spanishFamilies = [
+  ["ato", "gato pato rato zapato plato trato", "luz pez sol pan flor tren"],
+  ["asa", "casa masa pasa brasa", "gato pan pez sala miel oso"],
+  ["ón", "balón león ratón botón jabón melón", "flor pelo red sol pie mar"],
+  [
+    "ana",
+    "rana lana campana manzana ventana hermana",
+    "pan rosa pera luz sol nube",
+  ],
+  ["ero", "velero bombero florero sombrero", "nube mano pan árbol flor sol"],
+  ["ito", "osito patito gatito pollito", "lago flor red pan mesa oso"],
+  ["una", "luna cuna tuna laguna", "pez pan pato mar rosa mano"],
+  ["illo", "grillo anillo castillo martillo", "sol pan hoja gato rosa mar"],
+  ["ado", "dado helado lado candado", "pan pez miel sol rana tren"],
+];
+const SPANISH_WORLDS = WORLDS.map((w, i) => ({
+  ...w,
+  families: w.families.map((f, j) => {
+    const [id, words, distractors] = spanishFamilies[i * 3 + j];
+    return {
+      ...f,
+      id,
+      pattern: "-" + id,
+      words: words.split(" "),
+      distractors: distractors.split(" "),
+    };
+  }),
+}));
+
+export function getWorldsForBand(band: GradeBand, language = "en"): World[] {
+  if (band === "g3_5") return G35_WORLDS;
+  return language.startsWith("es") ? SPANISH_WORLDS : WORLDS;
 }
 
 const ROUNDS_PER_WORLD = 6;
@@ -466,7 +498,7 @@ function RhymeHUD({
         </span>
         <span
           className={cn(
-            "px-2 py-0.5 rounded-full text-sm font-bold border",
+            "shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-sm font-bold border",
             familyColor.replace("bg-", "border-"),
             "bg-white text-slate-700",
           )}
@@ -549,7 +581,9 @@ function RhymeRideCore({
   const [totalCorrect, setTotalCorrect] = useState(0);
   const [totalRounds, setTotalRounds] = useState(0);
   const [, setShowdownCorrect] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [showEnding, setShowEnding] = useState(false);
+  const mistakes = useRef(0);
 
   const [cards, setCards] = useState<LaneCard[]>([]);
   const [prompt, setPrompt] = useState("");
@@ -575,17 +609,17 @@ function RhymeRideCore({
    * Increments combo, updates max streak, adds to score, increments totalCorrect.
    * Returns the new combo value for feedback text.
    */
-  const registerSuccess = useCallback((points: number): number => {
-    let newCombo = 0;
-    setCombo((c) => {
-      newCombo = c + 1;
+  const registerSuccess = useCallback(
+    (points: number): number => {
+      const newCombo = combo + 1;
+      setCombo(newCombo);
+      setMaxStreak((m) => Math.max(m, newCombo));
+      setTotalCorrect((c) => c + 1);
+      setScore((s) => s + points);
       return newCombo;
-    });
-    setMaxStreak((m) => Math.max(m, newCombo));
-    setTotalCorrect((c) => c + 1);
-    setScore((s) => s + points);
-    return newCombo;
-  }, []);
+    },
+    [combo],
+  );
 
   // ── Spawn a round ──
   const spawnRound = useCallback(
@@ -635,6 +669,8 @@ function RhymeRideCore({
       }));
 
       setPrompt(promptWord);
+      liveCards.current = newCards;
+      setShowEnding(false);
       setCards(newCards);
       setPhase("playing");
     },
@@ -645,7 +681,6 @@ function RhymeRideCore({
   const showdownQueueRef = useRef<
     { word: string; correct: boolean; family: RhymeFamily }[]
   >([]);
-  const [, setShowdownPrompt] = useState("");
 
   const spawnShowdown = useCallback(() => {
     const w = worlds[worldIdx];
@@ -677,7 +712,7 @@ function RhymeRideCore({
       }
       const next = queue[0];
       const fam = next.family;
-      setShowdownPrompt(pick(fam.words));
+      setShowEnding(false);
       setCurrentFamily(fam);
 
       const lane = Math.floor(Math.random() * 3) as 0 | 1 | 2;
@@ -691,8 +726,9 @@ function RhymeRideCore({
         y: -CARD_HEIGHT,
         state: "falling",
       };
+      liveCards.current = [card];
       setCards([card]);
-      setPrompt(pick(fam.words));
+      setPrompt(pick(fam.words.filter((w) => w !== next.word)));
     },
     [],
   );
@@ -705,7 +741,7 @@ function RhymeRideCore({
 
   // ── Animation loop ──
   useEffect(() => {
-    if (phase !== "playing" && phase !== "showdown") return;
+    if (isPractice || (phase !== "playing" && phase !== "showdown")) return;
 
     const isShowdown = phase === "showdown";
     const currentSpeed = isShowdown ? speed * SHOWDOWN_SPEED_MULT : speed;
@@ -740,10 +776,12 @@ function RhymeRideCore({
 
     animRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animRef.current);
-  }, [phase, speed, worldIdx]);
+  }, [phase, speed, worldIdx, isPractice]);
 
   function practiceMiss() {
     if (practice.waiting) return;
+    mistakes.current++;
+    setShowEnding(true);
     const showdown = phase === "showdown";
     const retry = practice.miss() === "retry";
     const sameCards = cards.map((c) => ({
@@ -765,6 +803,7 @@ function RhymeRideCore({
     practice.after(retry ? RETRY_MS : ANSWER_MS, () => {
       setFeedbackText("");
       if (retry) {
+        liveCards.current = sameCards;
         setCards(sameCards);
         setPhase(showdown ? "showdown" : "playing");
         return;
@@ -777,7 +816,7 @@ function RhymeRideCore({
         advanceShowdown(queue, worlds[worldIdx]);
       } else {
         setTotalRounds((r) => r + 1);
-        if (roundIdx + 1 >= ROUNDS_PER_WORLD) setPhase("worldTransition");
+        if (roundIdx + 1 >= ROUNDS_PER_WORLD) spawnShowdown();
         else {
           setRoundIdx((r) => r + 1);
           spawnRound();
@@ -788,6 +827,7 @@ function RhymeRideCore({
 
   // ── Miss handler (called when cards fall off screen) ──
   const handleMiss = useCallback(() => {
+    mistakes.current++;
     if (currentFamily) {
       missedFamiliesRef.current.push(currentFamily);
     }
@@ -841,7 +881,6 @@ function RhymeRideCore({
   onCardsPassed.current = (hadCorrect) => {
     if (practice.waiting) return;
     if (phase === "showdown" && !hadCorrect) handleShowdownDistractorPass();
-    else if (isPractice) practiceMiss();
     else handleMiss();
   };
 
@@ -889,6 +928,7 @@ function RhymeRideCore({
           );
           setFeedbackType("positive");
         } else {
+          mistakes.current++;
           // Shouldn't tap — it's a distractor → gentle penalty
           setCards((prev) =>
             prev.map((c) =>
@@ -960,8 +1000,9 @@ function RhymeRideCore({
 
           // Check for showdown trigger
           if (
-            totalCorrect + 1 > 0 &&
-            (totalCorrect + 1) % SHOWDOWN_EVERY === 0
+            isPractice
+              ? nextRound >= ROUNDS_PER_WORLD
+              : (totalCorrect + 1) % SHOWDOWN_EVERY === 0
           ) {
             spawnShowdown();
             return;
@@ -979,6 +1020,7 @@ function RhymeRideCore({
           practiceMiss();
           return;
         }
+        mistakes.current++;
         // ── Wrong hit ──
         setCards((prev) =>
           prev.map((c) =>
@@ -1026,27 +1068,27 @@ function RhymeRideCore({
   const advanceWorld = useCallback(() => {
     setWorldIdx((w) => w + 1);
     setRoundIdx(0);
-    setFamilyIdx(0);
+    setFamilyIdx(1);
     setLives((l) => Math.min(l + 1, 3)); // bonus life between worlds
-    setPhase("playing");
-    // Spawn will happen via effect
-    setTimeout(() => {
-      const nextWorld = worlds[worldIdx + 1];
-      if (nextWorld) {
-        spawnRound(nextWorld.families[0]);
-      }
-    }, 100);
+    const nextWorld = worlds[worldIdx + 1];
+    if (nextWorld) spawnRound(nextWorld.families[0]);
   }, [worlds, worldIdx, spawnRound]);
 
   const finishGame = useCallback(() => {
     onFinish({
       gameKey: "rhymo_rhyme_rocket",
       score,
+      accuracy:
+        (100 * totalCorrect) /
+        Math.max(
+          ROUNDS_PER_WORLD * worlds.length,
+          totalCorrect + mistakes.current,
+        ),
       total: totalRounds || ROUNDS_PER_WORLD * worlds.length,
       streakMax: maxStreak,
       roundsCompleted: totalRounds,
     });
-  }, [worlds, score, totalRounds, maxStreak, onFinish]);
+  }, [worlds, score, totalRounds, totalCorrect, maxStreak, onFinish]);
 
   // ── Keyboard handler ──
   useEffect(() => {
@@ -1064,7 +1106,6 @@ function RhymeRideCore({
         e.preventDefault();
         handleLaneTap(lane as 0 | 1 | 2);
       }
-      if (key === "m") setMuted((m) => !m);
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -1152,27 +1193,18 @@ function RhymeRideCore({
   }
 
   if (!world || !currentFamily) return null;
+  const ending = currentFamily.pattern.slice(1);
+  const single = cards.length === 1;
+  const saying = single ? t("earlyPlay.match") : promptLabel;
 
   return (
     <div className="space-y-3">
-      {/* Mute toggle */}
-      <div className="flex justify-end max-w-[480px] mx-auto">
-        <button
-          onClick={() => setMuted((m) => !m)}
-          className="text-xs px-2 py-1 rounded bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
-          aria-label={
-            muted ? t("games.rhymeRide.soundOn") : t("games.rhymeRide.soundOff")
-          }
-        >
-          {muted ? "🔇" : "🔊"}{" "}
-          {muted ? t("games.rhymeRide.soundOff") : t("games.rhymeRide.soundOn")}
-        </button>
-      </div>
-
       {/* HUD */}
       <RhymeHUD
         prompt={prompt}
-        promptLabel={promptLabel}
+        promptLabel={
+          isPractice && cards.length === 1 ? t("earlyPlay.match") : promptLabel
+        }
         familyPattern={currentFamily.pattern}
         familyColor={currentFamily.color}
         familyIcon={currentFamily.icon}
@@ -1189,13 +1221,101 @@ function RhymeRideCore({
       />
 
       {/* Lane field */}
-      <LaneField
-        cards={cards}
-        onLaneTap={handleLaneTap}
-        worldTheme={world.theme}
-        reducedMotion={reducedEffects}
-        combo={combo}
-      />
+      {isPractice ? (
+        <>
+          <div className="bb-ride" aria-hidden="true">
+            <span
+              style={{
+                left:
+                  (single
+                    ? 100
+                    : ((roundIdx +
+                        (feedbackType === "positive" && feedbackText ? 1 : 0)) *
+                        100) /
+                      ROUNDS_PER_WORLD) + "%",
+              }}
+            >
+              🚲
+            </span>
+            <b>{single ? "🏁" : world.icon}</b>
+          </div>
+          <PracticeTools
+            text={
+              saying +
+              " " +
+              prompt +
+              "? " +
+              cards.map((c) => c.word).join(". ") +
+              (single ? ". " + t("earlyPlay.pass") : "")
+            }
+            moving={moving && !reducedEffects}
+            toggle={reducedEffects ? undefined : () => setMoving((m) => !m)}
+          />
+          <div
+            className={
+              "bb-picks bb-lanes" +
+              (moving && !reducedEffects ? " bb-moving" : "")
+            }
+          >
+            {cards.map((card) => (
+              <button
+                type="button"
+                key={card.id}
+                aria-label={
+                  single ? card.word : t("earlyPlay.lane", { n: card.lane + 1 })
+                }
+                aria-describedby={card.id}
+                disabled={practice.waiting}
+                onClick={() => handleLaneTap(card.lane)}
+              >
+                <span aria-hidden="true">{single ? "♫" : card.lane + 1}</span>
+                <span id={card.id}>
+                  {(card.state === "hit" ||
+                    (feedbackText && feedbackType === "positive")) &&
+                  card.word.endsWith(ending) ? (
+                    <>
+                      {card.word.slice(0, -ending.length)}
+                      <mark>{ending}</mark>
+                    </>
+                  ) : (
+                    card.word
+                  )}
+                </span>
+              </button>
+            ))}
+          </div>
+          {single && (
+            <div className="text-center">
+              <button
+                type="button"
+                className="bb-pass"
+                disabled={phase !== "showdown" || practice.waiting}
+                onClick={() => {
+                  if (phase === "showdown" && !practice.waiting) {
+                    if (cards[0].correct) practiceMiss();
+                    else handleShowdownDistractorPass();
+                  }
+                }}
+              >
+                {t("earlyPlay.pass")} →
+              </button>
+            </div>
+          )}
+          {showEnding && (
+            <p className="text-center text-indigo-900 font-bold">
+              {t("earlyPlay.ending", { word: prompt })} {currentFamily.pattern}
+            </p>
+          )}
+        </>
+      ) : (
+        <LaneField
+          cards={cards}
+          onLaneTap={handleLaneTap}
+          worldTheme={world.theme}
+          reducedMotion={reducedEffects}
+          combo={combo}
+        />
+      )}
 
       {/* Feedback overlay */}
       {feedbackText && (
@@ -1215,8 +1335,12 @@ function RhymeRideCore({
       )}
 
       {/* Keyboard hint */}
-      <p className="text-center text-xs text-slate-400 max-w-[480px] mx-auto">
-        {t("games.rhymeRide.keyboardHint")}
+      <p className="text-center text-sm text-slate-600 max-w-[480px] mx-auto">
+        {isPractice
+          ? single
+            ? t("earlyPlay.rhyme")
+            : t("earlyPlay.keyboard")
+          : t("games.rhymeRide.keyboardHint")}
       </p>
     </div>
   );
@@ -1233,9 +1357,9 @@ export default function RhymeRideGame({
   config?: any;
   onComplete?: (result: GameResult) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const band = getGradeBand(config);
-  const worlds = getWorldsForBand(band);
+  const worlds = getWorldsForBand(band, i18n.language);
   // g3_5 plays the same mechanic ~25% faster with a tighter reflex window.
   const speedMultiplier = band === "g3_5" ? 1.25 : 1;
   // g3_5 families are ending patterns (-tion, -ment), not strict rhymes,
@@ -1272,13 +1396,27 @@ export default function RhymeRideGame({
 
   return (
     <GameShell
+      remix={band === "k2" ? <PracticeRemix kind="rhyme" /> : undefined}
       gameKey="rhymo_rhyme_rocket"
       title={t("games.rhymeRide.title", { defaultValue: "Rhyme & Ride" })}
-      briefing={briefing}
+      briefing={
+        band === "k2"
+          ? {
+              ...briefing,
+              compact: true,
+              story: t("earlyPlay.rhyme"),
+              tips: [],
+              controlInstructions: { buttons: [t("earlyPlay.rhyme")] },
+            }
+          : briefing
+      }
       onComplete={onComplete!}
+      useReportedAccuracy
+      scoreDisplay="points"
     >
       {({ onFinish, reducedEffects }) => (
         <RhymeRideCore
+          key={i18n.language}
           onFinish={onFinish}
           reducedEffects={reducedEffects}
           worlds={worlds}

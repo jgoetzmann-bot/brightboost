@@ -51,24 +51,35 @@ describe.each(ADVANCED_ACTIVITIES)(
       lessonId: advanced.lessonId,
       activityId: advanced.activityId,
       timeSpentS: 30,
-      ...("prerequisite" in advanced
+      ...(advanced.activityId === "lantern-grove"
         ? {
-            attemptId: "57ffe284-f1f1-4bc5-8b90-6241a9821d44",
-            gradeBand: "k2",
             result: {
               gameKey: advanced.gameKey,
-              reedlightReport: {
-                conditionId: "normal",
-                prediction: "mesh",
-                inflowMatched: true,
-                intervalMatched: true,
-                trials: [[5, 2]],
-                controlAnswer: null,
-                claimAnswer: "reed",
-              },
+              score: 1,
+              total: 1,
+              streakMax: 0,
+              roundsCompleted: 3,
+              gameSpecific: { examples: 4, revisions: 2, reflection: "crown" },
             },
           }
-        : {}),
+        : advanced.activityId === "reedlight-expedition"
+          ? {
+              attemptId: "57ffe284-f1f1-4bc5-8b90-6241a9821d44",
+              gradeBand: "k2",
+              result: {
+                gameKey: advanced.gameKey,
+                reedlightReport: {
+                  conditionId: "normal",
+                  prediction: "mesh",
+                  inflowMatched: true,
+                  intervalMatched: true,
+                  trials: [[5, 2]],
+                  controlAnswer: null,
+                  claimAnswer: "reed",
+                },
+              },
+            }
+          : { result: undefined }),
     };
     beforeEach(() => {
       vi.clearAllMocks();
@@ -141,7 +152,7 @@ describe.each(ADVANCED_ACTIVITIES)(
       expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
     });
     if ("prerequisite" in advanced) {
-      it("requires persisted BioTrail for both writers even in the correct branch", async () => {
+      it("requires persisted game one for both writers even in the correct branch", async () => {
         mocks.prisma.progress.findMany.mockResolvedValue(
           STEM_SET_3_IDS.map((activityId) => ({ activityId })),
         );
@@ -155,6 +166,26 @@ describe.each(ADVANCED_ACTIVITIES)(
           ).toBe(403);
         expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
       });
+    }
+    if (advanced.activityId === "lantern-grove") {
+      it("rejects missing guides and forged score units before rewards", async () => {
+        for (const result of [
+          undefined,
+          { ...body.result, score: 50 },
+          { ...body.result, gameSpecific: undefined },
+        ]) {
+          expect(
+            (
+              await request(app)
+                .post("/progress/complete-activity")
+                .send({ ...body, result })
+            ).status,
+          ).toBe(400);
+        }
+        expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+    }
+    if (advanced.activityId === "reedlight-expedition") {
       it("does not write a checkpoint for an unenrolled learner", async () => {
         mocks.prisma.enrollment.findMany.mockResolvedValueOnce([]);
         expect(
@@ -184,7 +215,9 @@ describe.each(ADVANCED_ACTIVITIES)(
               result: {
                 ...body.result,
                 reedlightReport: {
-                  ...body.result!.reedlightReport,
+                  ...("reedlightReport" in body.result!
+                    ? body.result!.reedlightReport
+                    : {}),
                   conditionId: "mixed",
                   trials: [[4, 4]],
                   claimAnswer: "close",

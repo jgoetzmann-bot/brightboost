@@ -1782,7 +1782,7 @@
       "seeResults": "Xem kết quả",
       "soundOn": "Bật âm thanh",
       "soundOff": "Tắt âm thanh",
-      "keyboardHint": "Nhấn 1 2 3 hoặc chạm vào làn | M tắt tiếng",
+      "keyboardHint": "Nhấn 1 2 3 hoặc chạm vào làn",
       "showdownLabel": "ĐỐI ĐẦU!",
       "score": "Điểm",
       "finish": "Hoàn thành"
@@ -2299,6 +2299,12 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "lantern": {
+      "second": "AI / ML · Chuyến đi 2",
+      "title": "Rừng đèn lồng",
+      "description": "Dạy Pip bằng ví dụ, thử với bạn mới và tìm manh mối còn thiếu.",
+      "locked": "Hoàn thành SparBots để mở Rừng đèn lồng."
     },
     "reedlight": {
       "title": "Thám hiểm Ánh Lau",

@@ -25,6 +25,25 @@ describe("Advanced specialty policy", () => {
       ).toEqual({ allowed: false, reason: "not_specialized" });
     }
   });
+  it("requires completed SparBots for Lantern Grove, even with a teacher assignment", () => {
+    const slug = "advanced-ai-lantern-grove";
+    const access = (archetype: string, completedActivityIds: string[]) =>
+      resolveModuleAccess({
+        slug,
+        module: { slug, level: "K-2", published: true },
+        hiddenSlugs: new Set(),
+        completedActivityIds,
+        archetype,
+        gradeBand: "k2",
+        assignedModuleSlugs: [slug],
+      });
+    expect(access("AI", ["sparbots"]).allowed).toBe(true);
+    expect(access("AI", [])).toEqual({
+      allowed: false,
+      reason: "sparbots_required",
+    });
+    expect(access("QUANTUM", ["sparbots"]).allowed).toBe(false);
+  });
   it("opens SparBots only for AI, including assigned content", () => {
     expect(canAccessModule({ slug: SPARBOTS_SLUG, archetype: "AI" })).toBe(
       true,
@@ -51,6 +70,7 @@ describe("Advanced specialty policy", () => {
     expect(parseSpecialtyStatus(valid)).toEqual({
       ...valid,
       biotrailCompleted: false,
+      sparbotsCompleted: false,
     });
     for (const invalid of [
       { ...valid, completed: 4 },

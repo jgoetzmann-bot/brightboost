@@ -21,6 +21,7 @@ import {
 import {
   SPECIALTIES,
   BIOTRAIL_PATH,
+  LANTERN_PATH,
   REEDLIGHT_PATH,
   SPARBOTS_PATH,
   QUBIT_COVE_PATH,
@@ -57,6 +58,16 @@ export function SpecialtyExperience({
   const Icon = SPECIALTY_ICONS[active];
   const chosen = data.unlocked && data.specialty !== null;
   const game = FIRST_GAMES[active];
+  const second =
+    active === "AI"
+      ? { key: "lantern", path: LANTERN_PATH, open: data.sparbotsCompleted }
+      : active === "BIOTECH"
+        ? {
+            key: "reedlight",
+            path: REEDLIGHT_PATH,
+            open: data.biotrailCompleted,
+          }
+        : null;
   async function commit() {
     if (saving) return;
     setSaving(true);
@@ -216,27 +227,27 @@ export function SpecialtyExperience({
               </Link>
             )}
           </div>
-          {active === "BIOTECH" && !onPlay && (
-            <section className="specialty-mission specialty-reedlight">
+          {second && !onPlay && (
+            <section className="specialty-mission specialty-second">
               <p className="specialty-eyebrow">
-                {t("specialty.reedlight.second")}
+                {t(`specialty.${second.key}.second`)}
               </p>
-              <h2>{t("specialty.reedlight.title")}</h2>
-              <p>{t("specialty.reedlight.description")}</p>
-              {data.biotrailCompleted ? (
+              <h2>{t(`specialty.${second.key}.title`)}</h2>
+              <p>{t(`specialty.${second.key}.description`)}</p>
+              {second.open ? (
                 <Link
                   className={`${buttonVariants()} specialty-primary`}
-                  to={REEDLIGHT_PATH}
+                  to={second.path}
                 >
                   {t("specialty.play", {
-                    title: t("specialty.reedlight.title"),
+                    title: t(`specialty.${second.key}.title`),
                   })}
                   <ArrowRight size={19} />
                 </Link>
               ) : (
                 <p className="specialty-badge">
                   <LockKeyhole size={18} />
-                  {t("specialty.reedlight.locked")}
+                  {t(`specialty.${second.key}.locked`)}
                 </p>
               )}
             </section>

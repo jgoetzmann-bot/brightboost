@@ -6,6 +6,7 @@ export type ReedlightCompletion = {
   reedlightBand: Band;
   reedlightReport: FieldReport;
 };
+const LanternActivity = lazy(() => import("./lanternGrove/LanternActivity"));
 const ReedlightActivity = lazy(() => import("./reedlight/ReedlightActivity"));
 const BioTrailActivity = lazy(() => import("./BioTrailActivity"));
 const QubitCoveActivity = lazy(() => import("./QubitCoveActivity"));
@@ -81,6 +82,7 @@ export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
   biotrail: BioTrailActivity,
   reedlight_expedition: ReedlightActivity,
   sparbots: SparBotsActivity,
+  lantern_grove: LanternActivity,
 
   // ── Set 3 keys ──
   great_work: GreatWorkActivity,

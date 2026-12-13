@@ -7,6 +7,11 @@ import i18n from "../i18n";
  */
 const CONTENT_NAMES: Record<string, Record<string, string>> = {
   es: {
+    "Lantern Grove": "Bosque de luces",
+    "Teach Pip with examples, test a new friend and find a missing clue.":
+      "Enseña a Pip con ejemplos, prueba con otro amigo y busca la pista que falta.",
+    "The lantern trail": "El sendero de luces",
+    "Test a new friend": "Prueba con un amigo nuevo",
     "Reedlight Expedition": "Expedición Luz de Junco",
     "Compare two marsh windows and use matched observations to explain what changed.":
       "Compara dos ventanas del humedal y usa observaciones emparejadas para explicar qué cambió.",
@@ -74,6 +79,11 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Set 2: Califica, Ajusta, Compite",
   },
   vi: {
+    "Lantern Grove": "Rừng đèn lồng",
+    "Teach Pip with examples, test a new friend and find a missing clue.":
+      "Dạy Pip bằng ví dụ, thử với bạn mới và tìm manh mối còn thiếu.",
+    "The lantern trail": "Đường đèn lồng",
+    "Test a new friend": "Thử với bạn mới",
     "Reedlight Expedition": "Thám hiểm Ánh Lau",
     "Compare two marsh windows and use matched observations to explain what changed.":
       "So sánh hai ô cửa ở đầm lầy và dùng các cặp quan sát để giải thích điều đã thay đổi.",
@@ -126,6 +136,11 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Bộ 2: Thử, Điều Chỉnh, Đua",
   },
   "zh-CN": {
+    "Lantern Grove": "灯笼林",
+    "Teach Pip with examples, test a new friend and find a missing clue.":
+      "用例子教皮普，在新朋友身上试一试，找出缺少的线索。",
+    "The lantern trail": "灯笼小径",
+    "Test a new friend": "和新朋友试一试",
     "Reedlight Expedition": "芦光探险",
     "Compare two marsh windows and use matched observations to explain what changed.":
       "比较湿地里的两扇观察窗，用成对的观察结果解释变化。",

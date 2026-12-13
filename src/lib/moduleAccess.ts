@@ -2,6 +2,8 @@ import {
   ADVANCED_SPECIALTIES,
   BIOTRAIL_ACTIVITY_ID,
   REEDLIGHT_SLUG,
+  LANTERN_SLUG,
+  SPARBOTS_ACTIVITY_ID,
 } from "@shared/progression/advanced";
 /**
  * Centralized module-access logic for set-gated and specialization-locked content.
@@ -158,6 +160,7 @@ export type ModuleAccessDenialReason =
   | "hidden"
   | "wrong_grade"
   | "not_specialized"
+  | "sparbots_required"
   | "biotrail_required"
   | "locked_set";
 
@@ -220,6 +223,7 @@ export const MODULE_UNAVAILABLE_REASON_KEYS: Record<
   hidden: "modules.unavailable.generic",
   wrong_grade: "modules.unavailable.wrongGrade",
   not_specialized: "modules.unavailable.notSpecialized",
+  sparbots_required: "specialty.lantern.locked",
   biotrail_required: "specialty.reedlight.locked",
   locked_set: "modules.unavailable.lockedSet",
 };
@@ -247,7 +251,7 @@ export function isHiddenTarget(
  * fetching at all — for an ungated slug the answer cannot change.
  */
 export function isProgressionGatedSlug(slug: string): boolean {
-  if (slug === REEDLIGHT_SLUG) return true;
+  if (slug === LANTERN_SLUG || slug === REEDLIGHT_SLUG) return true;
   return isSet2ModuleSlug(slug) || isSet3ModuleSlug(slug);
 }
 
@@ -395,6 +399,11 @@ export function resolveModuleAccess(
     return { allowed: false, reason: "not_specialized" };
   }
 
+  if (
+    slug === LANTERN_SLUG &&
+    !completedActivityIds.includes(SPARBOTS_ACTIVITY_ID)
+  )
+    return { allowed: false, reason: "sparbots_required" };
   if (
     slug === REEDLIGHT_SLUG &&
     !completedActivityIds.includes(BIOTRAIL_ACTIVITY_ID)

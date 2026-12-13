@@ -464,6 +464,7 @@ function mapDenial(
     | "unregistered"
     | "hidden"
     | "wrong_grade"
+    | "sparbots_required"
     | "biotrail_required"
     | "not_specialized"
     | "locked_set",
@@ -479,6 +480,7 @@ function mapDenial(
       return "wrong_grade";
     case "not_specialized":
       return "not_context_eligible";
+    case "sparbots_required":
     case "biotrail_required":
     case "locked_set":
       return "locked";

@@ -20,6 +20,7 @@ import {
  */
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
 import GameShell, {
   type GameResult,
   type MissionBriefing,
@@ -285,16 +286,23 @@ function BouncePlayfield({
   }
 
   // ── Launch the ball (explicit action: Space/Enter key or Launch button) ──
-  function launchBall() {
+  function launchBall(gate?: number) {
     if (phaseRef.current !== "waiting" || finishedRef.current) return;
 
-    // Launch from current paddle position (aiming matters)
+    // Picture choices aim at the exact centre and use normal collision feedback.
+    phaseRef.current = "active";
+    if (gate !== undefined) {
+      const target = gateRanges()[gate];
+      paddleXRef.current = (target.left + target.right - PADDLE_W) / 2;
+      syncPaddle();
+      snapBallToPaddle();
+    }
     ball.current.x = paddleXRef.current + PADDLE_W / 2;
     ball.current.y = PADDLE_Y - BALL_R - 4;
 
     outcomeLock.current = false;
     const speed = INITIAL_SPEED + roundIndex * SPEED_INCREMENT;
-    const angle = (Math.random() - 0.5) * 0.6; // gentle initial angle
+    const angle = gate !== undefined ? 0 : (Math.random() - 0.5) * 0.6; // gentle initial angle
     ball.current.vx = Math.sin(angle) * speed;
     ball.current.vy = -Math.cos(angle) * speed;
     setPhase("active");
@@ -434,6 +442,7 @@ function BouncePlayfield({
     const readyTimer = addTimer(() => {
       if (finishedRef.current) return;
       setPhase("waiting");
+      if (band === "k2") return;
 
       // Safety auto-launch if the player doesn't interact
       addTimer(() => {
@@ -502,7 +511,7 @@ function BouncePlayfield({
           setHitGateIdx(hitGate);
 
           if (isCorrect) {
-            resolveRef.current(true, `Yes! ${label} is correct!`);
+            resolveRef.current(true, t("earlyPlay.good", { word: label }));
           } else {
             resolveRef.current(
               false,
@@ -583,6 +592,11 @@ function BouncePlayfield({
   // ── Global keyboard listeners ──
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest("button, input, select, textarea, a")
+      )
+        return;
       // Movement keys — aim only, never launch
       if (["ArrowLeft", "ArrowRight", "a", "d", "A", "D"].includes(e.key)) {
         e.preventDefault();
@@ -668,7 +682,7 @@ function BouncePlayfield({
       {currentRound && phase !== "complete" && (
         <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-lime-50 border border-emerald-200 p-4 text-center shadow-sm">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">
-            Round {roundIndex + 1} of {ROUNDS.length}
+            {t("earlyPlay.round", { n: roundIndex + 1, total: ROUNDS.length })}
           </p>
           <p className="mt-1 text-xl font-extrabold text-slate-900 md:text-2xl leading-snug">
             {resolveText(t, currentRound.clueText)}
@@ -699,7 +713,7 @@ function BouncePlayfield({
             </div>
           )}
           <div className="text-emerald-700 tabular-nums">
-            Score: {score}/{ROUNDS.length}
+            {t("earlyPlay.score")}: {score}/{ROUNDS.length}
           </div>
           {streak >= 2 && (
             <div
@@ -711,6 +725,46 @@ function BouncePlayfield({
         </div>
       )}
 
+      {band === "k2" && currentRound && phase !== "complete" && (
+        <>
+          <PracticeTools
+            text={[resolveText(t, currentRound.clueText), ...gateLabels].join(
+              ". ",
+            )}
+          />
+          <div className="bb-picks bb-buds">
+            {gateLabels.map((label, index) => {
+              const authored = [
+                resolveText(t, currentRound.correctLabel),
+                ...pickLocale(
+                  currentRound.distractors,
+                  currentRound.distractors.en,
+                ),
+              ];
+              return (
+                <button
+                  type="button"
+                  key={index}
+                  disabled={phase !== "waiting"}
+                  onClick={() => launchBall(index)}
+                >
+                  <span aria-hidden="true">
+                    {currentRound.pictures?.[authored.indexOf(label)]}
+                  </span>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="bb-track" aria-hidden="true">
+            {ROUNDS.map((_, i) => (
+              <span key={i} className="text-xl">
+                {i < score ? "🌻" : "🌱"}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
       {/* ── Playfield (responsive wrapper) ── */}
       <div
         ref={wrapperRef}
@@ -819,7 +873,7 @@ function BouncePlayfield({
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="bounce-in rounded-2xl bg-white/90 px-8 py-4 shadow-xl border border-emerald-200">
                   <p className="text-2xl font-extrabold text-emerald-700">
-                    Get Ready!
+                    {t("earlyPlay.ready")}
                   </p>
                 </div>
               </div>
@@ -829,11 +883,7 @@ function BouncePlayfield({
             {phase === "waiting" && (
               <div className="absolute inset-0 flex items-end justify-center pb-16 pointer-events-none">
                 <p className="slide-up-fade text-sm font-bold text-emerald-800 bg-white/80 px-4 py-1.5 rounded-full shadow">
-                  {/* TODO: add translations for coach string */}
-                  {pickLocale(
-                    { en: "Drag to aim. Tap anywhere to bounce!" },
-                    "Drag to aim. Tap anywhere to bounce!",
-                  )}
+                  {t("earlyPlay.aim")}
                 </p>
               </div>
             )}
@@ -864,10 +914,12 @@ function BouncePlayfield({
       {/* ── Controls hint ── */}
       {phase !== "complete" && (
         <p className="text-center text-xs text-slate-400">
-          {t("games.bounceBuds.controls", {
-            defaultValue:
-              "\u2190 \u2192 to aim \u2022 Space to bounce \u2022 or drag to aim, tap to launch",
-          })}
+          {band === "k2"
+            ? t("earlyPlay.grow")
+            : t("games.bounceBuds.controls", {
+                defaultValue:
+                  "\u2190 \u2192 to aim \u2022 Space to bounce \u2022 or drag to aim, tap to launch",
+              })}
         </p>
       )}
     </div>
@@ -906,15 +958,35 @@ export default function BounceBudsGame({
   config?: any;
   onComplete?: (result: GameResult) => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const title = t("earlyPlay.gardenName");
   return (
     <GameShell
+      remix={
+        getGradeBand(config) === "k2" ? (
+          <PracticeRemix kind="bounce" />
+        ) : undefined
+      }
       gameKey="buddy_garden_sort"
-      title="Bounce & Buds"
-      briefing={BRIEFING}
+      title={title}
+      briefing={
+        getGradeBand(config) === "k2"
+          ? {
+              ...BRIEFING,
+              title,
+              chapterLabel: t("earlyPlay.garden"),
+              compact: true,
+              story: t("earlyPlay.bounce"),
+              tips: [],
+              controlInstructions: { buttons: [t("earlyPlay.grow")] },
+            }
+          : BRIEFING
+      }
       onComplete={onComplete ?? (() => {})}
     >
       {({ onFinish, reducedEffects }) => (
         <BouncePlayfield
+          key={i18n.language}
           onFinish={onFinish}
           config={config}
           reducedEffects={reducedEffects}

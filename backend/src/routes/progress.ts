@@ -47,6 +47,8 @@ import { finishGreatWork } from "../services/greatWorkCompletion";
 import { GameError } from "../utils/errors";
 
 import {
+  LANTERN_ACTIVITY_ID,
+  LANTERN_GAME_KEY,
   REEDLIGHT_ACTIVITY_ID,
   REEDLIGHT_GAME_KEY,
   REEDLIGHT_SLUG,
@@ -450,6 +452,27 @@ router.post(
 
     // Reedlight is an investigation: only a checked field report can earn credit.
     let fieldFinding: ValidatedFinding | undefined;
+    if (
+      activityId === LANTERN_ACTIVITY_ID ||
+      declaredKey === LANTERN_GAME_KEY ||
+      result?.gameKey === LANTERN_GAME_KEY
+    ) {
+      if (
+        activityId !== LANTERN_ACTIVITY_ID ||
+        declaredKey !== LANTERN_GAME_KEY ||
+        result?.gameKey !== LANTERN_GAME_KEY ||
+        !gs ||
+        result.score !== 1 ||
+        result.total !== 1 ||
+        result.roundsCompleted !== 3 ||
+        result.streakMax !== 0 ||
+        result.reedlightReport ||
+        result.greatWorkSave
+      )
+        return res
+          .status(400)
+          .json({ error: "Expected a complete Lantern Grove guide" });
+    }
     if (
       activityId === REEDLIGHT_ACTIVITY_ID ||
       declaredKey === REEDLIGHT_GAME_KEY ||

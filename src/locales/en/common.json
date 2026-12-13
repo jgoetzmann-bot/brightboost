@@ -1456,7 +1456,7 @@
         "hint": "A plan is steps in order."
       },
       "r5": {
-        "clue": "We look at clues to find an answer. That is called…",
+        "clue": "Red, blue, red, blue. What repeats?",
         "correct": "pattern",
         "d1": "luck",
         "d2": "magic",
@@ -1752,7 +1752,7 @@
       "seeResults": "See Results",
       "soundOn": "Sound On",
       "soundOff": "Sound Off",
-      "keyboardHint": "Press 1 2 3 or tap a lane | M mute",
+      "keyboardHint": "Press 1 2 3 or tap a lane",
       "showdownLabel": "SHOWDOWN!",
       "finish": "Finish"
     },
@@ -3025,6 +3025,12 @@
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
     },
+    "lantern": {
+      "second": "AI / ML · Adventure 2",
+      "title": "Lantern Grove",
+      "description": "Teach Pip with examples, test a new friend and find a missing clue.",
+      "locked": "Finish SparBots to open Lantern Grove."
+    },
     "reedlight": {
       "title": "Reedlight Expedition",
       "second": "Biotech · Mission 2",
@@ -3923,5 +3929,52 @@
     "ownership": "All platform content, including educational materials, activities, and interface elements, is owned by the Bright Bots Initiative. User-generated data, such as progress records and scores, belongs to the respective user.",
     "liabilityTitle": "Limitation of Liability",
     "liability": "Bright Boost is provided “as-is” for the duration of the pilot program. We make no warranties, express or implied, regarding the availability, accuracy, or fitness of the platform for any particular purpose. Use of the platform is at your own risk."
+  },
+  "earlyPlay": {
+    "gear": "Help Gearbot power up. Pick the gear that fits the clue. Take your time!",
+    "rhyme": "Find a word with the same ending sound. On the last lap, tap the word if it rhymes. If it doesn’t, tap Pass.",
+    "bounce": "Help Buddy grow a garden! Tap a picture to bounce straight to it. Or drag the paddle and tap to launch.",
+    "space": "Light up stars to help you count. Then tap the number that fits.",
+    "move": "Add motion",
+    "still": "Hold still",
+    "pass": "Pass",
+    "lane": "Lane {{n}}",
+    "match": "Does it rhyme with",
+    "ending": "Say the end of {{word}} slowly.",
+    "keyboard": "Tap a word or press 1, 2 or 3.",
+    "score": "Score",
+    "round": "Round {{n}} of {{total}}",
+    "ready": "Get ready!",
+    "good": "Yes! {{word}}",
+    "aim": "Drag to aim. Tap to bounce!",
+    "garden": "Life science",
+    "gardenName": "Bounce & Buds",
+    "grow": "Choose a picture or aim with ← → and press Space.",
+    "add": "Light one star",
+    "less": "Turn off one star",
+    "stars": "Stars lit • {{n}}",
+    "counting": "Light one star for each picture.",
+    "patterns": "How many more each time? Try that jump.",
+    "comparison": "Build each group. Compare their sizes.",
+    "addition": "Make the first group. Add the next group.",
+    "subtraction": "Show the first number. Turn some stars off.",
+    "make": "Make one to share",
+    "first": "Change first",
+    "second": "Change second",
+    "repeat": "Make a pattern for Gearbot. Ask a friend what comes next.",
+    "chant": "Make a rhyme. Tap the beat with a friend.",
+    "left": "Left group",
+    "right": "Right group",
+    "sum": "Make six stars. Can you make six a different way?",
+    "bloom": "Your plant has light and water! What if you change one?",
+    "dry": "Your plant has light. What could you add?",
+    "dim": "You watered your plant. What else helps it grow?",
+    "both": "Try light and water. What changes?",
+    "light": "Light",
+    "water": "Water",
+    "word0": "cat",
+    "word1": "hat",
+    "word2": "bat",
+    "word3": "mat"
   }
 }

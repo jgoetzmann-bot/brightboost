@@ -209,5 +209,49 @@ async function seedAdvanced(prisma, teacherId) {
     update: reedlightActivityData,
     create: { id: "reedlight-expedition", ...reedlightActivityData },
   });
+  const lanternDetails = {
+    title: "Lantern Grove",
+    description:
+      "Teach Pip with examples, test a new friend and find a missing clue.",
+    level: "K-2",
+    published: true,
+  };
+  const lantern = await prisma.module.upsert({
+    where: { slug: "advanced-ai-lantern-grove" },
+    update: lanternDetails,
+    create: { slug: "advanced-ai-lantern-grove", ...lanternDetails },
+  });
+  const lanternUnitData = {
+    moduleId: lantern.id,
+    title: "The lantern trail",
+    order: 1,
+  };
+  const lanternUnit = await prisma.unit.upsert({
+    where: { id: "lantern-trail" },
+    update: lanternUnitData,
+    create: { id: "lantern-trail", teacherId, ...lanternUnitData },
+  });
+  const lanternLessonData = {
+    unitId: lanternUnit.id,
+    title: "Test a new friend",
+    order: 1,
+  };
+  const lanternLesson = await prisma.lesson.upsert({
+    where: { id: "lantern-grove-trail" },
+    update: lanternLessonData,
+    create: { id: "lantern-grove-trail", ...lanternLessonData },
+  });
+  const lanternActivityData = {
+    lessonId: lanternLesson.id,
+    title: lanternDetails.title,
+    kind: "INTERACT",
+    order: 1,
+    content: JSON.stringify({ gameKey: "lantern_grove" }),
+  };
+  await prisma.activity.upsert({
+    where: { id: "lantern-grove" },
+    update: lanternActivityData,
+    create: { id: "lantern-grove", ...lanternActivityData },
+  });
 }
 module.exports = { seedAdvanced };

@@ -12,6 +12,10 @@ export const REEDLIGHT_SLUG = "advanced-biotech-reedlight";
 export const REEDLIGHT_LESSON_ID = "reedlight-siltglass-dock";
 export const REEDLIGHT_ACTIVITY_ID = "reedlight-expedition";
 export const REEDLIGHT_GAME_KEY = "reedlight_expedition";
+export const LANTERN_SLUG = "advanced-ai-lantern-grove";
+export const LANTERN_LESSON_ID = "lantern-grove-trail";
+export const LANTERN_ACTIVITY_ID = "lantern-grove";
+export const LANTERN_GAME_KEY = "lantern_grove";
 export const ADVANCED_ACTIVITIES = [
   {
     slug: BIOTRAIL_SLUG,
@@ -38,6 +42,14 @@ export const ADVANCED_ACTIVITIES = [
     specialty: "BIOTECH",
     prerequisite: BIOTRAIL_ACTIVITY_ID,
     gameKey: REEDLIGHT_GAME_KEY,
+  },
+  {
+    slug: LANTERN_SLUG,
+    lessonId: LANTERN_LESSON_ID,
+    activityId: LANTERN_ACTIVITY_ID,
+    specialty: "AI",
+    prerequisite: SPARBOTS_ACTIVITY_ID,
+    gameKey: LANTERN_GAME_KEY,
   },
 ] as const;
 export const ADVANCED_SPECIALTIES: Readonly<Record<string, string>> =

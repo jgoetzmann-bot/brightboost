@@ -134,7 +134,9 @@ export async function assertAdvancedEligibility(
   if ("prerequisite" in advanced && !completedIds.has(advanced.prerequisite)) {
     throw new ProgressWriteError(
       403,
-      "Finish BioTrail before starting Reedlight Expedition",
+      advanced.specialty === "AI"
+        ? "Finish SparBots before starting Lantern Grove"
+        : "Finish BioTrail before starting Reedlight Expedition",
     );
   }
   if (

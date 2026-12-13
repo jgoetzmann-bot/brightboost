@@ -69,6 +69,28 @@ describe("Specialty choice", () => {
     );
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+  it("shows AI mission two only after saved SparBots completion", () => {
+    const hub = (sparbotsCompleted: boolean) => (
+      <MemoryRouter>
+        <SpecialtyExperience
+          data={{ ...ready, specialty: "AI", sparbotsCompleted }}
+          onChoose={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    const { rerender } = render(hub(false));
+    expect(screen.getByText(/finish sparbots/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /play lantern grove/i }),
+    ).toBeNull();
+    rerender(hub(true));
+    expect(
+      screen.getByRole("link", { name: /play lantern grove/i }),
+    ).toHaveAttribute(
+      "href",
+      "/student/modules/advanced-ai-lantern-grove/lessons/lantern-grove-trail/activities/lantern-grove",
+    );
+  });
   it("opens the second Biotech mission only after BioTrail is saved", () => {
     const hub = (
       biotrailCompleted: boolean,

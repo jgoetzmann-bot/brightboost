@@ -1694,7 +1694,7 @@
       "seeResults": "查看结果",
       "soundOn": "开启声音",
       "soundOff": "关闭声音",
-      "keyboardHint": "按 1 2 3 或点击车道 | M 静音",
+      "keyboardHint": "按 1 2 3 或点击车道",
       "showdownLabel": "对决！",
       "finish": "完成"
     },
@@ -2397,6 +2397,12 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "lantern": {
+      "second": "人工智能与机器学习 · 探险 2",
+      "title": "灯笼林",
+      "description": "用例子教皮普，在新朋友身上试一试，找出缺少的线索。",
+      "locked": "完成 SparBots 后即可进入灯笼林。"
     },
     "reedlight": {
       "title": "芦光探险",

@@ -20,6 +20,13 @@ const runResultSchema = z
  * Shapes derived from A2-01 inventory — not speculative.
  */
 export const GAME_SPECIFIC_SCHEMAS = {
+  lantern_grove: z
+    .object({
+      examples: z.literal(4),
+      revisions: smallInt(10000),
+      reflection: z.enum(["crown", "examples"]),
+    })
+    .strict(),
   sparbots: z
     .object({
       cardsKept: smallInt(24),

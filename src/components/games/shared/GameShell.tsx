@@ -59,6 +59,8 @@ export interface GameResult {
 export interface MissionBriefing {
   title: string;
   story: string;
+  /** Keep optional controls within reach without pushing Start off a phone. */
+  compact?: boolean;
   icon: string;
   tips?: string[];
   controlInstructions?: ControlInstructionsModel;
@@ -88,6 +90,8 @@ interface GameShellProps {
    * a formatter that renders kid-readable units (e.g. "⭐ 16/21"); without
    * one the chip falls back to the raw score.
    */
+  /** Optional ungraded exploration shown with the normal finish actions. */
+  remix?: React.ReactNode;
   formatBest?: (best: { bestScore: number; bestStreak: number }) => string;
   secondaryAction?: {
     label: string;
@@ -481,6 +485,7 @@ export default function GameShell({
   useReportedAccuracy = false,
   scoreDisplay = "fraction",
   formatBest,
+  remix,
   secondaryAction,
   publicDemo = false,
 }: GameShellProps) {
@@ -601,7 +606,7 @@ export default function GameShell({
             <p className="text-base text-slate-600 leading-relaxed max-w-md mx-auto">
               {briefing.story}
             </p>
-            {publicDemo ? (
+            {publicDemo || briefing.compact ? (
               <details className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-left">
                 <summary className="min-h-[32px] cursor-pointer text-sm font-semibold text-slate-700">
                   {t("games.shared.howToPlay")}
@@ -690,6 +695,7 @@ export default function GameShell({
           onComplete={() => onComplete(result)}
           secondaryAction={secondaryAction}
         />
+        {remix}
       </div>
     );
   }

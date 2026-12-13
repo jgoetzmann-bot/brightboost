@@ -47,6 +47,7 @@ describe("GET specialty status", () => {
       required: 5,
       specialty: null,
       biotrailCompleted: false,
+      sparbotsCompleted: false,
     });
     expect(mocks.progress.findMany).toHaveBeenCalledWith({
       where: { studentId: "learner", status: "COMPLETED" },
@@ -70,6 +71,24 @@ describe("GET specialty status", () => {
       required: 5,
       specialty: "BIOTECH",
       biotrailCompleted: true,
+      sparbotsCompleted: false,
+    });
+  });
+  it("reads the first AI game from completed progress", async () => {
+    mocks.progress.findMany.mockResolvedValue(
+      [...STEM_SET_3_IDS, "sparbots"].map((activityId) => ({ activityId })),
+    );
+    mocks.avatar.findUnique.mockResolvedValue({
+      stage: "SPECIALIZED",
+      archetype: "AI",
+    });
+    const r = await request(app)
+      .get("/avatar/specialty-status")
+      .set("x-test-user", "learner");
+    expect(r.body).toMatchObject({
+      specialty: "AI",
+      unlocked: true,
+      sparbotsCompleted: true,
     });
   });
   it("reports an infrastructure failure as an error", async () => {

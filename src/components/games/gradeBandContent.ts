@@ -337,61 +337,91 @@ export const BOOST_PATH_LEVELS: Record<GradeBand, PathLevel[]> = {
 // ── Bounce & Buds content ───────────────────────────────────────────────
 
 export interface BounceRoundContent {
+  /** Correct image followed by distractor images in authored order. */
+  pictures?: string[];
   clueText: Record<string, string>;
   correctLabel: Record<string, string>;
   distractors: Record<string, string[]>;
   theme: Record<string, string>;
 }
 
-// TODO: add translations
 export const BOUNCE_BUDS_ROUNDS: Record<GradeBand, BounceRoundContent[]> = {
   k2: [
     {
-      clueText: { en: "Which one helps a plant grow?" },
-      correctLabel: { en: "Water" },
-      distractors: { en: ["Rock", "Metal"] },
+      pictures: ["💧", "🪨", "🔩"],
+      clueText: {
+        en: "Which one helps a plant grow?",
+        es: "¿Qué ayuda a crecer a una planta?",
+      },
+      correctLabel: { en: "Water", es: "Agua" },
+      distractors: { en: ["Rock", "Metal"], es: ["Roca", "Metal"] },
       theme: { en: "plant-needs" },
     },
     {
-      clueText: { en: "Which part drinks water from the soil?" },
-      correctLabel: { en: "Root" },
-      distractors: { en: ["Cloud", "Button"] },
+      pictures: ["🫚", "☁️", "🔘"],
+      clueText: {
+        en: "Which part drinks water from the soil?",
+        es: "¿Qué parte toma agua del suelo?",
+      },
+      correctLabel: { en: "Root", es: "Raíz" },
+      distractors: { en: ["Cloud", "Button"], es: ["Nube", "Botón"] },
       theme: { en: "plant-parts" },
     },
     {
-      clueText: { en: "Plants use this to make food!" },
-      correctLabel: { en: "Sunlight" },
-      distractors: { en: ["Wind", "Ice"] },
+      pictures: ["☀️", "💨", "🧊"],
+      clueText: {
+        en: "Plants use this to make food!",
+        es: "¿Qué usan las plantas para hacer su alimento?",
+      },
+      correctLabel: { en: "Sunlight", es: "Luz del sol" },
+      distractors: { en: ["Wind", "Ice"], es: ["Viento", "Hielo"] },
       theme: { en: "plant-needs" },
     },
     {
-      clueText: { en: "This part helps make food for the plant." },
-      correctLabel: { en: "Leaf" },
-      distractors: { en: ["Sand", "Coin"] },
+      pictures: ["🍃", "🏖️", "🪙"],
+      clueText: {
+        en: "This part helps make food for the plant.",
+        es: "¿Qué parte ayuda a producir alimento?",
+      },
+      correctLabel: { en: "Leaf", es: "Hoja" },
+      distractors: { en: ["Sand", "Coin"], es: ["Arena", "Moneda"] },
       theme: { en: "plant-parts" },
     },
     {
-      clueText: { en: "Roots grow in this!" },
-      correctLabel: { en: "Soil" },
-      distractors: { en: ["Glass", "Plastic"] },
+      pictures: ["🟫", "🥛", "🧴"],
+      clueText: { en: "Roots grow in this!", es: "¿Dónde crecen las raíces?" },
+      correctLabel: { en: "Soil", es: "Tierra" },
+      distractors: { en: ["Glass", "Plastic"], es: ["Vidrio", "Plástico"] },
       theme: { en: "plant-needs" },
     },
     {
-      clueText: { en: "Which one is a tiny living helper?" },
-      correctLabel: { en: "Microbe" },
-      distractors: { en: ["Brick", "Wire"] },
+      pictures: ["🦠", "🧱", "🔌"],
+      clueText: {
+        en: "Which one is a tiny living helper?",
+        es: "¿Cuál es un ser vivo muy pequeño que puede ayudar?",
+      },
+      correctLabel: { en: "Microbe", es: "Microbio" },
+      distractors: { en: ["Brick", "Wire"], es: ["Ladrillo", "Cable"] },
       theme: { en: "tiny-living-things" },
     },
     {
-      clueText: { en: "This part holds the plant up tall!" },
-      correctLabel: { en: "Stem" },
-      distractors: { en: ["Rope", "Tape"] },
+      pictures: ["🌿", "🪢", "🩹"],
+      clueText: {
+        en: "This part holds the plant up tall!",
+        es: "¿Qué parte sostiene la planta?",
+      },
+      correctLabel: { en: "Stem", es: "Tallo" },
+      distractors: { en: ["Rope", "Tape"], es: ["Cuerda", "Cinta"] },
       theme: { en: "plant-parts" },
     },
     {
-      clueText: { en: "Every living thing is made of these!" },
-      correctLabel: { en: "Cell" },
-      distractors: { en: ["Pixel", "Dot"] },
+      pictures: ["🔬", "🟦", "⚫"],
+      clueText: {
+        en: "Every living thing is made of these!",
+        es: "¿Qué forma a todos los seres vivos?",
+      },
+      correctLabel: { en: "Cell", es: "Célula" },
+      distractors: { en: ["Pixel", "Dot"], es: ["Píxel", "Punto"] },
       theme: { en: "tiny-living-things" },
     },
   ],
