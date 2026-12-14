@@ -37,7 +37,7 @@ const rideable = {
 function galleryItem(overrides: Record<string, unknown>) {
   return {
     id: "c1",
-    type: "data_dash_challenge",
+    type: "race_track",
     title: "A Creation",
     status: "COMPLETE",
     encouragements: 0,
@@ -119,11 +119,13 @@ describe("GroupGallery — race_track cards (HARD REQUIREMENT: never crash)", ()
     expect(screen.getByText("🏍️")).toBeTruthy();
   });
 
-  it("keeps the Play link for data_dash_challenge cards (no regression)", async () => {
-    mockGet.mockResolvedValue([galleryItem({ title: "Sort It" })]);
+  it("hides a retired challenge in stale gallery results", async () => {
+    mockGet.mockResolvedValue([
+      galleryItem({ type: "data_dash_challenge", title: "Sort It" }),
+    ]);
     renderGallery();
-    await waitFor(() => expect(screen.getByText("Sort It")).toBeTruthy());
-    expect(screen.getByText("gallery.play")).toBeTruthy();
+    expect(await screen.findByText("gallery.empty")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("renders the localized classmate label when the API protects a peer name", async () => {

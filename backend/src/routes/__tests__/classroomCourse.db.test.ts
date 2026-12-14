@@ -151,6 +151,27 @@ describe.skipIf(!dbUrl)("classroom records on PostgreSQL", () => {
       expect(await visible()).toEqual([]);
       await db.enrollment.create({ data: { studentId: kid, courseId: c.id } });
       expect(await visible()).toEqual([a.id, b.id]);
+      // An old assignment stays stored, but must not appear or consume a move.
+      await db.moduleVariant.update({
+        where: { id: spec.id },
+        data: { status: "archived" },
+      });
+      await db.classModuleAssignment.create({
+        data: { courseId: c.id, moduleVariantId: spec.id, orderIndex: 1 },
+      });
+      await db.classModuleAssignment.update({
+        where: { id: two.body.id },
+        data: { orderIndex: 2 },
+      });
+      const teacherList = await request(app)
+        .get(base)
+        .set("Authorization", token(owner));
+      expect(
+        teacherList.body.assignments.map(
+          (v: { moduleVariantId: string }) => v.moduleVariantId,
+        ),
+      ).toEqual([a.id, b.id]);
+      expect(await visible()).toEqual([a.id, b.id]);
       const move = (who: string) =>
         request(app)
           .post(base + "/" + two.body.id + "/move")

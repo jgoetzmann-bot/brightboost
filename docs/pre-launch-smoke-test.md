@@ -33,10 +33,11 @@ See [`docs/pilot/demo-accounts.md`](pilot/demo-accounts.md) for accounts.
 - [ ] All slides show narrative text (not just emoji)
 - [ ] Story → Game → Quiz flow works for at least one Set 2 module end-to-end
 
-## Data Dash (G3-5)
+## Grades 3–5
 
-- [ ] All 5 Data Dash questions show 4 choices each (`dd-q1` through `dd-q5`)
-- [ ] Quiz reachable from Jordan's account (3-5 student)
+- [ ] UPPER35 offers the five Foundation games by default.
+- [ ] Data Dash stays out of the picker, student modules, and gallery. Older links cannot launch it.
+- [ ] A shared track and a duet still open from the gallery.
 
 ## Bilingual
 

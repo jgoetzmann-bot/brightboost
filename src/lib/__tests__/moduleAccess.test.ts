@@ -30,7 +30,7 @@ import {
 const SET1_MODULE = "k2-stem-bounce-buds";
 const SET2_MODULE = STEM_SET_2_MODULE_SLUGS[0];
 const SET3_MODULE = STEM_SET_3_MODULE_SLUGS[0];
-const G35_MODULE = "g35-data-dash-sort-discover";
+const G35_MODULE = "g35-example-module";
 const SPECIALIZATION_MODULE = "stem-1-intro";
 
 const NO_HIDDEN: ReadonlySet<string> = new Set<string>();

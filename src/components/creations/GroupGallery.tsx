@@ -23,11 +23,7 @@ type GalleryCreation = {
 };
 
 /** Playable creation types share the /student/challenge/:id player route. */
-const PLAYABLE_TYPES = new Set([
-  "data_dash_challenge",
-  "race_track",
-  "sound_duet",
-]);
+const PLAYABLE_TYPES = new Set(["race_track", "sound_duet"]);
 
 function DuetCover({ content }: { content: unknown }) {
   const poses: Record<string, string> = {
@@ -113,7 +109,11 @@ export default function GroupGallery({
     api
       .get(`/creations?courseId=${courseId}`)
       .then((res: unknown) => {
-        setItems((Array.isArray(res) ? res : []) as GalleryCreation[]);
+        setItems(
+          (Array.isArray(res) ? res : []).filter(
+            (item: GalleryCreation) => item.type !== "data_dash_challenge",
+          ),
+        );
         setState("ready");
       })
       .catch(() => setState("error"));
@@ -195,11 +195,9 @@ export default function GroupGallery({
               >
                 {c.type === "race_track"
                   ? t("gallery.ride", { defaultValue: "Ride" })
-                  : c.type === "sound_duet"
-                    ? t("gallery.watchListen", {
-                        defaultValue: "Watch / Listen",
-                      })
-                    : t("gallery.play")}
+                  : t("gallery.watchListen", {
+                      defaultValue: "Watch / Listen",
+                    })}
               </Link>
             ) : null}
           </div>

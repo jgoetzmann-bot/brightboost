@@ -42,7 +42,6 @@ const AdvancedPreview = import.meta.env.DEV
   : () => null;
 const PlayHub = lazy(() => import("./pages/PlayHub"));
 const ActivityPlayer = lazy(() => import("./pages/ActivityPlayer"));
-const CreateChallenge = lazy(() => import("./pages/CreateChallenge"));
 const ChallengePlayer = lazy(() => import("./pages/ChallengePlayer"));
 const StudentGallery = lazy(() => import("./pages/StudentGallery"));
 const TeacherGallery = lazy(() => import("./pages/TeacherGallery"));
@@ -307,7 +306,10 @@ function App() {
                 />
                 <Route path="avatar" element={<Avatar />} />
                 <Route path="play" element={<PlayHub />} />
-                <Route path="create-challenge" element={<CreateChallenge />} />
+                <Route
+                  path="create-challenge"
+                  element={<Navigate to="/student/gallery" replace />}
+                />
                 <Route path="challenge/:id" element={<ChallengePlayer />} />
                 <Route path="gallery" element={<StudentGallery />} />
                 <Route path="settings" element={<StudentSettings />} />

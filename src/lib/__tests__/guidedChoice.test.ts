@@ -88,7 +88,7 @@ const SET1_B = "k2-stem-gotcha-gears";
 const SET2_A = STEM_SET_2_MODULE_SLUGS[0];
 const SET3_A = STEM_SET_3_MODULE_SLUGS[0];
 const SET3_UNBUILT = STEM_SET_3_MODULE_SLUGS[1];
-const G35 = "g35-data-dash-sort-discover";
+const G35 = "g35-example-module";
 const SPECIALIZATION = "stem-1-intro";
 const GHOST = "totally-made-up-slug";
 

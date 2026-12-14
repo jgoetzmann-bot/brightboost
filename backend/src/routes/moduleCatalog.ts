@@ -138,7 +138,10 @@ router.get(
     }
 
     const assignments = await prisma.classModuleAssignment.findMany({
-      where: { courseId: course.id },
+      where: {
+        courseId: course.id,
+        moduleVariant: { status: { not: "archived" } },
+      },
       include: {
         moduleVariant: {
           include: {
@@ -243,7 +246,10 @@ router.post(
       >`SELECT "id" FROM "Course" WHERE "id"=${req.params.courseId} AND "teacherId"=${req.user!.id} FOR UPDATE`;
       if (!courses.length) return false;
       const rows = await tx.classModuleAssignment.findMany({
-        where: { courseId: req.params.courseId },
+        where: {
+          courseId: req.params.courseId,
+          moduleVariant: { status: { not: "archived" } },
+        },
         orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
         select: { id: true, orderIndex: true },
       });

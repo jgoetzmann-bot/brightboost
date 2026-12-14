@@ -13,7 +13,11 @@ describe("Data Dash utilities", () => {
     const assignments = Object.fromEntries(
       DATA_DASH_CARDS.map((card) => [card.id, card.sunlightNeed]),
     );
-    const result = evaluateSortAssignment(DATA_DASH_CARDS, assignments, "sunlightNeed");
+    const result = evaluateSortAssignment(
+      DATA_DASH_CARDS,
+      assignments,
+      "sunlightNeed",
+    );
     expect(result.correct).toBe(DATA_DASH_CARDS.length);
     expect(result.total).toBe(DATA_DASH_CARDS.length);
   });
@@ -21,7 +25,9 @@ describe("Data Dash utilities", () => {
   it("builds chart counts by rule", () => {
     const chart = buildChartCounts(DATA_DASH_CARDS, "sunlightNeed");
     expect(chart.find((r) => r.label === "full")?.count).toBeGreaterThan(0);
-    expect(chart.reduce((sum, row) => sum + row.count, 0)).toBe(DATA_DASH_CARDS.length);
+    expect(chart.reduce((sum, row) => sum + row.count, 0)).toBe(
+      DATA_DASH_CARDS.length,
+    );
   });
 
   it("checks chart question answers", () => {
@@ -66,8 +72,8 @@ describe("Data Dash utilities", () => {
     });
   });
 
-  it("is registered in game registry", async () => {
+  it("does not launch the retired game for a historical completion key", async () => {
     const { GAME_COMPONENTS } = await import("../gameRegistry");
-    expect(GAME_COMPONENTS.data_dash_sort_discover).toBeDefined();
+    expect(GAME_COMPONENTS.data_dash_sort_discover).toBeUndefined();
   });
 });

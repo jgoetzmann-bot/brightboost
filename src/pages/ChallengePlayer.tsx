@@ -3,21 +3,13 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { useApi } from "../services/api";
-const DataDashSortDiscoverGame = lazy(
-  () => import("../components/games/DataDashSortDiscoverGame"),
-);
 const TrackMakerGame = lazy(() => import("../components/games/TrackMakerGame"));
 const EchoAvenueGame = lazy(
   () => import("../components/games/echoAvenue/EchoAvenueGame"),
 );
 
-// Phase 0 — play a saved (group-shared) creation. Fetches the single creation
-// (group-scoped + visibility enforced server-side) and renders the matching
-// game for its type: Data Dash challenges get config.challenge, race tracks
-// get config.raceTrack (ride-only). Playing a peer creation is for fun, so the
-// completion result is not recorded as module progress — Finish and the
-// "View My Gallery" affordance both return the player to /student/gallery,
-// where they launched from (see #680).
+// Only launch explicitly supported creations. Older links must never
+// fall through to a different game or change a learner's progress.
 export default function ChallengePlayer() {
   const { id } = useParams();
   const api = useApi();
@@ -86,10 +78,8 @@ export default function ChallengePlayer() {
     );
   }
   return (
-    <DataDashSortDiscoverGame
-      config={{ challenge: creation.content }}
-      onComplete={goToGallery}
-      secondaryAction={secondaryAction}
-    />
+    <p className="p-6 text-center text-gray-600">
+      {t("challengePlayer.notFound")}
+    </p>
   );
 }

@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import prisma from "../utils/prisma";
+import { RETIRED_DATA_DASH_SLUG } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
 import { requireAuth, requireRole } from "../utils/auth";
 import { z } from "zod";
 
@@ -37,6 +38,19 @@ router.post(
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.issues[0].message });
     }
+
+    // Old databases may use generated activity IDs for both the story and game.
+    if (
+      parsed.data.activityId === "data-dash-sort-discover" ||
+      (await prisma.activity.findFirst({
+        where: {
+          id: parsed.data.activityId,
+          Lesson: { Unit: { Module: { slug: RETIRED_DATA_DASH_SLUG } } },
+        },
+        select: { id: true },
+      }))
+    )
+      return res.status(404).json({ error: "Activity not found" });
 
     const assignment = await prisma.assignment.create({
       data: {
@@ -79,14 +93,15 @@ router.get(
     });
 
     // For each assignment with an activityId, compute stats from Progress
-    const enrolledStudentIds = enrolledCount > 0
-      ? (
-          await prisma.enrollment.findMany({
-            where: { courseId: req.params.courseId },
-            select: { studentId: true },
-          })
-        ).map((e) => e.studentId)
-      : [];
+    const enrolledStudentIds =
+      enrolledCount > 0
+        ? (
+            await prisma.enrollment.findMany({
+              where: { courseId: req.params.courseId },
+              select: { studentId: true },
+            })
+          ).map((e) => e.studentId)
+        : [];
 
     const result = await Promise.all(
       assignments.map(async (a) => {
@@ -221,7 +236,13 @@ router.get(
       }),
     );
 
-    res.json(result);
+    res.json(
+      result.filter(
+        (a) =>
+          a.moduleSlug !== RETIRED_DATA_DASH_SLUG &&
+          a.activityId !== "data-dash-sort-discover",
+      ),
+    );
   },
 );
 

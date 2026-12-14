@@ -52,7 +52,7 @@ vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 const LOCKED_SET2_SLUG = STEM_SET_2_MODULE_SLUGS[0];
 const HIDDEN_SLUG = "k2-stem-sequencing";
-const G35_SLUG = "g35-data-dash-sort-discover";
+const G35_SLUG = "g35-example-module";
 
 const STORY_ACTIVITY = {
   id: "a-1",

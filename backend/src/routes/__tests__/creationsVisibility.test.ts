@@ -183,6 +183,7 @@ describe("creations visibility helpers", () => {
     const arg = prismaMock.creation.findMany.mock.calls[0][0];
     expect(arg.where).toEqual({
       courseId: COURSE,
+      type: { not: "data_dash_challenge" },
       ...visibleToWhere(OTHER),
     });
     // Explicitly: OR must not replace courseId (E-5).

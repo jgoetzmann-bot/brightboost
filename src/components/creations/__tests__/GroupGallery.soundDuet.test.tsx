@@ -74,12 +74,17 @@ describe("GroupGallery — sound_duet cards (HARD REQUIREMENT: never crash)", ()
     expect(screen.getByText("🎙️")).toBeTruthy();
   });
 
-  it("keeps the Play link for data_dash_challenge cards (no regression)", async () => {
+  it("keeps the duet playable when the list also includes retired challenges", async () => {
     mockGet.mockResolvedValue([
+      item({ id: "c8", title: "New Duet" }),
       item({ id: "c9", type: "data_dash_challenge", title: "Sort It" }),
     ]);
     renderGallery();
-    await waitFor(() => expect(screen.getByText("Sort It")).toBeTruthy());
-    expect(screen.getByText("gallery.play")).toBeTruthy();
+    expect(await screen.findByText("New Duet")).toBeTruthy();
+    expect(screen.queryByText("Sort It")).toBeNull();
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      "/student/challenge/c8",
+    );
   });
 });

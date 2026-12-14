@@ -1,5 +1,8 @@
 import { ADVANCED_ACTIVITIES } from "@brightboost/greatwork-engine/dist/progression/advanced";
-import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+import {
+  RETIRED_DATA_DASH_SLUG,
+  STEM_SET_3_IDS,
+} from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
 import prisma from "../utils/prisma";
 import { getModuleStructure } from "./module";
 import { GameError } from "../utils/errors";
@@ -68,6 +71,8 @@ export async function resolveActivityForWrite(input: {
     throw new ProgressWriteError(404, "Activity not found");
   }
   const canonicalSlug = activity.Lesson?.Unit?.Module?.slug ?? null;
+  if (canonicalSlug === RETIRED_DATA_DASH_SLUG)
+    throw new ProgressWriteError(404, "Activity not found");
   const lessonMismatch =
     input.lessonId !== undefined &&
     input.lessonId !== null &&

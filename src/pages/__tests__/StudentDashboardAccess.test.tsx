@@ -22,7 +22,7 @@ import {
 const LOCKED_SET2_SLUG = STEM_SET_2_MODULE_SLUGS[0];
 const HIDDEN_SLUG = "k2-stem-sequencing";
 const OPEN_SLUG = "k2-stem-bounce-buds";
-const G35_SLUG = "g35-data-dash-sort-discover";
+const G35_SLUG = "g35-example-module";
 
 // `useApi()` must return a STABLE object: the dashboard's load effect depends
 // on it, so a fresh one per render would re-trigger the load forever.
@@ -185,7 +185,7 @@ describe("StudentDashboard — Continue can never target refused content", () =>
 
   it("skips G3-5 content for a K-2 student", async () => {
     vi.mocked(api.getModules).mockResolvedValue([
-      catalogEntry(G35_SLUG, "Data Dash", "G3-5"),
+      catalogEntry(G35_SLUG, "Upper Example", "G3-5"),
       catalogEntry(OPEN_SLUG, "Bounce and Buds"),
     ]);
     vi.mocked(api.getProgress).mockResolvedValue({ progress: [] });
@@ -199,7 +199,7 @@ describe("StudentDashboard — Continue can never target refused content", () =>
 
   it("offers that same G3-5 module to a 3-5 student", async () => {
     vi.mocked(api.getModules).mockResolvedValue([
-      catalogEntry(G35_SLUG, "Data Dash", "G3-5"),
+      catalogEntry(G35_SLUG, "Upper Example", "G3-5"),
     ]);
     vi.mocked(api.getProgress).mockResolvedValue({ progress: [] });
     vi.mocked(api.getStudentCourses).mockResolvedValue([
@@ -208,8 +208,8 @@ describe("StudentDashboard — Continue can never target refused content", () =>
 
     renderDashboard();
 
-    await screen.findByText("Data Dash Quest");
-    expectScanTargetsOnlyFrom("Data Dash");
+    await screen.findByText("Upper Example Quest");
+    expectScanTargetsOnlyFrom("Upper Example");
   });
 
   it("lets a teacher assignment put a locked module back in the scan", async () => {

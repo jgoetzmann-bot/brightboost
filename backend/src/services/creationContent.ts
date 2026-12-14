@@ -5,28 +5,11 @@
 // the single place that decides (a) which creation types exist and (b) whether a
 // given content payload is acceptable for that type.
 //
-// Step 1 (this file) ships the closed type allowlist + a minimal structural
-// guard. Step 4 (Data Dash authoring) extends `validateCreationContent` with the
-// real solvability check for "data_dash_challenge" (the hidden sort rule must
-// actually partition the chosen cards and every chart question must have a
-// correct answer) — see the marked extension point below.
-
-import { validateDataDashChallenge } from "./dataDashChallenge";
 import { deriveRaceTrackTitle, validateRaceTrack } from "./raceTrack";
 import { deriveSoundDuetTitle, validateSoundDuet } from "./soundDuet";
 
-export const CREATION_TYPES = [
-  "data_dash_challenge",
-  "race_track",
-  "sound_duet",
-] as const;
+export const CREATION_TYPES = ["race_track", "sound_duet"] as const;
 export type CreationType = (typeof CREATION_TYPES)[number];
-
-const dataDashSortRuleLabels: Record<string, string> = {
-  sunlightNeed: "Sunlight need",
-  waterNeed: "Water need",
-  leafType: "Leaf type",
-};
 
 export function isCreationType(value: unknown): value is CreationType {
   return (
@@ -56,12 +39,6 @@ export function validateCreationContent(
   }
 
   switch (type) {
-    case "data_dash_challenge":
-      // Full solvability + unambiguity guard. Structured-only (no free text):
-      // the chart question is derived at play time, so there is nothing to
-      // moderate — only to verify the challenge is actually winnable.
-      return validateDataDashChallenge(content);
-
     case "race_track":
       // Strict-parsed (zod .strict() at every level — unknown keys rejected)
       // plus a start→finish rideability guard so every shared track is playable.
@@ -83,16 +60,6 @@ export function deriveCreationTitle(
   if (!isPlainObject(content)) return null;
 
   switch (type) {
-    case "data_dash_challenge": {
-      const challenge = content as {
-        sortRule?: string;
-      };
-
-      const label = dataDashSortRuleLabels[challenge.sortRule ?? ""];
-
-      return label ? `Sort by ${label}` : null;
-    }
-
     case "race_track":
       // The kid's chosen name from the structured name-kit (schema-bounded).
       return deriveRaceTrackTitle(content);

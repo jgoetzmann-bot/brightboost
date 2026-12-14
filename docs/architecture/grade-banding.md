@@ -70,7 +70,7 @@ When a game is created or materially revised, reviewers should confirm that it:
 
 ## Playable grades 3–5 curriculum
 
-All fifteen core games and all three specialty games have playable upper-elementary content. The existing versions of Foundations, Exploration, Echo Avenue, Waterworks and Biome Buddy use the classroom band. These five games also have explicit investigations:
+All fifteen core games and five specialty games use the current curriculum roster. The existing versions of Foundations, Exploration, Echo Avenue, Waterworks and Biome Buddy use the classroom band. These five games also have explicit investigations:
 
 | Game                 | What the learner does in grades 3–5                                                                                                       |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,4 +84,4 @@ The public Qubit Cove demo and public Great Work workshop open with K–2 conten
 
 ## Grades 3–5 default assignments
 
-The UPPER35 demo assigns the five Set 1 games with grades 3–5 difficulty: Bounce & Buds, Gotcha Gears, Rhyme & Ride, Tank Trek, and Quantum Quest. Data Dash: Sort & Discover is playable enrichment that teachers can assign explicitly. The rollout migration removes old default lab assignments only from UPPER35. Normal seeding with `SEED_RESET=false` preserves explicit choices in any class and existing student work. The four other lab designs (Quantum Mission, Motion Mission, Variable Quest, and Bridge Lab) stay in the catalog data as drafts until they have playable lessons.
+The UPPER35 demo assigns the five Set 1 games with grades 3–5 difficulty: Bounce & Buds, Gotcha Gears, Rhyme & Ride, Tank Trek, and Quantum Quest. Data Dash is retired. The archive keeps assignment history and student work. The sorting family still offers Bounce & Buds. The rollout migration removes old default lab assignments only from UPPER35. Normal seeding with `SEED_RESET=false` preserves explicit choices in any class and existing student work. The four other lab designs (Quantum Mission, Motion Mission, Variable Quest, and Bridge Lab) stay in the catalog data as drafts until they have playable lessons.

@@ -52,14 +52,6 @@ function asTeacher(id: string) {
   return { "x-user-id": id, "x-role": "teacher" } as Record<string, string>;
 }
 
-// A solvable, unambiguous Data Dash challenge (see dataDashChallenge.test.ts).
-const validChallenge = {
-  v: 1,
-  cardIds: ["bean", "fern", "pine", "moss"],
-  sortRule: "waterNeed",
-  inferRule: "growthSpeed",
-};
-
 const validRaceTrack = {
   v: 1,
   name: "Turbo Loop",
@@ -87,10 +79,10 @@ const dbCreation = {
   id: "creation-1",
   authorId: KID,
   courseId: COURSE,
-  type: "data_dash_challenge",
-  title: "My plant sort",
+  type: "race_track",
+  title: "Turbo Loop",
   status: "IN_PROGRESS",
-  content: validChallenge,
+  content: validRaceTrack,
   createdAt: new Date("2026-06-25"),
   updatedAt: new Date("2026-06-25"),
   author: { name: "Ada Lovelace" },
@@ -125,9 +117,9 @@ describe("Creations routes", () => {
         .set(asStudent(KID))
         .send({
           courseId: COURSE,
-          type: "data_dash_challenge",
-          title: "My plant sort",
-          content: validChallenge,
+          type: "race_track",
+          title: "Turbo Loop",
+          content: validRaceTrack,
         });
 
       expect(res.status).toBe(201);
@@ -143,7 +135,7 @@ describe("Creations routes", () => {
       const res = await request(app)
         .post("/api/creations")
         .set(asStudent(KID))
-        .send({ courseId: COURSE, type: "data_dash_challenge", content: {} });
+        .send({ courseId: COURSE, type: "race_track", content: {} });
 
       expect(res.status).toBe(403);
       expect(prismaMock.creation.create).not.toHaveBeenCalled();
@@ -158,33 +150,59 @@ describe("Creations routes", () => {
       expect(res.status).toBe(400);
     });
 
-    it("rejects an unsolvable challenge at save (422)", async () => {
+    it("rejects new Data Dash challenges even for enrolled authors", async () => {
       prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
-
       const res = await request(app)
         .post("/api/creations")
         .set(asStudent(KID))
         .send({
           courseId: COURSE,
           type: "data_dash_challenge",
-          // Too few cards — fails the solvability guard.
           content: {
             v: 1,
-            cardIds: ["bean"],
+            cardIds: ["bean", "fern", "pine", "moss"],
             sortRule: "waterNeed",
             inferRule: "growthSpeed",
           },
         });
-
-      expect(res.status).toBe(422);
+      expect(res.status).toBe(400);
       expect(prismaMock.creation.create).not.toHaveBeenCalled();
+    });
+
+    it("keeps old Data Dash drafts closed to play, edits and boosts", async () => {
+      prismaMock.creation.findUnique.mockResolvedValue({
+        ...dbCreation,
+        type: "data_dash_challenge",
+      });
+      prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
+      prismaMock.course.findFirst.mockResolvedValue({ id: COURSE });
+      const url = "/api/creations/creation-1";
+      expect((await request(app).get(url).set(asStudent(KID))).status).toBe(
+        404,
+      );
+      expect(
+        (
+          await request(app)
+            .patch(url)
+            .set(asStudent(KID))
+            .send({ status: "SHARED" })
+        ).status,
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .post(url + "/encourage")
+            .set(asTeacher(TEACHER))
+        ).status,
+      ).toBe(404);
+      expect(prismaMock.creation.update).not.toHaveBeenCalled();
     });
 
     it("forbids a teacher from authoring a creation (403)", async () => {
       const res = await request(app)
         .post("/api/creations")
         .set(asTeacher(TEACHER))
-        .send({ courseId: COURSE, type: "data_dash_challenge", content: {} });
+        .send({ courseId: COURSE, type: "race_track", content: {} });
 
       expect(res.status).toBe(403);
     });
@@ -193,7 +211,7 @@ describe("Creations routes", () => {
       prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
       prismaMock.creation.create.mockResolvedValue({
         ...dbCreation,
-        title: "Sort by Water need",
+        title: "Turbo Loop",
       });
 
       const res = await request(app)
@@ -201,16 +219,16 @@ describe("Creations routes", () => {
         .set(asStudent(KID))
         .send({
           courseId: COURSE,
-          type: "data_dash_challenge",
+          type: "race_track",
           title: "this should be ignored",
-          content: validChallenge,
+          content: validRaceTrack,
         });
 
       expect(res.status).toBe(201);
       expect(prismaMock.creation.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            title: "Sort by Water need",
+            title: "Turbo Loop",
           }),
         }),
       );
@@ -224,8 +242,8 @@ describe("Creations routes", () => {
         .set(asStudent(KID))
         .send({
           courseId: COURSE,
-          type: "data_dash_challenge",
-          content: { ...validChallenge, surprise: "not allowed" },
+          type: "race_track",
+          content: { ...validRaceTrack, surprise: "not allowed" },
         });
 
       expect(res.status).toBe(422);
@@ -351,8 +369,8 @@ describe("Creations routes", () => {
           .set(asStudent(BURST_KID))
           .send({
             courseId: COURSE,
-            type: "data_dash_challenge",
-            content: validChallenge,
+            type: "race_track",
+            content: validRaceTrack,
           });
         statuses.push(res.status);
       }
@@ -372,8 +390,8 @@ describe("Creations routes", () => {
             .set(asStudent(`classmate-${index}`))
             .send({
               courseId: COURSE,
-              type: "data_dash_challenge",
-              content: validChallenge,
+              type: "race_track",
+              content: validRaceTrack,
             });
           return res.status;
         }),
@@ -388,7 +406,7 @@ describe("Creations routes", () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         id: "creation-1",
         authorId: KID,
-        type: "data_dash_challenge",
+        type: "race_track",
       });
       prismaMock.creation.update.mockResolvedValue({
         ...dbCreation,
@@ -408,7 +426,7 @@ describe("Creations routes", () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         id: "creation-1",
         authorId: KID,
-        type: "data_dash_challenge",
+        type: "race_track",
       });
 
       const res = await request(app)
@@ -435,12 +453,12 @@ describe("Creations routes", () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         id: "creation-1",
         authorId: KID,
-        type: "data_dash_challenge",
-        content: validChallenge,
+        type: "race_track",
+        content: validRaceTrack,
       });
       prismaMock.creation.update.mockResolvedValue({
         ...dbCreation,
-        title: "Sort by Water need",
+        title: "Turbo Loop",
       });
 
       const res = await request(app)
@@ -448,14 +466,14 @@ describe("Creations routes", () => {
         .set(asStudent(KID))
         .send({
           title: "this should be ignored",
-          content: validChallenge,
+          content: validRaceTrack,
         });
 
       expect(res.status).toBe(200);
       expect(prismaMock.creation.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            title: "Sort by Water need",
+            title: "Turbo Loop",
           }),
         }),
       );
@@ -465,15 +483,15 @@ describe("Creations routes", () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         id: "creation-1",
         authorId: KID,
-        type: "data_dash_challenge",
-        content: validChallenge,
+        type: "race_track",
+        content: validRaceTrack,
       });
 
       const res = await request(app)
         .patch("/api/creations/creation-1")
         .set(asStudent(KID))
         .send({
-          content: { ...validChallenge, surprise: "not allowed" },
+          content: { ...validRaceTrack, surprise: "not allowed" },
         });
 
       expect(res.status).toBe(422);
@@ -484,8 +502,8 @@ describe("Creations routes", () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         id: "creation-1",
         authorId: BURST_KID,
-        type: "data_dash_challenge",
-        content: validChallenge,
+        type: "race_track",
+        content: validRaceTrack,
       });
       prismaMock.creation.update.mockResolvedValue(dbCreation);
 
@@ -543,10 +561,10 @@ describe("Creations routes", () => {
       expect(res.body[0].authorName).toBe("Ada");
     });
 
-    it("ships content ONLY for race_track items (thumbnail payload)", async () => {
+    it("projects track thumbnails and keeps other creations private", async () => {
       prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
       prismaMock.creation.findMany.mockResolvedValue([
-        dbCreation,
+        { ...dbCreation, type: "great_work_machine" },
         {
           ...dbCreation,
           id: "creation-2",
@@ -561,9 +579,9 @@ describe("Creations routes", () => {
         .set(asStudent(KID));
 
       expect(res.status).toBe(200);
-      const dash = res.body.find((c: { id: string }) => c.id === "creation-1");
+      const other = res.body.find((c: { id: string }) => c.id === "creation-1");
       const track = res.body.find((c: { id: string }) => c.id === "creation-2");
-      expect(dash.content).toBeUndefined(); // other types stay lean
+      expect(other.content).toBeUndefined(); // other types stay lean
       expect(track.content).toEqual(validRaceTrack); // card can draw the thumbnail
       expect(track.content).not.toHaveProperty("internalNote");
     });
@@ -598,32 +616,29 @@ describe("Creations routes", () => {
         .set(asStudent(OTHER_KID));
 
       expect(res.status).toBe(200);
-      expect(res.body.content).toEqual(validChallenge); // playable payload
+      expect(res.body.content).toEqual(validRaceTrack); // playable payload
       expect(res.body.authorName).toBeNull();
     });
 
     it.each([
       ["race_track", validRaceTrack],
       ["sound_duet", validSoundDuet],
-    ])(
-      "returns complete %s content instead of a Data Dash projection",
-      async (type, content) => {
-        prismaMock.creation.findUnique.mockResolvedValue({
-          ...dbCreation,
-          type,
-          content,
-          status: "SHARED",
-        });
-        prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
+    ])("returns the complete %s projection", async (type, content) => {
+      prismaMock.creation.findUnique.mockResolvedValue({
+        ...dbCreation,
+        type,
+        content,
+        status: "SHARED",
+      });
+      prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
 
-        const res = await request(app)
-          .get("/api/creations/creation-1")
-          .set(asStudent(OTHER_KID));
+      const res = await request(app)
+        .get("/api/creations/creation-1")
+        .set(asStudent(OTHER_KID));
 
-        expect(res.status).toBe(200);
-        expect(res.body.content).toEqual(content);
-      },
-    );
+      expect(res.status).toBe(200);
+      expect(res.body.content).toEqual(content);
+    });
 
     it("lets the author fetch their own unshared draft", async () => {
       prismaMock.creation.findUnique.mockResolvedValue(dbCreation); // IN_PROGRESS
@@ -676,7 +691,7 @@ describe("Creations routes", () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         ...dbCreation,
         status: "SHARED",
-        content: { ...validChallenge, surprise: "not shared" },
+        content: { ...validRaceTrack, surprise: "not shared" },
       });
       prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
 
@@ -685,7 +700,7 @@ describe("Creations routes", () => {
         .set(asStudent(OTHER_KID));
 
       expect(res.status).toBe(200);
-      expect(res.body.content).toEqual(validChallenge);
+      expect(res.body.content).toEqual(validRaceTrack);
       expect(res.body.content).not.toHaveProperty("surprise");
     });
   });

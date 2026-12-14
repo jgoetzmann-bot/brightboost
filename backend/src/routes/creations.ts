@@ -30,6 +30,7 @@ import {
 //     profile-derived name, so kid-editable text cannot reach the class.
 
 const router = Router();
+const RETIRED_CHALLENGE = "data_dash_challenge";
 const GALLERY_CONTENT_TYPES = new Set(["race_track", "sound_duet"]);
 
 // ---------------------------------------------------------------------------
@@ -251,7 +252,7 @@ router.patch(
       where: { id: req.params.id },
       select: { id: true, authorId: true, type: true, content: true },
     });
-    if (!existing) {
+    if (!existing || existing.type === RETIRED_CHALLENGE) {
       return res.status(404).json({ error: "creation not found" });
     }
     // Author-only: even another enrolled kid cannot edit someone else's work.
@@ -328,6 +329,7 @@ router.get("/creations", requireAuth, async (req: Request, res: Response) => {
   const creations = await prisma.creation.findMany({
     where: {
       courseId,
+      type: { not: RETIRED_CHALLENGE },
       ...visibleToWhere(req.user!.id),
     },
     include: { author: { select: { name: true } } },
@@ -360,7 +362,7 @@ router.get(
       where: { id: req.params.id },
       include: { author: { select: { name: true } } },
     });
-    if (!creation) {
+    if (!creation || creation.type === RETIRED_CHALLENGE) {
       return res.status(404).json({ error: "creation not found" });
     }
 
@@ -402,9 +404,9 @@ router.post(
 
     const creation = await prisma.creation.findUnique({
       where: { id: req.params.id },
-      select: { id: true, courseId: true },
+      select: { id: true, courseId: true, type: true },
     });
-    if (!creation) {
+    if (!creation || creation.type === RETIRED_CHALLENGE) {
       return res.status(404).json({ error: "creation not found" });
     }
 

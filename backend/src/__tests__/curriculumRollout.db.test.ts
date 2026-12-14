@@ -62,8 +62,35 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
     expect(
       (await assignments()).map((a) => a.moduleVariant.moduleSlug).sort(),
     ).toEqual(core);
-    const dataDash = await db.moduleVariant.findFirstOrThrow({
-      where: { moduleSlug: "g35-data-dash-sort-discover", status: "active" },
+    const retiredSlug = "g35-data-dash-sort-discover";
+    expect(
+      await db.module.findUnique({ where: { slug: retiredSlug } }),
+    ).toBeNull();
+    expect(
+      await db.moduleVariant.count({ where: { moduleSlug: retiredSlug } }),
+    ).toBe(0);
+    // Recreate the historical optional module so both old and new rollouts are exercised.
+    const family = await db.moduleFamily.findUniqueOrThrow({
+      where: { key: "sorting" },
+    });
+    await db.module.create({
+      data: {
+        slug: retiredSlug,
+        title: "Data Dash",
+        description: "Legacy",
+        level: "G3-5",
+        published: true,
+      },
+    });
+    const dataDash = await db.moduleVariant.create({
+      data: {
+        familyId: family.id,
+        band: "g3_5",
+        version: "1.0",
+        moduleSlug: retiredSlug,
+        title: "Data Dash",
+        status: "active",
+      },
     });
     const labSpecs = { band: "g3_5", version: "1.0", moduleSlug: null };
     expect(
@@ -108,8 +135,7 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
       await db.moduleVariant.count({ where: { ...labSpecs, status: "draft" } }),
     ).toBe(4);
 
-    // Even the demo teacher may opt in after migration. A later seed must
-    // neither undo that choice nor assign unrelated active catalog variants.
+    // Reproduce historical opt-ins before retiring all versions of the game.
     const manual = await optIn(demo.id);
     await db.moduleVariant.create({
       data: {
@@ -120,10 +146,32 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
         moduleSlug: dataDash.moduleSlug,
       },
     });
+    const retirement = resolve(
+      root,
+      "prisma/migrations/20261213190000_retire_data_dash/migration.sql",
+    );
+    for (let i = 0; i < 2; i++)
+      await node(cli, "db", "execute", "--schema", model, "--file", retirement);
+    expect(
+      await db.moduleVariant.count({
+        where: { moduleSlug: retiredSlug, status: "archived" },
+      }),
+    ).toBe(2);
+    expect(
+      await db.module.findUnique({ where: { slug: retiredSlug } }),
+    ).toMatchObject({ published: false });
     await node("prisma/seed.cjs");
     expect(
-      (await assignments()).map((a) => a.moduleVariant.moduleSlug).sort(),
-    ).toEqual([...core, dataDash.moduleSlug].sort());
+      (await assignments())
+        .filter((a) => a.moduleVariant.status === "active")
+        .map((a) => a.moduleVariant.moduleSlug)
+        .sort(),
+    ).toEqual(core);
+    expect(
+      await db.moduleVariant.count({
+        where: { moduleSlug: retiredSlug, status: "archived" },
+      }),
+    ).toBe(2);
     expect(
       await db.classModuleAssignment.count({
         where: { id: { in: [chosen.id, manual.id] } },
@@ -131,7 +179,7 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
     ).toBe(2);
     expect(
       await db.module.findUnique({ where: { slug: dataDash.moduleSlug! } }),
-    ).toMatchObject({ published: true });
+    ).toMatchObject({ published: false });
     expect(
       await db.progress.findUnique({ where: { id: result.id } }),
     ).toMatchObject({ status: "COMPLETED", gameSpecific: { score: 7 } });

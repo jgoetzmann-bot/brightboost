@@ -45,7 +45,7 @@ ClassModuleAssignment (NEW)
 
 | Family key      | Catalog family           | Playable foundation game (both bands) | Upper-elementary lab                        |
 | --------------- | ------------------------ | ------------------------------------- | ------------------------------------------- |
-| sorting         | Sorting & Classification | Bounce & Buds                         | Data Dash: Sort & Discover (playable)       |
+| sorting         | Sorting & Classification | Bounce & Buds                         | Retired                                     |
 | plant_variables | Plants & Fair Tests      | Gotcha Gears                          | Variable Quest: Fair Test Lab (planned)     |
 | motion          | Forces & Motion          | Rhyme & Ride                          | Motion Mission: Force Lab (planned)         |
 | bridge          | Engineering & Design     | Tank Trek                             | Design Under Pressure: Bridge Lab (planned) |
@@ -124,7 +124,7 @@ npx prisma db seed
 # Verify:
 # 1. Log in as teacher → go to a class → see grade band dropdown
 # 2. Switch class to "Grades 3-5"
-# 3. Open Assign class modules: all fifteen core games and the optional Data Dash on a fully seeded database
+# 3. Open Assign class modules: all fifteen core games on a fully seeded database
 # 4. API: POST assignment → verify band validation
 # 5. Log in as student enrolled in g3_5 class → GET /api/student/assigned-modules
 ```
@@ -134,11 +134,11 @@ npx prisma db seed
 - K-2 Set 1 canon is exactly 5 public Foundation games: Bounce & Buds, Gotcha Gears, Rhyme & Ride, Tank Trek, Quantum Quest.
 - `Boost's Lost Steps` (`lost-steps` / `k2-stem-sequencing`) is retained only as legacy/archived content and is not part of live canonical gating.
 - Set 2 canon is exactly 5 public Exploration games: Maze Maps & Smart Paths, Move, Measure & Improve, Sky Shield Patterns, Fast Lane Signals, Qualify, Tune, Race.
-- All fifteen core games have playable grades 3–5 content. The three advanced games use the same grade band after the learner earns the matching specialty.
+- All fifteen core games have playable grades 3–5 content. The five advanced games use the same grade band after the learner earns the matching specialty.
 - The grade-band infrastructure is implemented and seed-ready.
-- **First playable G3-5 module is now live:** `Data Dash: Sort & Discover` (`g35-data-dash-sort-discover`) as a concrete Module → Unit → Lesson → Activity experience.
+- Data Dash is retired. Historical progress and creations remain stored.
 - The four remaining upper-elementary labs are planning-only configs in `ModuleVariant.contentConfig` and are not yet playable React games.
-- In class detail, open **Assign class modules** to add, remove or move a playable module. The student dashboard groups **Class assignments** by class in teacher order. A module opens through existing grade, release and specialty gates. All fifteen adaptive core games are selectable by teachers. The UPPER35 demo still assigns only the five foundation games by default; Data Dash is separate enrichment. Config-only labs are not offered.
+- In class detail, open **Assign class modules** to add, remove or move a playable module. The student dashboard groups **Class assignments** by class in teacher order. A module opens through existing grade, release and specialty gates. All fifteen adaptive core games are selectable by teachers. The UPPER35 demo still assigns only the five foundation games by default. Config-only labs are not offered.
 
 Fast Lane Signals completes the five grade-adaptive Set 2 games. K–2 uses the original signal choices; grades 3–5 compares two- and three-turn forecasts and picks a lane that stays green throughout.
 
@@ -152,7 +152,7 @@ The teacher dashboard’s weekly class progress card uses the current roster and
 
 ## Known Follow-Up Items
 
-1. **Remaining G3-5 game implementations** — Four variants are still planning/config-only and need playable React game components (Variable Quest, Motion Mission, Design Under Pressure, Quantum Mission). Data Dash is now playable as the first concrete G3-5 module.
+1. **Remaining G3-5 game implementations** — Four variants are still planning/config-only and need playable React game components (Variable Quest, Motion Mission, Design Under Pressure, Quantum Mission).
 2. **Per-grade tuning** — The `g3_5` band is one shared profile. Future work: separate g3, g4, g5 difficulty curves.
 3. **Student-level band override** — Currently band is class-level only. A future `studentBandOverride` field could allow individual differentiation.
 4. **More playable labs** — Config-only variants need a published module before teachers can assign them.

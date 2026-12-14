@@ -15,8 +15,11 @@
  * Pure data. No imports, no I/O — must survive both emit targets.
  */
 
+export const RETIRED_DATA_DASH_SLUG = "g35-data-dash-sort-discover";
+
 /** Module slugs that should NOT appear in student-facing UI. */
 export const HIDDEN_MODULE_SLUGS = new Set([
+  RETIRED_DATA_DASH_SLUG,
   "stem-1-intro", // Legacy "Quantum Explorers" — archived
   "k2-stem-sequencing", // "Fix the Order" / "Lost Steps" — removed from canon
 ]);

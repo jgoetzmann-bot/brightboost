@@ -21,7 +21,7 @@ import {
 const LOCKED_SET2_SLUG = STEM_SET_2_MODULE_SLUGS[0];
 const HIDDEN_SLUG = "k2-stem-sequencing";
 const OPEN_SLUG = "k2-stem-bounce-buds";
-const G35_SLUG = "g35-data-dash-sort-discover";
+const G35_SLUG = "g35-example-module";
 
 // Stable across renders — the page's load effect depends on the api object.
 const authApi = { get: vi.fn(), post: vi.fn(), patch: vi.fn() };
@@ -134,7 +134,8 @@ describe("TeacherClassDetail — the assignment picker offers only assignable ta
       catalogEntry(OPEN_SLUG, "Bounce and Buds"),
       catalogEntry(LOCKED_SET2_SLUG, "Maze Maps"),
       catalogEntry(HIDDEN_SLUG, "Lost Steps"),
-      catalogEntry(G35_SLUG, "Data Dash", "G3-5"),
+      catalogEntry(G35_SLUG, "Upper Example", "G3-5"),
+      catalogEntry("g35-data-dash-sort-discover", "Data Dash", "G3-5"),
       {
         id: "ph",
         slug: "k2-stem-set3-slot-2",
@@ -163,7 +164,8 @@ describe("TeacherClassDetail — the assignment picker offers only assignable ta
       courseResponder({ ...COURSE, gradeBand: "g3_5" }),
     );
     vi.mocked(directApi.getModules).mockResolvedValue([
-      catalogEntry(G35_SLUG, "Data Dash", "G3-5"),
+      catalogEntry(G35_SLUG, "Upper Example", "G3-5"),
+      catalogEntry("g35-data-dash-sort-discover", "Data Dash", "G3-5"),
       catalogEntry(OPEN_SLUG, "Bounce and Buds"),
     ]);
 
@@ -171,6 +173,7 @@ describe("TeacherClassDetail — the assignment picker offers only assignable ta
 
     // K-2 content stays available to a 3-5 class — banding is intra-activity.
     expect(options).toEqual(expect.arrayContaining([G35_SLUG, OPEN_SLUG]));
+    expect(options).not.toContain("g35-data-dash-sort-discover");
   });
 
   it("never offers specialization-gated content to a whole class", async () => {

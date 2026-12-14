@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useApi } from "../services/api";
 import GroupGallery from "../components/creations/GroupGallery";
-
-// Phase 0 — student-facing group gallery. Lists the kid's group(s), shows the
-// gallery for the selected one, and links to "Make a Challenge".
 
 type Group = { courseId: string; courseName: string };
 
@@ -32,12 +28,6 @@ export default function StudentGallery() {
         <h1 className="text-2xl font-bold text-brightboost-navy">
           {t("gallery.pageTitle")}
         </h1>
-        <Link
-          to="/student/create-challenge"
-          className="px-4 py-2 rounded-md bg-brightboost-blue text-white font-semibold"
-        >
-          {t("gallery.makeChallenge")}
-        </Link>
       </div>
 
       {groups.length === 0 ? (
@@ -57,7 +47,9 @@ export default function StudentGallery() {
               ))}
             </select>
           )}
-          {courseId && <GroupGallery courseId={courseId} canEncourage={false} />}
+          {courseId && (
+            <GroupGallery courseId={courseId} canEncourage={false} />
+          )}
         </>
       )}
     </div>

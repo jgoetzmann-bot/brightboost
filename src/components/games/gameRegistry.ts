@@ -24,9 +24,6 @@ const FastLaneGame = lazy(() => import("./FastLaneGame"));
 const QualifyTuneRaceGame = lazy(() => import("./QualifyTuneRaceGame"));
 const TankTrekGame = lazy(() => import("./TankTrekGame"));
 const QuantumQuestGame = lazy(() => import("./QuantumQuestGame"));
-const DataDashSortDiscoverGame = lazy(
-  () => import("./DataDashSortDiscoverGame"),
-);
 const GreatWorkActivity = lazy(() => import("./greatWork/GreatWorkActivity"));
 const TrackMakerGame = lazy(() => import("./TrackMakerGame"));
 const EchoAvenueGame = lazy(() => import("./echoAvenue/EchoAvenueGame"));
@@ -68,7 +65,6 @@ export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
   gotcha_gears_unity: GotchaGearsGame, // "Gotcha Gears" (now React)
   tank_trek: TankTrekGame, // "Tank Trek" (Set 1)
   quantum_quest: QuantumQuestGame, // "Quantum Quest"
-  data_dash_sort_discover: DataDashSortDiscoverGame, // "Data Dash: Sort & Discover" (G3-5)
 
   // ── Set 2 keys ──
   maze_maps: MazeMapsGame, // "Maze Maps & Smart Paths" (Set 2)

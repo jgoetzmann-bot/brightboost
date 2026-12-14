@@ -32,9 +32,9 @@ Both are enrolled in the `STARS1` class (band `k2`) on every seed run, determini
 
 ## Grade 3-5 Student Account
 
-| Email             | Password    | Notes                                                           |
-| ----------------- | ----------- | --------------------------------------------------------------- |
-| `jordan@test.com` | `jordan123` | Enrolled in a g3_5 class — sees Data Dash and other 3-5 content |
+| Email             | Password    | Notes                                                         |
+| ----------------- | ----------- | ------------------------------------------------------------- |
+| `jordan@test.com` | `jordan123` | Enrolled in a g3_5 class — sees the grade-adaptive core games |
 
 ## Pathways Accounts (Ages 14-17)
 
