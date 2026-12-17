@@ -24,6 +24,7 @@ import {
 } from "../biomeBuddyModel";
 import {
   BIOME_INFO,
+  CATEGORY_LABEL,
   STAT_LABEL,
   scienceFor,
   renderBuddyName,
@@ -47,15 +48,19 @@ export interface TestLearnScreenProps {
 
 function ExperimentVersion({
   recipe,
+  other,
   label,
 }: {
   recipe: BuddyRecipe;
+  other: BuddyRecipe;
   label: string;
 }) {
-  const { lang, L } = useBuddyLocale();
+  const { lang, L, t } = useBuddyLocale();
   return (
-    <div
-      className="min-w-0 flex flex-col gap-2"
+    <section
+      aria-label={label}
+      className="min-w-0 grid grid-rows-subgrid [overflow-wrap:anywhere]"
+      style={{ gridRow: `span ${PICKERS.length + 3}` }}
       data-testid="experiment-version"
     >
       <p className="font-extrabold text-[#3a2e22]">{label}</p>
@@ -68,19 +73,41 @@ function ExperimentVersion({
         {renderBuddyName(recipe.name, lang)} ·{" "}
         {L(BIOME_INFO[recipe.biome].label)}
       </p>
-      <p className="text-xs font-medium text-[#5a4c38]">
-        {PICKERS.map((picker) =>
-          L(
-            scienceFor(
-              picker,
-              (picker === "pattern"
-                ? recipe.pattern
-                : recipe.traits[picker]) as never,
-            ).label,
-          ),
-        ).join(" · ")}
-      </p>
-    </div>
+      <dl className="contents">
+        {PICKERS.map((picker) => {
+          const option =
+            picker === "pattern" ? recipe.pattern : recipe.traits[picker];
+          const changed =
+            option !==
+            (picker === "pattern" ? other.pattern : other.traits[picker]);
+          const name = L(scienceFor(picker, option).label);
+          return (
+            <div
+              key={picker}
+              className={`rounded-xl px-2 py-1 text-left ${changed ? "bg-[#fff4c2] border-l-4 border-teal-800" : "bg-white/80"}`}
+            >
+              <dt className="text-xs text-[#5a4c38]">
+                {L(CATEGORY_LABEL[picker])}
+              </dt>
+              <dd className="text-sm text-[#3a2e22]">
+                {changed ? (
+                  <>
+                    <strong>{name}</strong>
+                    <span className="block text-xs font-semibold text-teal-900">
+                      {t("biomeBuddy.test.changed", {
+                        defaultValue: "Changed",
+                      })}
+                    </span>
+                  </>
+                ) : (
+                  name
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
   );
 }
 
@@ -104,8 +131,8 @@ function WhyRow({
           {def.emoji}
         </span>
         <div className="min-w-0">
-          <p className="font-extrabold text-[#3a2e22]">{L(card.label)}</p>
-          <p className="text-sm font-bold text-[#3a2e22]">
+          <strong className="text-[#3a2e22]">{L(card.label)}</strong>
+          <p className="text-sm leading-relaxed text-[#3a2e22]">
             {why ? L(why) : L(card.what)}
           </p>
         </div>
@@ -190,15 +217,17 @@ export default function TestLearnScreen({
           </h3>
           {snapshot ? (
             <>
-              <div className="grid grid-cols-2 gap-3 w-full">
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1 w-full">
                 <ExperimentVersion
                   recipe={snapshot.before}
+                  other={snapshot.after}
                   label={t("biomeBuddy.test.beforeVersion", {
                     defaultValue: "Before",
                   })}
                 />
                 <ExperimentVersion
                   recipe={snapshot.after}
+                  other={snapshot.before}
                   label={t("biomeBuddy.test.afterVersion", {
                     defaultValue: "This test",
                   })}
@@ -220,7 +249,7 @@ export default function TestLearnScreen({
               })}
             </p>
           )}
-          <p className="text-sm font-bold text-[#5a4c38]">
+          <p className="text-sm leading-relaxed text-[#5a4c38]">
             {summary.unchanged
               ? t("biomeBuddy.test.introSame", {
                   defaultValue:
@@ -233,7 +262,7 @@ export default function TestLearnScreen({
                   })
                 : t("biomeBuddy.test.intro", {
                     defaultValue:
-                      "The grey mark is before. The color is now. Tap next to see why each bar moved.",
+                      "Compare the two bars. Tap Next to see what changed and why.",
                   })}
           </p>
           <div className="w-full rounded-2xl bg-white/80 p-3">
@@ -258,7 +287,10 @@ export default function TestLearnScreen({
               defaultValue: "Nothing moved this time",
             })}
           </h3>
-          <p className="font-bold text-[#3a2e22]" data-testid="no-move-body">
+          <p
+            className="leading-relaxed text-[#3a2e22]"
+            data-testid="no-move-body"
+          >
             {identityChanged
               ? t("biomeBuddy.test.identityOnly", {
                   defaultValue:
@@ -302,7 +334,7 @@ export default function TestLearnScreen({
           </h3>
           <p className="text-sm font-bold text-[#5a4c38]">
             {t("biomeBuddy.test.beforeAfter", {
-              defaultValue: "Before: {{before}} · Now: {{after}}",
+              defaultValue: "Before: {{before}} · This test: {{after}}",
               before: change.before,
               after: change.after,
             })}
@@ -331,7 +363,7 @@ export default function TestLearnScreen({
             🦉
           </div>
           <p
-            className="flex-1 bg-white rounded-2xl p-3 font-bold text-[#3a2e22] shadow"
+            className="flex-1 bg-white rounded-2xl p-3 text-[#3a2e22] shadow"
             data-testid="wonder"
           >
             {L(wonder)}

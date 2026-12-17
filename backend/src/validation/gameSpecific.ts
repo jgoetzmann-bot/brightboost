@@ -20,6 +20,22 @@ const runResultSchema = z
  * Shapes derived from A2-01 inventory — not speculative.
  */
 export const GAME_SPECIFIC_SCHEMAS = {
+  // Closed completion evidence. The progress route re-derives every path's
+  // outcome with the shared model before any reward is considered.
+  lupas_lagoon: z
+    .object({
+      v: z.literal(1),
+      band: z.enum(["k2", "g3_5"]),
+      solved: z
+        .array(z.string().regex(/^[FSP_]{1,4}$/))
+        .min(9)
+        .max(10),
+      kept: smallInt(999),
+      changed: smallInt(9999),
+      ways: smallInt(40),
+      reflection: z.enum(["order", "peek", "again"]),
+    })
+    .strict(),
   lantern_grove: z
     .object({
       examples: z.literal(4),

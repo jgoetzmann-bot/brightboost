@@ -2877,12 +2877,13 @@
     "test": {
       "heading": "Here's how {{name}} does {{where}}!",
       "introSame": "Same parts, same home — the bars stayed put. Tap next.",
-      "intro": "The grey mark is before. The color is now. Tap next to see why each bar moved.",
+      "intro": "Compare the two bars. Tap Next to see what changed and why.",
+      "changed": "Changed",
       "unchangedTitle": "Nothing moved this time",
       "unchangedBody": "That's useful to know too! Same parts in the same home do the same things.",
       "wentUp": "{{stat}} went up by {{n}}!",
       "wentDown": "{{stat}} went down by {{n}}.",
-      "beforeAfter": "Before: {{before}} · Now: {{after}}",
+      "beforeAfter": "Before: {{before}} · This test: {{after}}",
       "whyIntro": "Why, {{where}}?",
       "prev": "◀ Back",
       "page": "{{n}} of {{total}}",
@@ -3130,6 +3131,12 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "lagoon": {
+      "second": "Quantum · Adventure 2",
+      "title": "Lupa’s Lagoon",
+      "description": "Lay a stone path for a qubit, choose when Lupa looks, and see what the order changes.",
+      "locked": "Finish Qubit Cove to open Lupa’s Lagoon."
     },
     "lantern": {
       "second": "AI / ML · Adventure 2",

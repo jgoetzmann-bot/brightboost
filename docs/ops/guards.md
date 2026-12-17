@@ -1,4 +1,4 @@
-> **Canonical for:** executable guard registry. Last verified against code: 2026-08-29; Chromium prerequisite coverage 2026-10-27.
+> **Canonical for:** executable guard registry. Last verified against code: 2026-12-17 (database readiness).
 
 # Executable guards
 
@@ -160,7 +160,7 @@ Protects migrate/generate/connectivity as the job's actual work; the job has bee
 `npx prisma migrate deploy`, `npm run e2e:seed | tee e2e-seed-out.txt`,
 `nohup npm run start:dev > "$GITHUB_WORKSPACE/backend.log" 2>&1 &`,
 `nohup npm run dev > "$GITHUB_WORKSPACE/frontend.log" 2>&1 &`,
-`npx wait-on "$CYPRESS_SWA_URL" "$BACKEND_ORIGIN/health" --timeout 120000`,
+`npx wait-on "$CYPRESS_SWA_URL" "$BACKEND_ORIGIN/api/ready" --timeout 120000`,
 `npm run test:e2e:ci:flows`.
 Protects both Prisma generates, the migrations, the seed, both server starts, the health
 wait, and the real-flow Cypress subset — the required check cannot go green with any of

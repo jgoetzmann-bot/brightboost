@@ -495,6 +495,7 @@ export default function GameShell({
     briefing ? "briefing" : "playing",
   );
   const [result, setResult] = useState<GameResult | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const { reducedEffects, source, setReducedEffects } = useReducedGameEffects();
   const startButtonRef = useRef<HTMLButtonElement | null>(null);
   const gameRegionRef = useRef<HTMLDivElement | null>(null);
@@ -526,6 +527,7 @@ export default function GameShell({
         starsEarned: stars,
         accuracy: Math.round(pct),
       });
+      setHelpOpen(false);
       setPhase("results");
     },
     [starThresholds, useReportedAccuracy],
@@ -727,11 +729,16 @@ export default function GameShell({
             saw the full version on the briefing screen, and the expanded
             block pushed the maze/controls below the fold on phones. Native
             <details> keeps it keyboard- and screen-reader-accessible. */}
-        <details className="mb-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
+        <details
+          className="mb-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2"
+          onToggle={(event) => setHelpOpen(event.currentTarget.open)}
+        >
           <summary className="cursor-pointer select-none text-sm font-semibold text-slate-600 min-h-[32px] flex items-center gap-1">
             ❓ {t("games.shared.howToPlay", { defaultValue: "How to play" })}
           </summary>
           <div className="pt-2">
+            {/* Unmounting on collapse also cancels any active narration. */}
+            {helpOpen && <PilotInstruction surface={gameKey} />}
             <ControlInstructions
               id={instructionsId}
               instructions={activeInstructions}

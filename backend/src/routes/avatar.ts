@@ -17,6 +17,7 @@ import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/s
 
 import {
   BIOTRAIL_ACTIVITY_ID,
+  QUBIT_COVE_ACTIVITY_ID,
   SPARBOTS_ACTIVITY_ID,
 } from "@brightboost/greatwork-engine/dist/progression/advanced";
 
@@ -44,6 +45,7 @@ router.get("/avatar/specialty-status", requireAuth, async (req, res) => {
       required: STEM_SET_3_IDS.length,
       biotrailCompleted: ids.has(BIOTRAIL_ACTIVITY_ID),
       sparbotsCompleted: ids.has(SPARBOTS_ACTIVITY_ID),
+      qubitCoveCompleted: ids.has(QUBIT_COVE_ACTIVITY_ID),
       specialty: avatar?.stage === "SPECIALIZED" ? avatar.archetype : null,
     });
   } catch (error) {

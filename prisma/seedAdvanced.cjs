@@ -253,5 +253,49 @@ async function seedAdvanced(prisma, teacherId) {
     update: lanternActivityData,
     create: { id: "lantern-grove", ...lanternActivityData },
   });
+  const lagoonDetails = {
+    title: "Lupa's Lagoon",
+    description:
+      "Lay a stone path for a qubit, choose when Lupa looks, and see what the order changes.",
+    level: "K-2",
+    published: true,
+  };
+  const lagoon = await prisma.module.upsert({
+    where: { slug: "advanced-quantum-lupas-lagoon" },
+    update: lagoonDetails,
+    create: { slug: "advanced-quantum-lupas-lagoon", ...lagoonDetails },
+  });
+  const lagoonUnitData = {
+    moduleId: lagoon.id,
+    title: "The lagoon trail",
+    order: 1,
+  };
+  const lagoonUnit = await prisma.unit.upsert({
+    where: { id: "lupas-lagoon-trail" },
+    update: lagoonUnitData,
+    create: { id: "lupas-lagoon-trail", teacherId, ...lagoonUnitData },
+  });
+  const lagoonLessonData = {
+    unitId: lagoonUnit.id,
+    title: "Order the stones",
+    order: 1,
+  };
+  const lagoonLesson = await prisma.lesson.upsert({
+    where: { id: "lupas-lagoon-stone-path" },
+    update: lagoonLessonData,
+    create: { id: "lupas-lagoon-stone-path", ...lagoonLessonData },
+  });
+  const lagoonActivityData = {
+    lessonId: lagoonLesson.id,
+    title: lagoonDetails.title,
+    kind: "INTERACT",
+    order: 1,
+    content: JSON.stringify({ gameKey: "lupas_lagoon" }),
+  };
+  await prisma.activity.upsert({
+    where: { id: "lupas-lagoon" },
+    update: lagoonActivityData,
+    create: { id: "lupas-lagoon", ...lagoonActivityData },
+  });
 }
 module.exports = { seedAdvanced };

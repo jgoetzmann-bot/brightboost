@@ -25,7 +25,12 @@ jobs:
           echo "Frontend: HTTP $response"
           [ "$response" = "200" ] || exit 1
 
-      - name: Test API Health
+      - name: Check database readiness through the frontend proxy
+        run: |
+          curl --fail --silent --show-error --max-time 5 "$PROD_URL/api/ready" |
+            jq -e '.status == "ready"'
+
+      - name: Test API validation
         run: |
           response=$(curl -s -o /dev/null -w "%{http_code}" "${{ env.PROD_URL }}/api/login" -X POST -H "Content-Type: application/json" -d '{}')
           echo "API: HTTP $response"

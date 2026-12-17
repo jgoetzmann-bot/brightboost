@@ -2504,6 +2504,12 @@
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
     },
+    "lagoon": {
+      "second": "量子 · 探险 2",
+      "title": "露帕的潟湖",
+      "description": "为量子比特铺一条石头路，决定露帕什么时候看，看看顺序会改变什么。",
+      "locked": "完成量子比特湾后即可进入露帕的潟湖。"
+    },
     "lantern": {
       "second": "人工智能与机器学习 · 探险 2",
       "title": "灯笼林",

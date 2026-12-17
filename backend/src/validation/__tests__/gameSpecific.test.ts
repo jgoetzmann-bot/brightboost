@@ -19,6 +19,7 @@ const INVENTORIED_KEYS = [
   "boost_path_planner",
   "sparbots",
   "lantern_grove",
+  "lupas_lagoon",
 ] as const satisfies readonly RegisteredGameKey[];
 
 const validMoveMeasure = {
@@ -48,6 +49,15 @@ const validByKey: Record<RegisteredGameKey, unknown> = {
   },
   boost_path_planner: { attempts: 2 },
   lantern_grove: { examples: 4, revisions: 2, reflection: "crown" },
+  lupas_lagoon: {
+    v: 1,
+    band: "k2",
+    solved: ["F", "F__", "S_", "SS_", "SPS", "SSF", "SFS", "F__", "S__"],
+    kept: 1,
+    changed: 8,
+    ways: 9,
+    reflection: "order",
+  },
   sparbots: { cardsKept: 3, revisions: 2, reflection: "examples" },
 };
 
@@ -59,6 +69,9 @@ const FIELD_BOUNDS: Array<{
   nest?: string;
 }> = [
   { key: "lantern_grove", field: "revisions", max: 10000 },
+  { key: "lupas_lagoon", field: "kept", max: 999 },
+  { key: "lupas_lagoon", field: "changed", max: 9999 },
+  { key: "lupas_lagoon", field: "ways", max: 40 },
   { key: "sparbots", field: "cardsKept", max: 24 },
   { key: "sparbots", field: "revisions", max: 10000 },
   { key: "move_measure", field: "dash", max: 10 },

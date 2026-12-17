@@ -466,6 +466,7 @@ function mapDenial(
     | "wrong_grade"
     | "sparbots_required"
     | "biotrail_required"
+    | "qubit_cove_required"
     | "not_specialized"
     | "locked_set",
   slug: string,
@@ -482,6 +483,7 @@ function mapDenial(
       return "not_context_eligible";
     case "sparbots_required":
     case "biotrail_required":
+    case "qubit_cove_required":
     case "locked_set":
       return "locked";
   }

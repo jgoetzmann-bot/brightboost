@@ -1,5 +1,5 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ActivityPlayer from "@/pages/ActivityPlayer";
@@ -117,6 +117,8 @@ async function enterQuizFromStory() {
 }
 
 describe("ActivityPlayer quiz variant gate", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   beforeEach(() => {
     vi.resetAllMocks();
     __resetGradeBandCache();
@@ -164,6 +166,24 @@ describe("ActivityPlayer quiz variant gate", () => {
       expect(track).not.toHaveBeenCalledWith(
         expect.objectContaining({ kind: "game_completed" }),
       );
+    },
+  );
+
+  it.each([undefined, "false", "true"])(
+    "offers written K–2 listening instructions only on an opted-in build (%s)",
+    async (flag) => {
+      vi.stubEnv("VITE_K2_READ_ALOUD", flag);
+      vi.mocked(api.getStudentCourses).mockResolvedValueOnce([
+        { gradeBand: "k2" },
+      ]);
+      renderPlayer();
+      await enterQuizFromStory();
+      await screen.findByTestId("instant-quiz");
+      const instruction = screen.queryByText(/Choose one answer\. You can try/);
+      if (flag === "true") {
+        expect(instruction).toBeVisible();
+        expect(screen.getByText(/audio is unavailable/i)).toBeVisible();
+      } else expect(instruction).toBeNull();
     },
   );
 

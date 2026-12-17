@@ -74,8 +74,80 @@ export default function StatBars({
           stat: label,
           value,
           band,
-          delta: before ? `, ${deltaText}` : "",
+          delta: before
+            ? `, ${deltaText}. ${t("biomeBuddy.test.beforeAfter", {
+                defaultValue: "Before: {{before}} · This test: {{after}}",
+                before: before[stat],
+                after: value,
+              })}`
+            : "",
         });
+        const meter = (
+          <div
+            role="meter"
+            aria-label={meterName}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={value}
+            aria-valuetext={`${value}, ${band}`}
+            className={`bb-meter relative flex-1 min-w-0 rounded-full bg-white/80 border-2 border-[#3a2e22]/20 overflow-hidden ${compact || before ? "h-4" : "h-6"}`}
+          >
+            <div
+              className={`bb-meter-fill absolute inset-y-0 left-0 rounded-full ${animate ? "bb-meter-fill--animate" : ""}`}
+              style={{ width: `${value}%`, background: BAR_COLOR[stat] }}
+              aria-hidden
+            />
+          </div>
+        );
+        if (before) {
+          const row =
+            "grid grid-cols-[5.5rem_1fr_2rem] items-center gap-1 text-left text-sm tabular-nums";
+          return (
+            <li
+              key={stat}
+              className="bb-stat space-y-1 text-[#3a2e22]"
+              data-stat={stat}
+            >
+              <div
+                aria-hidden
+                className="flex flex-wrap items-center gap-x-2 text-sm"
+              >
+                <strong>
+                  {STAT_EMOJI[stat]} {label}
+                </strong>
+                <span className="text-xs">{band}</span>
+                <strong className="bb-stat-delta ml-auto">
+                  {delta > 0 ? "▲" : delta < 0 ? "▼" : "•"} {deltaText}
+                </strong>
+              </div>
+              <div className={row} aria-hidden>
+                <span>
+                  {t("biomeBuddy.test.beforeVersion", {
+                    defaultValue: "Before",
+                  })}
+                </span>
+                <div className="h-4 overflow-hidden rounded-full border-2 border-[#3a2e22]/20">
+                  <div
+                    className="h-full rounded-full bg-slate-600"
+                    style={{ width: `${before[stat]}%` }}
+                  />
+                </div>
+                <span className="text-right">{before[stat]}</span>
+              </div>
+              <div className={row}>
+                <strong aria-hidden>
+                  {t("biomeBuddy.test.afterVersion", {
+                    defaultValue: "This test",
+                  })}
+                </strong>
+                {meter}
+                <strong aria-hidden className="text-right">
+                  {value}
+                </strong>
+              </div>
+            </li>
+          );
+        }
         return (
           <li
             key={stat}
@@ -101,42 +173,13 @@ export default function StatBars({
                 {band}
               </span>
             </span>
-            <div
-              role="meter"
-              aria-label={meterName}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={value}
-              aria-valuetext={`${value}, ${band}`}
-              className={`bb-meter relative flex-1 min-w-0 rounded-full bg-white/80 border-2 border-[#3a2e22]/20 overflow-hidden ${compact ? "h-4" : "h-6"}`}
-            >
-              {before && (
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-[#3a2e22]/15"
-                  style={{ width: `${before[stat]}%` }}
-                  aria-hidden
-                />
-              )}
-              <div
-                className={`bb-meter-fill absolute inset-y-0 left-0 rounded-full ${animate ? "bb-meter-fill--animate" : ""}`}
-                style={{ width: `${value}%`, background: BAR_COLOR[stat] }}
-                aria-hidden
-              />
-            </div>
+            {meter}
             <span
               className={`bb-stat-value tabular-nums font-extrabold ${compact ? "text-xs w-7" : "text-sm w-8"} text-right shrink-0`}
               aria-hidden
             >
               {value}
             </span>
-            {before && (
-              <span
-                className={`bb-stat-delta text-xs font-extrabold shrink-0 ${delta > 0 ? "text-green-700" : delta < 0 ? "text-orange-700" : "text-[#5a4c38]"}`}
-                aria-hidden
-              >
-                {delta > 0 ? "▲" : delta < 0 ? "▼" : "•"} {deltaText}
-              </span>
-            )}
           </li>
         );
       })}

@@ -31,6 +31,9 @@ ARG VITE_POSTHOG_KEY
 ENV VITE_POSTHOG_KEY=$VITE_POSTHOG_KEY
 ARG VITE_POSTHOG_HOST
 ENV VITE_POSTHOG_HOST=$VITE_POSTHOG_HOST
+# Opt in only on a classroom pilot build (docs/accessibility/k2-read-aloud.md).
+ARG VITE_K2_READ_ALOUD=false
+ENV VITE_K2_READ_ALOUD=$VITE_K2_READ_ALOUD
 RUN npm run build
 
 # Runner stage

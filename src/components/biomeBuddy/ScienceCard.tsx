@@ -70,17 +70,17 @@ export default function ScienceCard({
           </h3>
           {L(card.term).trim().toLowerCase() !==
             L(card.label).trim().toLowerCase() && (
-            <p className="text-xs font-bold text-[#6b5a42]">
+            <strong className="text-sm text-[#6b5a42]">
               {t("biomeBuddy.science.term", {
                 defaultValue: "also called: {{term}}",
                 term: L(card.term),
               })}
-            </p>
+            </strong>
           )}
         </div>
       </div>
 
-      <p className="text-lg font-bold text-[#3a2e22] text-left w-full">
+      <p className="text-lg leading-relaxed text-[#3a2e22] text-left w-full">
         {L(card.what)}
       </p>
 
@@ -88,7 +88,7 @@ export default function ScienceCard({
         className="w-full rounded-2xl bg-white p-3 text-left"
         data-testid="science-effect"
       >
-        <p className="text-sm font-extrabold text-[#3a2e22]">
+        <p className="text-sm font-medium text-[#3a2e22]">
           <span aria-hidden>{BIOME_EMOJI[biome]} </span>
           {effectRows.length > 0
             ? t("biomeBuddy.science.effect", {
@@ -111,11 +111,13 @@ export default function ScienceCard({
                   className={`rounded-full px-3 py-1 text-sm font-extrabold ${v > 0 ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}`}
                 >
                   <span aria-hidden>{STAT_EMOJI[stat]} </span>
-                  {t("biomeBuddy.science.contribution", {
-                    defaultValue: "{{stat}} contribution: {{n}}",
-                    stat: L(STAT_LABEL[stat]),
-                    n: v > 0 ? `+${v}` : String(v),
-                  })}
+                  <strong>
+                    {t("biomeBuddy.science.contribution", {
+                      defaultValue: "{{stat}} contribution: {{n}}",
+                      stat: L(STAT_LABEL[stat]),
+                      n: v > 0 ? `+${v}` : String(v),
+                    })}
+                  </strong>
                 </li>
               );
             })}
@@ -153,7 +155,13 @@ export default function ScienceCard({
               <dt className="font-extrabold text-[#6b5a42] text-xs uppercase tracking-wide">
                 {t(`biomeBuddy.science.${key}`, { defaultValue: fallback })}
               </dt>
-              <dd className="font-bold">{L(card[key])}</dd>
+              <dd className="leading-relaxed">
+                {key === "affects" ? (
+                  <strong>{L(card[key])}</strong>
+                ) : (
+                  L(card[key])
+                )}
+              </dd>
             </div>
           ))}
           <div>

@@ -1,4 +1,5 @@
 /** Create — the trait pickers, live stat bars and the Buddy in its home. */
+import { BookOpen } from "lucide-react";
 import {
   BIOME_EMOJI,
   CATEGORY_EMOJI,
@@ -255,8 +256,10 @@ export default function CreateScreen({
                     onClick={(event) =>
                       onLearn(picker, current, event.currentTarget)
                     }
-                    className="min-h-11 px-3 rounded-full bg-white text-sm font-bold text-[#3a2e22] border-2 border-[#e1d0a6]"
+                    aria-haspopup="dialog"
+                    className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border-2 border-teal-800 bg-teal-800 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-teal-900 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-900 active:scale-95"
                   >
+                    <BookOpen aria-hidden className="h-5 w-5 shrink-0" />
                     {t("biomeBuddy.create.aboutPart", {
                       defaultValue: "About {{part}}",
                       part: L(cardFor(picker, current).label),

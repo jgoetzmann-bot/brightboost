@@ -2,7 +2,9 @@ import {
   ADVANCED_SPECIALTIES,
   BIOTRAIL_ACTIVITY_ID,
   REEDLIGHT_SLUG,
+  LAGOON_SLUG,
   LANTERN_SLUG,
+  QUBIT_COVE_ACTIVITY_ID,
   SPARBOTS_ACTIVITY_ID,
 } from "@shared/progression/advanced";
 /**
@@ -162,6 +164,7 @@ export type ModuleAccessDenialReason =
   | "not_specialized"
   | "sparbots_required"
   | "biotrail_required"
+  | "qubit_cove_required"
   | "locked_set";
 
 /**
@@ -225,6 +228,7 @@ export const MODULE_UNAVAILABLE_REASON_KEYS: Record<
   not_specialized: "modules.unavailable.notSpecialized",
   sparbots_required: "specialty.lantern.locked",
   biotrail_required: "specialty.reedlight.locked",
+  qubit_cove_required: "specialty.lagoon.locked",
   locked_set: "modules.unavailable.lockedSet",
 };
 
@@ -251,7 +255,8 @@ export function isHiddenTarget(
  * fetching at all — for an ungated slug the answer cannot change.
  */
 export function isProgressionGatedSlug(slug: string): boolean {
-  if (slug === LANTERN_SLUG || slug === REEDLIGHT_SLUG) return true;
+  if (slug === LANTERN_SLUG || slug === REEDLIGHT_SLUG || slug === LAGOON_SLUG)
+    return true;
   return isSet2ModuleSlug(slug) || isSet3ModuleSlug(slug);
 }
 
@@ -409,6 +414,11 @@ export function resolveModuleAccess(
     !completedActivityIds.includes(BIOTRAIL_ACTIVITY_ID)
   )
     return { allowed: false, reason: "biotrail_required" };
+  if (
+    slug === LAGOON_SLUG &&
+    !completedActivityIds.includes(QUBIT_COVE_ACTIVITY_ID)
+  )
+    return { allowed: false, reason: "qubit_cove_required" };
   // D — progression, and E — the teacher-assignment override.
   if (isProgressionLocked(slug, normalizeCompletedIds(completedActivityIds))) {
     if (toSlugSet(assignedModuleSlugs).has(slug)) {

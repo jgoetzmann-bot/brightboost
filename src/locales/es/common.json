@@ -2536,12 +2536,13 @@
     "test": {
       "heading": "¡Así le va a {{name}} {{where}}!",
       "introSame": "Mismas partes, mismo hogar: las barras no se movieron. Toca siguiente.",
-      "intro": "La marca gris es antes. El color es ahora. Toca siguiente para ver por qué se movió cada barra.",
+      "intro": "Compara las dos barras. Toca Siguiente para ver qué cambió y por qué.",
+      "changed": "Cambió",
       "unchangedTitle": "Esta vez nada se movió",
       "unchangedBody": "¡Eso también sirve saberlo! Las mismas partes en el mismo hogar hacen lo mismo.",
       "wentUp": "¡{{stat}} subió {{n}}!",
       "wentDown": "{{stat}} bajó {{n}}.",
-      "beforeAfter": "Antes: {{before}} · Ahora: {{after}}",
+      "beforeAfter": "Antes: {{before}} · Esta prueba: {{after}}",
       "whyIntro": "¿Por qué, {{where}}?",
       "prev": "◀ Atrás",
       "page": "{{n}} de {{total}}",
@@ -2789,6 +2790,12 @@
         "welcome": "Las grandes ideas nacen de pequeñas maravillas.",
         "question": "¿Qué pueden enseñar una hoja, una rana o una semilla a quien inventa?"
       }
+    },
+    "lagoon": {
+      "second": "Cuántica · Aventura 2",
+      "title": "La Laguna de Lupa",
+      "description": "Pon un camino de piedras para un cúbit, elige cuándo mira Lupa y descubre qué cambia el orden.",
+      "locked": "Termina Cala Cúbit para entrar a La Laguna de Lupa."
     },
     "lantern": {
       "second": "IA / AA · Aventura 2",

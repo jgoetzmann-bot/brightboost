@@ -10,6 +10,7 @@ import {
 } from "../biomeBuddyStorage";
 import { computeStats, diffBuilds, starterRecipe } from "../biomeBuddyModel";
 import WaterExperiment from "../WaterExperiment";
+import StatBars from "../StatBars";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -44,6 +45,38 @@ function finish() {
 
 describe("Biome Buddy experiments", () => {
   beforeEach(() => localStorage.clear());
+
+  it("keeps both values visible for gains, losses and ties at the limits", () => {
+    render(
+      <StatBars
+        before={{ sight: 0, hearing: 100, smell: 100, agility: 0 }}
+        stats={{ sight: 100, hearing: 0, smell: 100, agility: 0 }}
+        animate={false}
+      />,
+    );
+    for (const [name, from, to, delta] of [
+      ["Sight", 0, 100, "up 100"],
+      ["Hearing", 100, 0, "down 100"],
+      ["Smell", 100, 100, "same"],
+      ["Agility", 0, 0, "same"],
+    ] as const) {
+      const meter = screen.getByRole("meter", {
+        name: new RegExp("^" + name + ":"),
+      });
+      expect(meter).toHaveAccessibleName(
+        expect.stringContaining("Before: " + from),
+      );
+      expect(meter).toHaveAccessibleName(expect.stringContaining(delta));
+      expect(meter).toHaveAttribute("aria-valuenow", String(to));
+      const row = within(meter.closest("li")!);
+      expect(row.getByText("Before").parentElement).toHaveTextContent(
+        "Before" + from,
+      );
+      expect(row.getByText("This test").parentElement).toHaveTextContent(
+        "This test" + to,
+      );
+    }
+  });
 
   it("shows the actual paws-to-fins delta without interrupting selection", () => {
     render(<BiomeBuddyGame />);
@@ -98,6 +131,17 @@ describe("Biome Buddy experiments", () => {
     );
     expect(versions[0]).toHaveTextContent("Padded paws");
     expect(versions[1]).toHaveTextContent("Fins");
+    for (const [index, version] of versions.entries()) {
+      const rows = within(version).getAllByRole("definition");
+      expect(rows).toHaveLength(6);
+      const movement =
+        within(version).getByText("Movement").nextElementSibling!;
+      expect(movement).toHaveTextContent(index === 0 ? "Padded paws" : "Fins");
+      expect(
+        within(movement as HTMLElement).getByText("Changed"),
+      ).toBeInTheDocument();
+      expect(within(version).getAllByText("Changed")).toHaveLength(1);
+    }
     expect(versions[1].querySelector(".bb-scene")).toHaveAttribute(
       "data-biome",
       "earth",

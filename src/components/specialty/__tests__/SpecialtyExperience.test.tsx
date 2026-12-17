@@ -91,6 +91,33 @@ describe("Specialty choice", () => {
       "/student/modules/advanced-ai-lantern-grove/lessons/lantern-grove-trail/activities/lantern-grove",
     );
   });
+  it("shows Quantum mission two only after saved Qubit Cove completion", () => {
+    const hub = (
+      qubitCoveCompleted: boolean,
+      specialty: "QUANTUM" | "AI" = "QUANTUM",
+    ) => (
+      <MemoryRouter>
+        <SpecialtyExperience
+          data={{ ...ready, specialty, qubitCoveCompleted }}
+          onChoose={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    const { rerender } = render(hub(false));
+    expect(screen.getByText(/finish qubit cove/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /play lupa/i })).toBeNull();
+    // The first Quantum game keeps its place.
+    expect(
+      screen.getByRole("link", { name: /play qubit cove/i }),
+    ).toBeInTheDocument();
+    rerender(hub(true));
+    expect(screen.getByRole("link", { name: /play lupa/i })).toHaveAttribute(
+      "href",
+      "/student/modules/advanced-quantum-lupas-lagoon/lessons/lupas-lagoon-stone-path/activities/lupas-lagoon",
+    );
+    rerender(hub(true, "AI"));
+    expect(screen.queryByText(/lupa/i)).toBeNull();
+  });
   it("opens the second Biotech mission only after BioTrail is saved", () => {
     const hub = (
       biotrailCompleted: boolean,

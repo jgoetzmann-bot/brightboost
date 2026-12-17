@@ -3,6 +3,15 @@ import express from "express";
 import request from "supertest";
 import { ADVANCED_ACTIVITIES } from "@brightboost/greatwork-engine/dist/progression/advanced";
 import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+const LAGOON_PROOF = {
+  v: 1,
+  band: "k2",
+  solved: ["F", "F__", "S_", "SS_", "SPS", "SSF", "SFS", "F__", "S__"],
+  kept: 1,
+  changed: 8,
+  ways: 9,
+  reflection: "order",
+};
 const mocks = vi.hoisted(() => ({
   prisma: {
     progress: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() },
@@ -62,24 +71,36 @@ describe.each(ADVANCED_ACTIVITIES)(
               gameSpecific: { examples: 4, revisions: 2, reflection: "crown" },
             },
           }
-        : advanced.activityId === "reedlight-expedition"
+        : advanced.activityId === "lupas-lagoon"
           ? {
-              attemptId: "57ffe284-f1f1-4bc5-8b90-6241a9821d44",
               gradeBand: "k2",
               result: {
                 gameKey: advanced.gameKey,
-                reedlightReport: {
-                  conditionId: "normal",
-                  prediction: "mesh",
-                  inflowMatched: true,
-                  intervalMatched: true,
-                  trials: [[5, 2]],
-                  controlAnswer: null,
-                  claimAnswer: "reed",
-                },
+                score: 1,
+                total: 1,
+                streakMax: 0,
+                roundsCompleted: 7,
+                gameSpecific: LAGOON_PROOF,
               },
             }
-          : { result: undefined }),
+          : advanced.activityId === "reedlight-expedition"
+            ? {
+                attemptId: "57ffe284-f1f1-4bc5-8b90-6241a9821d44",
+                gradeBand: "k2",
+                result: {
+                  gameKey: advanced.gameKey,
+                  reedlightReport: {
+                    conditionId: "normal",
+                    prediction: "mesh",
+                    inflowMatched: true,
+                    intervalMatched: true,
+                    trials: [[5, 2]],
+                    controlAnswer: null,
+                    claimAnswer: "reed",
+                  },
+                },
+              }
+            : { result: undefined }),
     };
     beforeEach(() => {
       vi.clearAllMocks();
@@ -183,6 +204,121 @@ describe.each(ADVANCED_ACTIVITIES)(
           ).toBe(400);
         }
         expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+    }
+    if (advanced.activityId === "lupas-lagoon") {
+      const post = (result: unknown, extras: Record<string, unknown> = {}) =>
+        request(app)
+          .post("/progress/complete-activity")
+          .send({ ...body, ...extras, result });
+      it("rejects a trail whose kept paths do not grant their wishes, before rewards", async () => {
+        const sent = body.result as Record<string, unknown>;
+        const forged = [...LAGOON_PROOF.solved];
+        forged[3] = "S__";
+        for (const result of [
+          undefined,
+          { ...sent, score: 50 },
+          { ...sent, roundsCompleted: 3 },
+          { ...sent, streakMax: 8 },
+          { ...sent, gameSpecific: undefined },
+          // The pictured starting paths are not answers.
+          {
+            ...sent,
+            gameSpecific: {
+              ...LAGOON_PROOF,
+              solved: [
+                "_",
+                "FF_",
+                "__",
+                "S__",
+                "S_S",
+                "SSF",
+                "SSF",
+                "___",
+                "___",
+              ],
+            },
+          },
+          // One wish answered by a path that leaves both results open.
+          { ...sent, gameSpecific: { ...LAGOON_PROOF, solved: forged } },
+          // Too few answers, a stone the place does not offer, an unknown field.
+          {
+            ...sent,
+            gameSpecific: { ...LAGOON_PROOF, solved: forged.slice(1) },
+          },
+          {
+            ...sent,
+            gameSpecific: {
+              ...LAGOON_PROOF,
+              solved: ["P", ...LAGOON_PROOF.solved.slice(1)],
+            },
+          },
+          { ...sent, gameSpecific: { ...LAGOON_PROOF, lucky: "0000" } },
+          { ...sent, gameSpecific: { ...LAGOON_PROOF, v: 2 } },
+        ])
+          expect((await post(result)).status).toBe(400);
+        expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+      it("opens only after a saved Qubit Cove completion", async () => {
+        expect(advanced).toMatchObject({
+          specialty: "QUANTUM",
+          prerequisite: "qubit_cove",
+        });
+        mocks.prisma.progress.findMany.mockResolvedValue(
+          STEM_SET_3_IDS.map((activityId) => ({ activityId })),
+        );
+        const locked = await post(body.result);
+        expect(locked.status).toBe(403);
+        expect(locked.body.error).toBe(
+          "Finish Qubit Cove before starting Lupa's Lagoon",
+        );
+        // Another specialty's first game does not open it either.
+        mocks.prisma.progress.findMany.mockResolvedValue(
+          [...STEM_SET_3_IDS, "sparbots", "biotrail"].map((activityId) => ({
+            activityId,
+          })),
+        );
+        expect((await post(body.result)).status).toBe(403);
+        expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+      it("holds the evidence to the grade band the request names", async () => {
+        // Nine K–2 answers cannot stand in for the ten of grades 3–5.
+        expect(
+          (
+            await post({
+              ...(body.result as object),
+              gameSpecific: { ...LAGOON_PROOF, band: "g3_5" },
+            })
+          ).status,
+        ).toBe(400);
+        expect((await post(body.result, { gradeBand: "g3_5" })).status).toBe(
+          400,
+        );
+        const upper = {
+          ...LAGOON_PROOF,
+          band: "g3_5",
+          solved: [
+            "F",
+            "FFF",
+            "FS",
+            "SFS",
+            "PS_",
+            "FSS",
+            "SFS",
+            "SSF",
+            "SP_",
+            "SFS",
+          ],
+        };
+        expect(
+          (
+            await post(
+              { ...(body.result as object), gameSpecific: upper },
+              { gradeBand: "g3_5" },
+            )
+          ).status,
+        ).toBe(418);
+        expect(mocks.ensureAvatarWithBackfill).toHaveBeenCalledTimes(1);
       });
     }
     if (advanced.activityId === "reedlight-expedition") {

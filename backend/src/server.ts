@@ -40,6 +40,7 @@ import { preventHpp, nocache } from "./utils/security";
 import { notifySlack } from "./utils/slack";
 import { shutdownAnalytics } from "./services/analytics";
 import { startHttpServer, shutdownGraceMs } from "./services/httpLifecycle";
+import { databaseReady } from "./services/readiness";
 import prisma from "./utils/prisma";
 
 import { sharedEngineProbeLabel } from "./sharedEngineProbe";
@@ -182,6 +183,18 @@ app.use(cors(corsOptions));
 // 🛡️ Sentinel: Enforce strict request body size limit to prevent DoS
 app.use(express.json({ limit: "50kb" }));
 
+// Public probes precede session lookup: even a stale token must not make
+// liveness depend on the DB. Readiness shares the API rate limit and no-cache policy.
+app.get("/health", (_req: Request, res: Response) =>
+  res.status(200).json({ status: "ok", sharedEngine: sharedEngineProbeLabel }),
+);
+app.get("/api/ready", async (_req: Request, res: Response) => {
+  const ready = await databaseReady();
+  res
+    .status(ready ? 200 : 503)
+    .json({ status: ready ? "ready" : "unavailable" });
+});
+
 // Public routes (Auth + Class Login) - Mount before auth middleware to ensure access
 app.use("/api", authRouter);
 app.use("/api", classLoginRouter);
@@ -220,10 +233,6 @@ app.use("/api", creationsRouter);
 app.use("/api/great-work/machines", greatWorkMachinesRouter);
 app.use("/api", experimentsRouter);
 app.use("/api", adminMetricsRouter);
-
-app.get("/health", (_req: Request, res: Response) =>
-  res.status(200).json({ status: "ok", sharedEngine: sharedEngineProbeLabel }),
-);
 
 // Serve static frontend files
 // In production (dist/src/server.js), the frontend build is in ../../../dist

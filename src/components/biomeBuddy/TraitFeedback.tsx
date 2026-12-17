@@ -22,13 +22,13 @@ export default function TraitFeedback({ change }: { change: TraitChange }) {
       aria-live="polite"
       aria-atomic="true"
     >
-      <p className="font-extrabold">{L(card.label)}</p>
-      <p className="text-sm font-bold">{L(card.what)}</p>
+      <strong>{L(card.label)}</strong>
+      <p className="text-sm leading-relaxed">{L(card.what)}</p>
       {summary.changes.length > 0 ? (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-sm font-extrabold">
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-sm">
           {summary.changes.map((change) => (
             <li key={change.stat}>
-              {L(STAT_LABEL[change.stat])}{" "}
+              <strong>{L(STAT_LABEL[change.stat])}</strong>{" "}
               {change.delta > 0
                 ? t("biomeBuddy.stat.up", {
                     defaultValue: "up {{n}}",
@@ -42,7 +42,7 @@ export default function TraitFeedback({ change }: { change: TraitChange }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm font-bold mt-2">
+        <p className="text-sm mt-2">
           {t("biomeBuddy.create.sameBars", {
             defaultValue: "A new look — these four bars stayed the same.",
           })}

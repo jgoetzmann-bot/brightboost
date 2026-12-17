@@ -21,6 +21,7 @@ import {
 import {
   SPECIALTIES,
   BIOTRAIL_PATH,
+  LAGOON_PATH,
   LANTERN_PATH,
   REEDLIGHT_PATH,
   SPARBOTS_PATH,
@@ -67,7 +68,11 @@ export function SpecialtyExperience({
             path: REEDLIGHT_PATH,
             open: data.biotrailCompleted,
           }
-        : null;
+        : {
+            key: "lagoon",
+            path: LAGOON_PATH,
+            open: data.qubitCoveCompleted,
+          };
   async function commit() {
     if (saving) return;
     setSaving(true);

@@ -1,4 +1,4 @@
-> **Canonical for:** deployment. Last verified against code: 2026-09-01; seed wipe guard 2026-10-27; HTTP shutdown 2026-12-02. Donation campaign verified 2026-12-07.
+> **Canonical for:** deployment. Last verified against code: 2026-12-17 (database readiness).
 
 # BrightBoost Deployment Guide
 
@@ -28,6 +28,14 @@
    - Seed step is gated by `RUN_SEED=true` (default behavior is skip)
 5. Express server starts at `dist/src/server.js`
 6. With `SERVE_FRONTEND=true`, Express serves the Vite-built SPA for non-API routes
+
+## Release checks
+
+- **Process:** `GET /health` on the backend reports the process and shared engine only. It stays responsive during a database outage.
+- **Database:** `GET /api/ready` checks the application pool with a read-only query. Expect HTTP 200 and `{"status":"ready"}`, or HTTP 503 within 1.5 seconds on a database failure. Concurrent calls share a probe; after a timeout it stays unavailable until the outstanding query settles and a fresh probe succeeds. The manual Production Smoke Test checks this through the frontend proxy.
+- **Classroom:** after migrations and curriculum installation, run `node backend/scripts/verify-classroom.cjs` from the built backend image with the release database configured. This read-only check verifies login and progress columns and the published game activities in their expected modules. Treat a nonzero exit as a failed release check. Investigate migrations or missing content; do not reset the database or enable demo seeding as a repair.
+
+**Railway cutover (#893):** the staging and production backends used `/health` at review time. Deploy the route first. In staging, verify both paths and the classroom check, then set the backend deployment health check to `/api/ready`. Verify the next deployment uses that path before repeating in production. Keep process-only monitoring on `/health`. Before rolling back to an image without the new route, restore the previous check path.
 
 ## Required Environment Variables (Railway)
 

@@ -318,9 +318,8 @@ jobs:
       - name: Start frontend
         run: nohup npm run dev > "$GITHUB_WORKSPACE/frontend.log" 2>&1 &
 
-      - name: Wait for frontend and backend health
-        # Health route, not port-only — backend can bind before Prisma is ready.
-        run: npx wait-on "$CYPRESS_SWA_URL" "$BACKEND_ORIGIN/health" --timeout 120000
+      - name: Wait for frontend and database readiness
+        run: npx wait-on "$CYPRESS_SWA_URL" "$BACKEND_ORIGIN/api/ready" --timeout 120000
 
       - name: Run Cypress real-flow subset
         run: npm run test:e2e:ci:flows

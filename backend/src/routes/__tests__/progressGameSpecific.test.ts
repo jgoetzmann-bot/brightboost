@@ -60,6 +60,9 @@ vi.mock("../../services/analytics", () => ({
 import app from "../../server";
 import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
 import {
+  LAGOON_ACTIVITY_ID,
+  LAGOON_SLUG,
+  LAGOON_LESSON_ID,
   LANTERN_ACTIVITY_ID,
   LANTERN_SLUG,
   LANTERN_LESSON_ID,
@@ -89,6 +92,15 @@ const AVATAR = {
 /** A2-01 plus #895 Gotcha Gears payloads (remember.md) — self-contained for route suite. */
 const validByKey: Record<RegisteredGameKey, unknown> = {
   lantern_grove: { examples: 4, revisions: 2, reflection: "crown" },
+  lupas_lagoon: {
+    v: 1,
+    band: "k2",
+    solved: ["F", "F__", "S_", "SS_", "SPS", "SSF", "SFS", "F__", "S__"],
+    kept: 1,
+    changed: 8,
+    ways: 9,
+    reflection: "order",
+  },
   gotcha_gears_unity: { correctCount: 1, attempts: 4, requiredRounds: 7 },
   move_measure: {
     dash: 3,
@@ -134,6 +146,7 @@ const A2_01_KEYS = [
   "boost_path_planner",
   "sparbots",
   "lantern_grove",
+  "lupas_lagoon",
 ] as const satisfies readonly RegisteredGameKey[];
 
 const REGISTRY_KEYS = Object.keys(GAME_SPECIFIC_SCHEMAS) as RegisteredGameKey[];
@@ -241,16 +254,33 @@ describe("POST /api/progress/complete-activity gameSpecific persistence", () => 
 
       // The grove can only report against its own eligible curriculum chain.
       const lantern = gameKey === "lantern_grove";
-      const moduleSlug = lantern ? LANTERN_SLUG : "test-module";
-      const lessonId = lantern ? LANTERN_LESSON_ID : "lesson-1";
-      const activityId = lantern ? LANTERN_ACTIVITY_ID : "valid-activity";
-      if (lantern) {
+      // The lagoon reports the same way: its own chain, Quantum, Qubit Cove done.
+      const lagoon = gameKey === "lupas_lagoon";
+      const moduleSlug = lantern
+        ? LANTERN_SLUG
+        : lagoon
+          ? LAGOON_SLUG
+          : "test-module";
+      const lessonId = lantern
+        ? LANTERN_LESSON_ID
+        : lagoon
+          ? LAGOON_LESSON_ID
+          : "lesson-1";
+      const activityId = lantern
+        ? LANTERN_ACTIVITY_ID
+        : lagoon
+          ? LAGOON_ACTIVITY_ID
+          : "valid-activity";
+      if (lantern || lagoon) {
         prismaMock.avatar.findUnique.mockResolvedValue({
           ...AVATAR,
           stage: "SPECIALIZED",
+          ...(lagoon ? { archetype: "QUANTUM" } : {}),
         });
         prismaMock.progress.findMany.mockResolvedValue(
-          [...STEM_SET_3_IDS, "sparbots"].map((activityId) => ({ activityId })),
+          [...STEM_SET_3_IDS, lagoon ? "qubit_cove" : "sparbots"].map(
+            (activityId) => ({ activityId }),
+          ),
         );
       }
       // #876: the activity must declare the game the result names.
@@ -279,7 +309,9 @@ describe("POST /api/progress/complete-activity gameSpecific persistence", () => 
           gameKey,
           ...(lantern
             ? { score: 1, total: 1, roundsCompleted: 3, streakMax: 0 }
-            : { score: 5 }),
+            : lagoon
+              ? { score: 1, total: 1, roundsCompleted: 7, streakMax: 0 }
+              : { score: 5 }),
           gameSpecific: payload,
         },
       });

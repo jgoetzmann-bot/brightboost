@@ -551,15 +551,21 @@ function MazeView({
   robotFace: string;
   theme: (typeof THEMES)[string];
 }) {
-  const w = cols * CELL_SIZE;
-  const h = rows * CELL_SIZE;
+  // The five-column map can be wider than a phone's padded game area.
+  // Keep the robot and tiles on the same scaled grid, including the goal.
+  const position = (row: number, col: number) => ({
+    left: `${(col / cols) * 100}%`,
+    top: `${(row / rows) * 100}%`,
+    width: `${100 / cols}%`,
+    height: `${100 / rows}%`,
+  });
 
   return (
     <div
       className="relative rounded-2xl overflow-hidden shadow-lg mx-auto border-2"
       style={{
-        width: w,
-        height: h,
+        width: cols * CELL_SIZE,
+        aspectRatio: `${cols} / ${rows}`,
         maxWidth: "100%",
         borderColor: `var(--tw-shadow-color, #94a3b8)`,
       }}
@@ -590,10 +596,7 @@ function MazeView({
               key={key}
               className={`absolute flex items-center justify-center select-none ${extra}`}
               style={{
-                left: c * CELL_SIZE,
-                top: r * CELL_SIZE,
-                width: CELL_SIZE,
-                height: CELL_SIZE,
+                ...position(r, c),
                 background: bg,
                 borderRight: "1px solid rgba(0,0,0,0.06)",
                 borderBottom: "1px solid rgba(0,0,0,0.06)",
@@ -608,10 +611,7 @@ function MazeView({
       <div
         className={`absolute flex items-center justify-center z-10 ${animating ? "transition-all duration-300 ease-in-out" : ""}`}
         style={{
-          left: robotCol * CELL_SIZE,
-          top: robotRow * CELL_SIZE,
-          width: CELL_SIZE,
-          height: CELL_SIZE,
+          ...position(robotRow, robotCol),
           transform: `rotate(${DIR_ROTATION[robotDir]}deg)`,
           filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.2))",
         }}
@@ -648,32 +648,34 @@ function CommandPanel({
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2 justify-center flex-wrap">
+      <div className="mx-auto grid max-w-lg grid-cols-3 gap-1.5 sm:gap-2">
         {[
           {
             cmd: "FWD" as Command,
             icon: <ArrowUp className="w-5 h-5" />,
             label: t("games.tankTrek.forward"),
-            color: "blue",
+            color: "border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100",
           },
           {
             cmd: "LEFT" as Command,
             icon: <ArrowLeft className="w-5 h-5" />,
             label: t("games.tankTrek.left"),
-            color: "orange",
+            color:
+              "border-orange-300 bg-orange-50 text-orange-800 hover:bg-orange-100",
           },
           {
             cmd: "RIGHT" as Command,
             icon: <ArrowRight className="w-5 h-5" />,
             label: t("games.tankTrek.right"),
-            color: "green",
+            color:
+              "border-green-300 bg-green-50 text-green-800 hover:bg-green-100",
           },
         ].map(({ cmd, icon, label, color }) => (
           <button
             key={cmd}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl border-2 font-bold text-base transition-all
-              border-${color}-300 bg-${color}-50 text-${color}-700
-              hover:bg-${color}-100 hover:scale-105 active:scale-95
+            type="button"
+            className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-0.5 py-2 text-sm font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:flex-row sm:gap-2 sm:text-base sm:tracking-normal
+              ${color} transition-transform active:scale-95
               disabled:opacity-40 disabled:hover:scale-100 shadow-sm`}
             onClick={() => onAdd(cmd)}
             disabled={running || atLimit}
@@ -730,14 +732,14 @@ function CommandPanel({
       <div className="flex gap-2 justify-center">
         <Button
           variant="outline"
-          className="rounded-xl"
+          className="h-auto min-h-11 rounded-xl px-3 sm:px-4"
           onClick={onClear}
           disabled={running || commands.length === 0}
         >
           <Trash2 className="w-4 h-4 mr-1" /> {t("games.tankTrek.clear")}
         </Button>
         <Button
-          className={`bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 px-8 rounded-xl shadow-lg shadow-emerald-500/25 hover:scale-105 active:scale-95 transition-transform`}
+          className="h-auto min-h-11 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 px-4 sm:px-8 rounded-xl shadow-lg shadow-emerald-500/25 active:scale-95 transition-transform"
           onClick={onRun}
           disabled={running || !canRun}
         >
@@ -1108,7 +1110,7 @@ export function TankTrekCore({
             <Button
               variant="ghost"
               size="sm"
-              className="rounded-lg"
+              className="min-h-11 rounded-lg"
               onClick={handleRetry}
               disabled={running}
             >
@@ -1118,7 +1120,7 @@ export function TankTrekCore({
               <Button
                 variant="ghost"
                 size="sm"
-                className="rounded-lg"
+                className="min-h-11 rounded-lg"
                 onClick={() => {
                   setShowHint(true);
                   setHintsUsed((h) => h + 1);

@@ -55,7 +55,7 @@
     },
     {
       "job": "e2e-flows",
-      "run": "npx wait-on \"$CYPRESS_SWA_URL\" \"$BACKEND_ORIGIN/health\" --timeout 120000"
+      "run": "npx wait-on \"$CYPRESS_SWA_URL\" \"$BACKEND_ORIGIN/api/ready\" --timeout 120000"
     },
     { "job": "e2e-flows", "run": "npm run test:e2e:ci:flows" }
   ]

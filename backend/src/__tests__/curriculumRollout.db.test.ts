@@ -49,6 +49,25 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
     await admin.$disconnect();
   });
 
+  it("rejects an incomplete release without publishing the missing module", async () => {
+    const verify = () => node("backend/scripts/verify-classroom.cjs");
+    const where = { slug: "k2-stem-biome-buddy" };
+    await verify();
+    await db.module.update({ where, data: { published: false } });
+    try {
+      await expect(verify()).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining("biome-buddy"),
+      });
+      expect((await db.module.findUniqueOrThrow({ where })).published).toBe(
+        false,
+      );
+    } finally {
+      await db.module.update({ where, data: { published: true } });
+    }
+    await verify();
+  }, 15000);
+
   it("upgrades the original gear seed twice but leaves authored activities and progress intact", async () => {
     const file = resolve(
       root,
@@ -341,6 +360,50 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
     expect(upgraded.content).toEqual(fresh.content);
     expect(upgraded.lessonId).toEqual(fresh.lessonId);
     expect(await db.unit.findUnique({ where: { id: spar.id } })).toEqual(spar);
+  });
+  it("adds the lagoon twice to an existing Qubit Cove classroom without changing its first mission", async () => {
+    const cove = await db.unit.findUniqueOrThrow({
+      where: { id: "qubit-cove-islands" },
+    });
+    const first = await db.activity.findUniqueOrThrow({
+      where: { id: "qubit_cove" },
+    });
+    const read = () =>
+      db.activity.findUniqueOrThrow({
+        where: { id: "lupas-lagoon" },
+        include: {
+          Lesson: { include: { Unit: { include: { Module: true } } } },
+        },
+      });
+    const fresh = await read();
+    const activities = await db.activity.count();
+    await db.activity.delete({ where: { id: "lupas-lagoon" } });
+    await db.lesson.delete({ where: { id: "lupas-lagoon-stone-path" } });
+    await db.unit.delete({ where: { id: "lupas-lagoon-trail" } });
+    await db.module.delete({
+      where: { slug: "advanced-quantum-lupas-lagoon" },
+    });
+    expect(await db.activity.count()).toBe(activities - 1);
+    const upgrade = resolve(
+      root,
+      "prisma/migrations/20261213200000_add_lupas_lagoon/migration.sql",
+    );
+    for (let i = 0; i < 2; i++)
+      await node(cli, "db", "execute", "--schema", model, "--file", upgrade);
+    // A repeat upgrade yields the one new activity, and only that.
+    expect(await db.activity.count()).toBe(activities);
+    const upgraded = await read();
+    expect(upgraded.Lesson.Unit.teacherId).toEqual(cove.teacherId);
+    expect(upgraded.Lesson.Unit.Module.slug).toEqual(
+      fresh.Lesson.Unit.Module.slug,
+    );
+    expect(upgraded.Lesson.Unit.Module.published).toBe(true);
+    expect(upgraded.content).toEqual(fresh.content);
+    expect(upgraded.lessonId).toEqual(fresh.lessonId);
+    expect(await db.unit.findUnique({ where: { id: cove.id } })).toEqual(cove);
+    expect(
+      await db.activity.findUnique({ where: { id: "qubit_cove" } }),
+    ).toEqual(first);
   });
   it("publishes the same two Mastery activities on upgrades as on fresh seeds without replacing prior work", async () => {
     const ids = ["waterworks", "biome-buddy"];

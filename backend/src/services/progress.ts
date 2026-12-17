@@ -141,7 +141,9 @@ export async function assertAdvancedEligibility(
       403,
       advanced.specialty === "AI"
         ? "Finish SparBots before starting Lantern Grove"
-        : "Finish BioTrail before starting Reedlight Expedition",
+        : advanced.specialty === "QUANTUM"
+          ? "Finish Qubit Cove before starting Lupa's Lagoon"
+          : "Finish BioTrail before starting Reedlight Expedition",
     );
   }
   if (

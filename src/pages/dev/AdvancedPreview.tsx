@@ -3,6 +3,9 @@ import { lazy, Suspense, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSearchParams } from "react-router-dom";
 import type { Band } from "@shared/progression/reedlight";
+const LupasLagoon = lazy(
+  () => import("@/components/games/lupasLagoon/LupasLagoon"),
+);
 const LanternGrove = lazy(
   () => import("@/components/games/lanternGrove/LanternGrove"),
 );
@@ -25,6 +28,34 @@ export default function AdvancedPreview() {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const [band, setBand] = useState<Band>("k2");
+  if (
+    params.get("preview") === "lagoon" &&
+    user &&
+    ["teacher", "admin"].includes(user.role.toLowerCase())
+  )
+    return (
+      <main className="max-w-6xl mx-auto p-3">
+        <div className="flex flex-wrap gap-3 items-center my-3">
+          <strong>{t("specialty.reedlight.preview")}</strong>
+          <LanguageToggle languages={["en", "es"]} />
+          <label>
+            {t("specialty.reedlight.grade")}{" "}
+            <select
+              value={band}
+              onChange={(e) =>
+                setBand(e.target.value === "g3_5" ? "g3_5" : "k2")
+              }
+            >
+              <option value="k2">K–2</option>
+              <option value="g3_5">3–5</option>
+            </select>
+          </label>
+        </div>
+        <Suspense fallback={<p role="status">{t("specialty.loading")}</p>}>
+          <LupasLagoon scope={"staff-preview:" + user.id} band={band} preview />
+        </Suspense>
+      </main>
+    );
   if (
     params.get("preview") === "lantern" &&
     user &&

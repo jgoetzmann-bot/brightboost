@@ -108,6 +108,8 @@ export default function ActivityPlayer() {
   const { toast } = useToast();
   const { t } = useTranslation();
   const gradeBand = useGradeBand();
+  const readAloudEnabled =
+    gradeBand === "k2" && import.meta.env.VITE_K2_READ_ALOUD === "true";
   const { data: specialtyStatus } = useSpecialty();
   const offerSpecialty =
     specialtyStatus?.unlocked && !specialtyStatus.specialty;
@@ -850,12 +852,7 @@ export default function ActivityPlayer() {
 
     if (quizVariant === "instant") {
       return (
-        <K2InstructionPilot.Provider
-          key={activity.id}
-          value={
-            gradeBand === "k2" && import.meta.env.VITE_K2_READ_ALOUD === "true"
-          }
-        >
+        <K2InstructionPilot.Provider key={activity.id} value={readAloudEnabled}>
           <K2InstantFeedbackQuiz
             title={activity.title}
             questions={questions}
@@ -901,10 +898,7 @@ export default function ActivityPlayer() {
           <Suspense fallback={<LoadingScreen />}>
             <K2InstructionPilot.Provider
               key={activity.id}
-              value={
-                gradeBand === "k2" &&
-                import.meta.env.VITE_K2_READ_ALOUD === "true"
-              }
+              value={readAloudEnabled}
             >
               <RegistryGame config={gameConfig} onComplete={handleComplete} />
             </K2InstructionPilot.Provider>

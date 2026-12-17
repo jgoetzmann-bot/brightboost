@@ -80,6 +80,9 @@ vi.mock("../../services/analytics", () => ({
 import app from "../../server";
 import { STEM_SET_3_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
 import {
+  LAGOON_ACTIVITY_ID,
+  LAGOON_SLUG,
+  LAGOON_LESSON_ID,
   LANTERN_ACTIVITY_ID,
   LANTERN_SLUG,
   LANTERN_LESSON_ID,
@@ -238,6 +241,82 @@ describe("#821 — concurrent first completion of an existing IN_PROGRESS row", 
     expect(
       prismaMock.progress.updateMany.mock.calls[0][0].where.status,
     ).toEqual({ not: "COMPLETED" });
+  });
+
+  it("DUP-3: a repeated Lupa's Lagoon completion passes the same checks and earns nothing more", async () => {
+    const chain = {
+      moduleSlug: LAGOON_SLUG,
+      lessonId: LAGOON_LESSON_ID,
+      activityId: LAGOON_ACTIVITY_ID,
+    };
+    prismaMock.avatar.findUnique.mockResolvedValue({
+      ...AVATAR,
+      stage: "SPECIALIZED",
+      archetype: "QUANTUM",
+    });
+    prismaMock.progress.findMany.mockResolvedValue(
+      [...STEM_SET_3_IDS, "qubit_cove"].map((activityId) => ({ activityId })),
+    );
+    prismaMock.activity.findUnique.mockResolvedValue({
+      ...ACTIVITY,
+      id: chain.activityId,
+      lessonId: chain.lessonId,
+      Lesson: {
+        id: chain.lessonId,
+        Unit: { Module: { slug: chain.moduleSlug } },
+      },
+      content: JSON.stringify({ gameKey: "lupas_lagoon" }),
+    });
+    const row = { ...IN_PROGRESS_ROW, ...chain };
+    const done = { ...row, status: "COMPLETED", timeSpentS: 55 };
+    prismaMock.progress.findUnique
+      .mockResolvedValueOnce(row)
+      .mockResolvedValue(done);
+    prismaMock.progress.findUniqueOrThrow.mockResolvedValue(done);
+    prismaMock.progress.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+    prismaMock.progress.update.mockResolvedValue(done);
+    const send = () =>
+      completeActivity({
+        ...BODY,
+        ...chain,
+        result: {
+          gameKey: "lupas_lagoon",
+          score: 1,
+          total: 1,
+          streakMax: 0,
+          roundsCompleted: 7,
+          gameSpecific: {
+            v: 1,
+            band: "k2",
+            solved: [
+              "F",
+              "F__",
+              "S_",
+              "SS_",
+              "SPS",
+              "SSF",
+              "SFS",
+              "F__",
+              "S__",
+            ],
+            kept: 1,
+            changed: 8,
+            ways: 9,
+            reflection: "order",
+          },
+        },
+      });
+    const first = await send();
+    const again = await send();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    expect(first.body.reward.xpDelta).toBeGreaterThan(0);
+    expect(again.body.reward.xpDelta).toBe(0);
+    expect(prismaMock.avatar.update).toHaveBeenCalledTimes(1);
+    expect(
+      trackServerMock.mock.calls.filter((c) => c[1] === "game_completed"),
+    ).toHaveLength(1);
   });
 
   it("DUP-2: the losing request still reconciles the personal best (a loss is a replay)", async () => {
@@ -453,20 +532,30 @@ describe("#809 — gameKey validation", () => {
     // game key that fails the pattern is caught here, not in production.
     for (const key of Object.keys(GAME_SPECIFIC_SCHEMAS)) {
       const grove = key === "lantern_grove";
+      const lagoon = key === "lupas_lagoon";
       const chain = grove
         ? {
             moduleSlug: LANTERN_SLUG,
             lessonId: LANTERN_LESSON_ID,
             activityId: LANTERN_ACTIVITY_ID,
           }
-        : IN_PROGRESS_ROW;
-      if (grove) {
+        : lagoon
+          ? {
+              moduleSlug: LAGOON_SLUG,
+              lessonId: LAGOON_LESSON_ID,
+              activityId: LAGOON_ACTIVITY_ID,
+            }
+          : IN_PROGRESS_ROW;
+      if (grove || lagoon) {
         prismaMock.avatar.findUnique.mockResolvedValue({
           ...AVATAR,
           stage: "SPECIALIZED",
+          ...(lagoon ? { archetype: "QUANTUM" } : {}),
         });
         prismaMock.progress.findMany.mockResolvedValue(
-          [...STEM_SET_3_IDS, "sparbots"].map((activityId) => ({ activityId })),
+          [...STEM_SET_3_IDS, lagoon ? "qubit_cove" : "sparbots"].map(
+            (activityId) => ({ activityId }),
+          ),
         );
       }
       // #876: the activity must declare the game the result names.
@@ -501,7 +590,32 @@ describe("#809 — gameKey validation", () => {
                   reflection: "examples",
                 },
               }
-            : {}),
+            : lagoon
+              ? {
+                  total: 1,
+                  streakMax: 0,
+                  roundsCompleted: 7,
+                  gameSpecific: {
+                    v: 1,
+                    band: "k2",
+                    solved: [
+                      "F",
+                      "F__",
+                      "S_",
+                      "SS_",
+                      "SPS",
+                      "SSF",
+                      "SFS",
+                      "F__",
+                      "S__",
+                    ],
+                    kept: 1,
+                    changed: 8,
+                    ways: 9,
+                    reflection: "order",
+                  },
+                }
+              : {}),
         },
       });
       expect(res.status, `gameKey ${key}`).toBe(200);

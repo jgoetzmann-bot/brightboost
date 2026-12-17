@@ -1,4 +1,4 @@
-> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; deployment footprint check 2026-10-05; route transfer budgets 2026-11-24.
+> **Canonical for:** CI jobs and parity. Last verified against code: 2026-12-17 (database readiness).
 
 # CI jobs and Cypress gates
 
@@ -113,7 +113,7 @@ Bounded job (`timeout-minutes: 15`) that:
 3. Runs **two** Prisma generates (no npm workspaces — root and `backend/` each have their own `@prisma/client`): `cd backend && npm run db:generate` after backend `npm ci`, then root `npx prisma generate` before migrate
 4. Runs `prisma migrate deploy` and `npm run e2e:seed` (`shell: bash` so `seed | tee` has `pipefail` and a failed seed fails the step)
 5. Starts backend (`nohup … start:dev` → `backend.log`) and frontend (`nohup … dev` → `frontend.log`)
-6. Waits on `$CYPRESS_SWA_URL` and `$BACKEND_ORIGIN/health` (health route, not port-only)
+6. Waits on `$CYPRESS_SWA_URL` and `$BACKEND_ORIGIN/api/ready` (bounded database check)
 7. Runs `npm run test:e2e:ci:flows` — `auth-login.cy.ts`, `activity-complete.cy.ts`, `dashboard-progress.cy.ts`
 
 That subset covers login → student completion → teacher-visible progress. `dashboard-progress` is self-contained (reseeds + API setup); it does not depend on `activity-complete` having run earlier in the same session. The job promotes `CYPRESS_LESSON_ID` / `CYPRESS_STUDENT_ID` from seed stdout into the job env so `activity-complete` can read them at spec start. On failure, artifacts include Cypress screenshots/videos plus `backend.log` / `frontend.log`.

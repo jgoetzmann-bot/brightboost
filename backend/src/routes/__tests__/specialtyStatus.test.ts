@@ -48,6 +48,7 @@ describe("GET specialty status", () => {
       specialty: null,
       biotrailCompleted: false,
       sparbotsCompleted: false,
+      qubitCoveCompleted: false,
     });
     expect(mocks.progress.findMany).toHaveBeenCalledWith({
       where: { studentId: "learner", status: "COMPLETED" },
@@ -72,6 +73,7 @@ describe("GET specialty status", () => {
       specialty: "BIOTECH",
       biotrailCompleted: true,
       sparbotsCompleted: false,
+      qubitCoveCompleted: false,
     });
   });
   it("reads the first AI game from completed progress", async () => {
@@ -89,6 +91,35 @@ describe("GET specialty status", () => {
       specialty: "AI",
       unlocked: true,
       sparbotsCompleted: true,
+    });
+  });
+  it("reads the first Quantum game from completed progress", async () => {
+    mocks.progress.findMany.mockResolvedValue(
+      [...STEM_SET_3_IDS, "qubit_cove"].map((activityId) => ({ activityId })),
+    );
+    mocks.avatar.findUnique.mockResolvedValue({
+      stage: "SPECIALIZED",
+      archetype: "QUANTUM",
+    });
+    const r = await request(app)
+      .get("/avatar/specialty-status")
+      .set("x-test-user", "learner");
+    expect(r.body).toMatchObject({
+      specialty: "QUANTUM",
+      unlocked: true,
+      qubitCoveCompleted: true,
+      sparbotsCompleted: false,
+    });
+    // An unfinished Cove keeps the second mission closed for a Quantum learner.
+    mocks.progress.findMany.mockResolvedValue(
+      STEM_SET_3_IDS.map((activityId) => ({ activityId })),
+    );
+    const before = await request(app)
+      .get("/avatar/specialty-status")
+      .set("x-test-user", "learner");
+    expect(before.body).toMatchObject({
+      specialty: "QUANTUM",
+      qubitCoveCompleted: false,
     });
   });
   it("reports an infrastructure failure as an error", async () => {

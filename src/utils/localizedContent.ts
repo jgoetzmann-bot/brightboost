@@ -7,6 +7,11 @@ import i18n from "../i18n";
  */
 const CONTENT_NAMES: Record<string, Record<string, string>> = {
   es: {
+    "Lupa's Lagoon": "La Laguna de Lupa",
+    "Lay a stone path for a qubit, choose when Lupa looks, and see what the order changes.":
+      "Pon un camino de piedras para un cúbit, elige cuándo mira Lupa y descubre qué cambia el orden.",
+    "The lagoon trail": "El sendero de la laguna",
+    "Order the stones": "Ordena las piedras",
     "Lantern Grove": "Bosque de luces",
     "Teach Pip with examples, test a new friend and find a missing clue.":
       "Enseña a Pip con ejemplos, prueba con otro amigo y busca la pista que falta.",
@@ -81,6 +86,11 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Set 2: Califica, Ajusta, Compite",
   },
   vi: {
+    "Lupa's Lagoon": "Đầm phá của Lupa",
+    "Lay a stone path for a qubit, choose when Lupa looks, and see what the order changes.":
+      "Xếp đường đá cho một qubit, chọn lúc Lupa nhìn và xem thứ tự làm thay đổi điều gì.",
+    "The lagoon trail": "Đường mòn đầm phá",
+    "Order the stones": "Xếp thứ tự các viên đá",
     "Lantern Grove": "Rừng đèn lồng",
     "Teach Pip with examples, test a new friend and find a missing clue.":
       "Dạy Pip bằng ví dụ, thử với bạn mới và tìm manh mối còn thiếu.",
@@ -140,6 +150,11 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Bộ 2: Thử, Điều Chỉnh, Đua",
   },
   "zh-CN": {
+    "Lupa's Lagoon": "露帕的潟湖",
+    "Lay a stone path for a qubit, choose when Lupa looks, and see what the order changes.":
+      "为量子比特铺一条石头路，决定露帕什么时候看，看看顺序会改变什么。",
+    "The lagoon trail": "潟湖小径",
+    "Order the stones": "给石头排顺序",
     "Lantern Grove": "灯笼林",
     "Teach Pip with examples, test a new friend and find a missing clue.":
       "用例子教皮普，在新朋友身上试一试，找出缺少的线索。",

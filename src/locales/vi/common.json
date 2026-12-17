@@ -2406,6 +2406,12 @@
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
     },
+    "lagoon": {
+      "second": "Lượng tử · Chuyến đi 2",
+      "title": "Đầm phá của Lupa",
+      "description": "Xếp đường đá cho một qubit, chọn lúc Lupa nhìn và xem thứ tự làm thay đổi điều gì.",
+      "locked": "Hoàn thành Vịnh Qubit để mở Đầm phá của Lupa."
+    },
     "lantern": {
       "second": "AI / ML · Chuyến đi 2",
       "title": "Rừng đèn lồng",

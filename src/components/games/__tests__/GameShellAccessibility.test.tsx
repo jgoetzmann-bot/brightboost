@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { K2InstructionPilot } from "@/components/activities/InstructionPilot";
 import GameShell from "../shared/GameShell";
 
 vi.mock("react-i18next", async () => {
@@ -17,6 +18,8 @@ vi.mock("@/hooks/usePersonalBest", () => ({
 }));
 
 describe("GameShell accessibility", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   beforeEach(() => {
     vi.stubGlobal(
       "matchMedia",
@@ -26,6 +29,50 @@ describe("GameShell accessibility", () => {
         removeEventListener: vi.fn(),
       }),
     );
+  });
+
+  it("lets pilot learners replay instructions during a game and stops when help closes", async () => {
+    const user = userEvent.setup();
+    const speak = vi.fn();
+    const cancel = vi.fn();
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        constructor(public text: string) {}
+      },
+    );
+    vi.stubGlobal("speechSynthesis", {
+      getVoices: () => [{ lang: "en-US", localService: true }],
+      speak,
+      cancel,
+    });
+    render(
+      <K2InstructionPilot.Provider value>
+        <GameShell
+          gameKey="tank_trek"
+          title="Tank Trek"
+          onComplete={() => {}}
+          briefing={{ title: "Mission", story: "Story", icon: "🤖" }}
+        >
+          {() => <input aria-label="Plan" />}
+        </GameShell>
+      </K2InstructionPilot.Provider>,
+    );
+    const listen = () => screen.getByRole("button", { name: "Listen" });
+    expect(speak).not.toHaveBeenCalled();
+    await user.click(listen());
+    await user.click(screen.getByRole("button", { name: /start mission/i }));
+    expect(cancel).toHaveBeenCalledTimes(1);
+    const plan = screen.getByRole("textbox");
+    await user.type(plan, "forward");
+    const help = screen.getByText(/how to play/i, { selector: "summary" });
+    await user.click(help);
+    expect(speak).toHaveBeenCalledTimes(1);
+    await user.click(await screen.findByRole("button", { name: "Listen" }));
+    expect(speak.mock.calls[1][0].text).toEqual(speak.mock.calls[0][0].text);
+    await user.click(help);
+    await vi.waitFor(() => expect(cancel).toHaveBeenCalledTimes(2));
+    expect(plan).toHaveValue("forward");
   });
 
   it("renders control instructions on briefing and focuses start/results headings", async () => {

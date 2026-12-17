@@ -77,6 +77,27 @@ try {
         .getByRole("button", { name: "Forward", exact: true })
         .waitFor();
       assert(loaded(tankEngine), "Start Mission must load the maze");
+      if (url === "/try" || url === tankUrl) {
+        await page.setViewportSize({ width: 375, height: 667 });
+        const buttons = page.getByRole("button", {
+          name: /^(Forward|Turn Left|Turn Right)$/,
+        });
+        const boxes = await buttons.evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().toJSON()),
+        );
+        assert.equal(boxes.length, 3);
+        assert(
+          boxes.every(
+            (b) =>
+              b.top === boxes[0].top &&
+              b.left >= 0 &&
+              b.right <= 375 &&
+              b.width >= 44 &&
+              b.height >= 44,
+          ),
+          "Keep all three tap targets on one row on phones",
+        );
+      }
     };
 
     if (url === "/" || url === coveUrl) {

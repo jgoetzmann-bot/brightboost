@@ -16,6 +16,10 @@ export const LANTERN_SLUG = "advanced-ai-lantern-grove";
 export const LANTERN_LESSON_ID = "lantern-grove-trail";
 export const LANTERN_ACTIVITY_ID = "lantern-grove";
 export const LANTERN_GAME_KEY = "lantern_grove";
+export const LAGOON_SLUG = "advanced-quantum-lupas-lagoon";
+export const LAGOON_LESSON_ID = "lupas-lagoon-stone-path";
+export const LAGOON_ACTIVITY_ID = "lupas-lagoon";
+export const LAGOON_GAME_KEY = "lupas_lagoon";
 export const ADVANCED_ACTIVITIES = [
   {
     slug: BIOTRAIL_SLUG,
@@ -50,6 +54,14 @@ export const ADVANCED_ACTIVITIES = [
     specialty: "AI",
     prerequisite: SPARBOTS_ACTIVITY_ID,
     gameKey: LANTERN_GAME_KEY,
+  },
+  {
+    slug: LAGOON_SLUG,
+    lessonId: LAGOON_LESSON_ID,
+    activityId: LAGOON_ACTIVITY_ID,
+    specialty: "QUANTUM",
+    prerequisite: QUBIT_COVE_ACTIVITY_ID,
+    gameKey: LAGOON_GAME_KEY,
   },
 ] as const;
 export const ADVANCED_SPECIALTIES: Readonly<Record<string, string>> =

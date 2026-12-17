@@ -47,6 +47,8 @@ import { finishGreatWork } from "../services/greatWorkCompletion";
 import { GameError } from "../utils/errors";
 
 import {
+  LAGOON_ACTIVITY_ID,
+  LAGOON_GAME_KEY,
   LANTERN_ACTIVITY_ID,
   LANTERN_GAME_KEY,
   REEDLIGHT_ACTIVITY_ID,
@@ -55,6 +57,7 @@ import {
   REEDLIGHT_LESSON_ID,
 } from "@brightboost/greatwork-engine/dist/progression/advanced";
 import { checkReport } from "@brightboost/greatwork-engine/dist/progression/reedlight";
+import { checkLagoonEvidence } from "@brightboost/greatwork-engine/dist/progression/lagoon";
 import {
   reedlightBand,
   completedConditions,
@@ -472,6 +475,32 @@ router.post(
         return res
           .status(400)
           .json({ error: "Expected a complete Lantern Grove guide" });
+    }
+    // Lupa's Lagoon earns credit for paths the learner built. Every kept path
+    // is recomputed here; readings, streaks and bead counts are not evidence.
+    if (
+      activityId === LAGOON_ACTIVITY_ID ||
+      declaredKey === LAGOON_GAME_KEY ||
+      result?.gameKey === LAGOON_GAME_KEY
+    ) {
+      const trail = GAME_SPECIFIC_SCHEMAS.lupas_lagoon.safeParse(gs);
+      if (
+        activityId !== LAGOON_ACTIVITY_ID ||
+        declaredKey !== LAGOON_GAME_KEY ||
+        result?.gameKey !== LAGOON_GAME_KEY ||
+        !trail.success ||
+        result.score !== 1 ||
+        result.total !== 1 ||
+        result.roundsCompleted !== 7 ||
+        result.streakMax !== 0 ||
+        result.reedlightReport ||
+        result.greatWorkSave ||
+        (gradeBand !== undefined && gradeBand !== trail.data.band) ||
+        checkLagoonEvidence(trail.data) !== "ok"
+      )
+        return res
+          .status(400)
+          .json({ error: "Expected a complete Lupa's Lagoon trail" });
     }
     if (
       activityId === REEDLIGHT_ACTIVITY_ID ||
