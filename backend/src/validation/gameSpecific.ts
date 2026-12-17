@@ -36,6 +36,7 @@ export const GAME_SPECIFIC_SCHEMAS = {
     .strict(),
   gotcha_gears_unity: z
     .object({
+      v: z.literal(2).optional(),
       correctCount: smallInt(1000),
       attempts: smallInt(10000),
       requiredRounds: z.number().int().min(1).max(1000),

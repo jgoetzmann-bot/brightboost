@@ -14,6 +14,22 @@ type Projection =
   | readonly [Projection];
 
 const CONTENT_PROJECTIONS = {
+  coach_card: {
+    v: LEAF,
+    band: LEAF,
+    event: LEAF,
+    power: LEAF,
+    setting: LEAF,
+    thought: LEAF,
+  },
+  gear_pair: {
+    v: LEAF,
+    band: LEAF,
+    drive: LEAF,
+    goal: LEAF,
+    fault: LEAF,
+    fix: LEAF,
+  },
   data_dash_challenge: {
     v: LEAF,
     cardIds: [LEAF],

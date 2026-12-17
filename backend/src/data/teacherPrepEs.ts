@@ -148,13 +148,13 @@ export const SPANISH_PREP: Record<string, TranslatedPrepGuide> = {
   "k2-stem-gotcha-gears": {
     title: "Módulo 3 — Gotcha Engranajes",
     instructions:
-      "Lean la pista y atrapen el engranaje que corresponda mientras cae. Fíjense en la siguiente pista antes de volver a elegir.",
+      "Elijan un engranaje y pónganlo en el hueco. Comparen las vueltas, reparen siete máquinas y creen un reto para otra persona.",
     setup:
-      "Abran la primera ronda. Señalen la pista y las opciones que caen para que las parejas sepan dónde mirar.",
+      "Señalen la rueda inicial y la campana. La primera rueda da una vuelta. En los grados 3 a 5, predigan la velocidad de la última.",
     rephrase:
-      "Digan: «¿Qué buscamos esta vez? Señala un engranaje que coincida con lo que oíste».",
+      "Pregunten cuántas vueltas debe dar la última rueda por cada vuelta de la primera.",
     whenStuck:
-      "Lean la pista sin señalar la respuesta. No pasa nada si se escapa un engranaje: pregunten al niño qué quiere buscar y dejen que lo atrape.",
+      "Sigan el sentido de giro con el dedo. Quiten un engranaje, comparen tamaños y vuelvan a probar.",
     objectives: [
       "Reconocer que los robots y los sistemas de IA siguen instrucciones creadas por personas.",
       "Planificar los pasos antes de actuar y tomar decisiones durante el juego.",
@@ -197,7 +197,7 @@ export const SPANISH_PREP: Record<string, TranslatedPrepGuide> = {
     ],
     discussionAfter: [
       "¿Qué cosa increíble notaste mientras ayudabas a Gearbot?",
-      "¿Qué pista te gustaría convertir en otro juego?",
+      "¿Cómo cambió la velocidad de la última rueda al cambiar su tamaño?",
       "Si Gearbot visitara tu clase, ¿qué te gustaría enseñarle?",
     ],
     turnAndTalk: [
@@ -352,13 +352,12 @@ export const SPANISH_PREP: Record<string, TranslatedPrepGuide> = {
   "k2-stem-move-measure": {
     title: "Mueve, Mide y Mejora",
     instructions:
-      "Prueben la carrera, el salto y el lanzamiento. Comparen las tres puntuaciones, elijan una prueba para repetir y observen ambos intentos.",
+      "Elijan la potencia y apunten a cada bandera. Cambien un ajuste, guarden una tarjeta y prueben la nueva meta.",
     setup:
-      "Abran los controles. Practiquen presionar y soltar sin una marca que superar. Dejen dos espacios en un papel para anotar el antes y el después.",
-    rephrase:
-      "Digan: «Elige una prueba. ¿Qué pequeño cambio te gustaría hacer al repetirla?»",
+      "Señalen la regla y la bandera. En los grados 3 a 5, pidan una predicción antes de cada prueba.",
+    rephrase: "Pregunten qué resultado quedó más cerca y qué cambió.",
     whenStuck:
-      "Si cuesta acertar con el tiempo, recorran la zona objetivo con el dedo mientras el niño observa. Él decide cuándo presionar o soltar. Repetir la misma marca también permite comparar.",
+      "Comparen la distancia a la bandera. Llegar más lejos puede alejarse de la meta. Recuperen el ajuste inicial y prueben de nuevo.",
     objectives: ["Comparar dos medidas y describir un cambio entre intentos."],
     vocabulary: [
       {

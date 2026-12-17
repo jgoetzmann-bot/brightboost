@@ -133,31 +133,13 @@ describe("Gotcha Gears learning results (#895, #896)", () => {
     );
   });
 
-  it("counts missed rounds and cannot award mastery on a zero-catch run", async () => {
+  it("leaves authored choices and lives intact after a minute even with an old speed override", async () => {
     const complete = start({ speed: 1000, maxSpeed: 1000 });
-    for (let i = 0; i < 3; i++) {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(50);
-      });
-      if (i < 2)
-        await act(async () => {
-          await vi.advanceTimersByTimeAsync(1200);
-        });
-    }
-    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1600);
+      await vi.advanceTimersByTimeAsync(60000);
     });
-    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
-    expect(complete).toHaveBeenCalledWith(
-      expect.objectContaining({
-        score: 0,
-        accuracy: 0,
-        starsEarned: 0,
-        roundsCompleted: 3,
-        gameSpecific: { correctCount: 0, attempts: 3, requiredRounds: 7 },
-      }),
-    );
+    expect(screen.getByRole("button", { name: "⚙️ Answer 1" })).toBeVisible();
+    expect(complete).not.toHaveBeenCalled();
   });
 
   it("counts a rapid double-click only once and keeps post-choice feedback", async () => {

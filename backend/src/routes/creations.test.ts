@@ -402,6 +402,28 @@ describe("Creations routes", () => {
   });
 
   describe("PATCH /api/creations/:id", () => {
+    it.each(["gear_pair", "coach_card"])(
+      "keeps a %s private even when the author asks to publish it",
+      async (type) => {
+        prismaMock.creation.findUnique.mockResolvedValue({
+          ...dbCreation,
+          type,
+          authorId: KID,
+        });
+        for (const body of [
+          { status: "SHARED" },
+          { status: "COMPLETE" },
+          { title: "typed text" },
+        ]) {
+          const res = await request(app)
+            .patch("/api/creations/creation-1")
+            .set(asStudent(KID))
+            .send(body);
+          expect(res.status).toBe(422);
+        }
+        expect(prismaMock.creation.update).not.toHaveBeenCalled();
+      },
+    );
     it("lets the author share their own WIP (kid-initiated SHARED)", async () => {
       prismaMock.creation.findUnique.mockResolvedValue({
         id: "creation-1",

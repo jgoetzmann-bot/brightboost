@@ -13,7 +13,7 @@
 // stay in sync with it (ids + attribute values). Only the attributes used for
 // validation are duplicated here (display name/plantBed live on the frontend).
 
-import type { ContentValidation } from "./creationContent";
+import type { ContentValidation } from "./contentValidation";
 
 export const DATA_DASH_ATTRS = [
   "sunlightNeed",

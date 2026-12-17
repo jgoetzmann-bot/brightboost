@@ -111,7 +111,10 @@ export default function GroupGallery({
       .then((res: unknown) => {
         setItems(
           (Array.isArray(res) ? res : []).filter(
-            (item: GalleryCreation) => item.type !== "data_dash_challenge",
+            (item: GalleryCreation) =>
+              !["data_dash_challenge", "gear_pair", "coach_card"].includes(
+                item.type,
+              ),
           ),
         );
         setState("ready");

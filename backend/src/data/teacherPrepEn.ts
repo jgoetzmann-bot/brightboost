@@ -154,13 +154,13 @@ export const MODULE_PREP_DATA: Record<string, PrepGuide> = {
   "k2-stem-gotcha-gears": {
     title: "Module 3 — Gotcha Gears",
     instructions:
-      "Read the clue and catch the falling gear that fits it. Look at the next clue before choosing again.",
+      "Pick a gear and place it in the gap. Compare the turns, repair seven machines, then make a puzzle for a partner.",
     setup:
-      "Open the first round. Point to the clue and the falling choices so partners know where to look.",
+      "Point to the driving wheel and the bell. One turn at the start is the reference. Older learners predict the final speed first.",
     rephrase:
-      "Say, “What are we looking for this time? Point to a gear that fits what you heard.”",
+      "Ask, “How many turns should the last wheel make when the first turns once?”",
     whenStuck:
-      "Read the clue aloud without pointing to its match. A missed gear can pass; ask the child what they want to look for next and let them make the catch.",
+      "Let the child trace the direction of each wheel. Remove one gear and compare sizes. Allow another test.",
     prepMinutes: 3,
     objectives: [
       "Students will understand that robots and AI follow instructions made by people.",
@@ -204,7 +204,7 @@ export const MODULE_PREP_DATA: Record<string, PrepGuide> = {
     ],
     discussionAfter: [
       "What amazing thing did you notice while helping Gearbot?",
-      "Which clue would you like to turn into a new game?",
+      "How did the size of the last gear change its speed?",
       "If Gearbot visited your class, what would you want to teach it?",
     ],
     turnAndTalk: [
@@ -391,13 +391,12 @@ export const MODULE_PREP_DATA: Record<string, PrepGuide> = {
   "k2-stem-move-measure": {
     title: "Move, Measure & Improve",
     instructions:
-      "Try the dash, jump, and toss. Compare the three scores, pick one event to retry, and look at both attempts.",
+      "Set power and aim for each flag. Change one setting, record a coach card, then try the new target.",
     setup:
-      "Open the event controls. Let children practice pressing and releasing without a score to beat. Have two spaces on paper for before and after.",
-    rephrase:
-      "Say, “Pick one event. What little change would you like to try next time?”",
+      "Point out the ruler and flag. Ask older learners for a prediction before each test.",
+    rephrase: "Ask, “Which landing was closer? What did you change?”",
     whenStuck:
-      "If timing is frustrating, trace the target zone together while the child watches. They choose when to press or release. Matching a first score is a useful result too.",
+      "Compare the distance to the flag. A longer throw can miss by more. Restore the first setting and test again.",
     objectives: [
       "Compare two measurements and describe a change between attempts.",
     ],

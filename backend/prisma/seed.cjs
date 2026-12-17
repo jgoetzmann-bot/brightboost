@@ -960,14 +960,16 @@ async function main() {
     where: { slug: "k2-stem-gotcha-gears" },
     update: {
       title: "Gotcha Gears",
-      description: "Catch the right gear to solve AI thinking puzzles! ⚙️🤖",
+      description:
+        "Fix the gears to ring a bell, then build a puzzle for a partner! ⚙️",
       level: "K-2",
       published: true,
     },
     create: {
       slug: "k2-stem-gotcha-gears",
       title: "Gotcha Gears",
-      description: "Catch the right gear to solve AI thinking puzzles! ⚙️🤖",
+      description:
+        "Fix the gears to ring a bell, then build a puzzle for a partner! ⚙️",
       level: "K-2",
       published: true,
     },
@@ -1096,90 +1098,16 @@ async function main() {
 
   const gotchaGameContent = JSON.stringify({
     gameKey: "gotcha_gears_unity",
-    roundsGradeBand: "k2",
-    settings: {
-      lives: 3,
-      roundTimeS: 12,
-      speed: 2.8,
-      speedRamp: 0.25,
-      maxSpeed: 9.0,
-      planningTimeS: 1.6,
-      kidModeWrongNoLife: true,
-      kidModeWhiffNoLife: true,
-      catchWindowX: 0.95,
-    },
-    rounds: [
-      {
-        clueText: { i18nKey: "content.gotchaGame.r1.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r1.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r1.d1" },
-          { i18nKey: "content.gotchaGame.r1.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r1.hint" },
-      },
-      {
-        clueText: { i18nKey: "content.gotchaGame.r2.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r2.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r2.d1" },
-          { i18nKey: "content.gotchaGame.r2.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r2.hint" },
-      },
-      {
-        clueText: { i18nKey: "content.gotchaGame.r3.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r3.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r3.d1" },
-          { i18nKey: "content.gotchaGame.r3.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r3.hint" },
-      },
-      {
-        clueText: { i18nKey: "content.gotchaGame.r4.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r4.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r4.d1" },
-          { i18nKey: "content.gotchaGame.r4.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r4.hint" },
-      },
-      {
-        clueText: { i18nKey: "content.gotchaGame.r5.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r5.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r5.d1" },
-          { i18nKey: "content.gotchaGame.r5.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r5.hint" },
-      },
-      {
-        clueText: { i18nKey: "content.gotchaGame.r6.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r6.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r6.d1" },
-          { i18nKey: "content.gotchaGame.r6.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r6.hint" },
-      },
-      {
-        clueText: { i18nKey: "content.gotchaGame.r7.clue" },
-        correctLabel: { i18nKey: "content.gotchaGame.r7.correct" },
-        distractors: [
-          { i18nKey: "content.gotchaGame.r7.d1" },
-          { i18nKey: "content.gotchaGame.r7.d2" },
-        ],
-        hint: { i18nKey: "content.gotchaGame.r7.hint" },
-      },
-    ],
+    machineVersion: 2,
   });
 
   // Use specific ID "gotcha-gears" for STEM1 set/perk detection
   const gotchaGameAct = await prisma.activity.findFirst({
     where: { lessonId: k2GotchaLesson.id, kind: INTERACT, order: 2 },
   });
-  if (gotchaGameAct) {
+  // Existing stock content is upgraded by the scoped migration. An explicit
+  // reseed must not overwrite a teacher's customized rounds.
+  if (gotchaGameAct && !gotchaGameAct.content) {
     await prisma.activity.update({
       where: { id: gotchaGameAct.id },
       data: {
@@ -1188,7 +1116,7 @@ async function main() {
         content: gotchaGameContent,
       },
     });
-  } else {
+  } else if (!gotchaGameAct) {
     await prisma.activity.create({
       data: {
         id: "gotcha-gears",
@@ -1838,8 +1766,8 @@ async function main() {
           {
             id: "mmi-s2",
             text: {
-              en: "But here's what makes a real scientist — after you measure, you get to IMPROVE. Pick one coaching tip, try again, and see if your numbers go up.",
-              es: "Pero esto es lo que hace a un verdadero científico — después de medir, puedes MEJORAR. Elige un consejo, inténtalo de nuevo y mira si tus números suben.",
+              en: "But here's what makes a real scientist — after you measure, you get to IMPROVE. Change one setting and see if you land closer to the flag.",
+              es: "Pero esto es lo que hace a un verdadero científico — después de medir, puedes MEJORAR. Cambia un ajuste y mira si te acercas a la bandera.",
             },
             icon: "📏",
           },

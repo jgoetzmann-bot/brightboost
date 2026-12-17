@@ -8,7 +8,7 @@ import {
  *
  * Students control a Buddy paddle at the bottom and bounce a ball
  * into the correct answer gate at the top. Each round shows a
- * biology/nature clue and three labeled gates (1 correct, 2 distractors).
+ * biology/nature clue and one gate per answer (three or four per band).
  *
  * Pre-launch = aiming state: the ball sits on the paddle and follows
  * it as the student positions. Launch happens when the player taps/clicks
@@ -21,10 +21,7 @@ import {
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
-import GameShell, {
-  type GameResult,
-  type MissionBriefing,
-} from "./shared/GameShell";
+import GameShell, { type GameResult } from "./shared/GameShell";
 import { getGradeBand, BOUNCE_BUDS_ROUNDS } from "./gradeBandContent";
 import "./shared/game-effects.css";
 import { pickLocale, resolveText } from "@/utils/localizedContent";
@@ -65,10 +62,7 @@ const PADDLE_W = 120;
 const PADDLE_H = 16;
 const PADDLE_Y = FIELD_H - 40;
 const GATE_H = 56;
-const GATE_W = 168;
-const GATE_GAP = 16;
-const GATES_TOTAL_W = 3 * GATE_W + 2 * GATE_GAP;
-const GATE_START_X = (FIELD_W - GATES_TOTAL_W) / 2;
+const GATE_MARGIN = 32;
 
 // ── Speed tuning (K–2 friendly) ──
 const INITIAL_SPEED = 2.0; // px/frame — noticeably slower start
@@ -77,7 +71,6 @@ const MAX_BOUNCE_ANGLE = 0.8; // radians — softer paddle reflection
 const MAX_LIVES = 5;
 const ROUND_TIMEOUT_MS = 25_000;
 const READY_FLASH_MS = 1_000; // "Get Ready!" overlay
-const AUTO_LAUNCH_MS = 8_000; // safety auto-launch if no input
 const RESOLVE_DELAY_MS = 1_800;
 const TRANSITION_DELAY_MS = 400;
 const PADDLE_KB_SPEED = 8;
@@ -105,12 +98,15 @@ export function shouldRenderBounceSparkles(reducedEffects: boolean) {
   return !reducedEffects;
 }
 
-/** Returns [left, right] pixel ranges for each of the three gates. */
-function gateRanges(): Array<{ left: number; right: number }> {
-  return [0, 1, 2].map((i) => ({
-    left: GATE_START_X + i * (GATE_W + GATE_GAP),
-    right: GATE_START_X + i * (GATE_W + GATE_GAP) + GATE_W,
-  }));
+/** One source of truth for painting, accessible aiming and collisions. */
+export function gateRanges(count: number) {
+  if (!count) return [];
+  const gap = count > 3 ? 12 : 16;
+  const width = (FIELD_W - 2 * GATE_MARGIN - (count - 1) * gap) / count;
+  return Array.from({ length: count }, (_, i) => {
+    const left = GATE_MARGIN + i * (width + gap);
+    return { left, right: left + width };
+  });
 }
 
 const GATE_STYLES = [
@@ -125,47 +121,16 @@ const GATE_STYLES = [
     ring: "ring-amber-500",
     text: "text-amber-950",
   },
+  {
+    bg: "from-violet-200 to-violet-300",
+    ring: "ring-violet-500",
+    text: "text-violet-950",
+  },
 ] as const;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Briefing (used by GameShell)
 // ═══════════════════════════════════════════════════════════════════════════
-
-// TODO: add translation for the story, tips in briefing
-const BRIEFING: MissionBriefing = {
-  title: pickLocale(
-    {
-      en: "Bounce & Buds",
-      es: "Rebota y Amigos",
-      vi: "Nảy và Bạn Bè",
-      "zh-CN": "弹跳小伙伴",
-    },
-    "Bounce & Buds",
-  ),
-  story: pickLocale(
-    {
-      en: "Buddy needs your help! Bounce the ball into the right gate to help plants grow. Read the clue and aim carefully!",
-    },
-    "Buddy needs your help! Bounce the ball into the right gate to help plants grow. Read the clue and aim carefully!",
-  ),
-  icon: "🌿",
-  tips: pickLocale(
-    {
-      en: [
-        "Read the clue at the top",
-        "Move the paddle left and right to aim",
-        "Bounce the ball into the correct gate!",
-      ],
-    },
-    [
-      "Read the clue at the top",
-      "Move the paddle left and right to aim",
-      "Bounce the ball into the correct gate!",
-    ],
-  ),
-  chapterLabel: "Life Science",
-  themeColor: "emerald",
-};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // BouncePlayfield — inner game component (rendered by GameShell)
@@ -292,7 +257,7 @@ function BouncePlayfield({
     // Picture choices aim at the exact centre and use normal collision feedback.
     phaseRef.current = "active";
     if (gate !== undefined) {
-      const target = gateRanges()[gate];
+      const target = gateRanges(gateLabelsRef.current.length)[gate];
       paddleXRef.current = (target.left + target.right - PADDLE_W) / 2;
       syncPaddle();
       snapBallToPaddle();
@@ -442,14 +407,7 @@ function BouncePlayfield({
     const readyTimer = addTimer(() => {
       if (finishedRef.current) return;
       setPhase("waiting");
-      if (band === "k2") return;
-
-      // Safety auto-launch if the player doesn't interact
-      addTimer(() => {
-        if (phaseRef.current === "waiting" && !finishedRef.current) {
-          launchRef.current();
-        }
-      }, AUTO_LAUNCH_MS);
+      // Both bands can read or aim without losing a life while idle.
     }, READY_FLASH_MS);
 
     return () => clearTimeout(readyTimer);
@@ -460,7 +418,7 @@ function BouncePlayfield({
   useEffect(() => {
     if (phase !== "active") return;
 
-    const ranges = gateRanges();
+    const ranges = gateRanges(gateLabelsRef.current.length);
 
     const loop = () => {
       if (finishedRef.current) return;
@@ -495,7 +453,7 @@ function BouncePlayfield({
       // Gate / top-wall collision (ball moving upward)
       if (b.y - BALL_R <= GATE_H && b.vy < 0 && !outcomeLock.current) {
         let hitGate = -1;
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < ranges.length; i++) {
           if (b.x >= ranges[i].left && b.x <= ranges[i].right) {
             hitGate = i;
             break;
@@ -515,7 +473,9 @@ function BouncePlayfield({
           } else {
             resolveRef.current(
               false,
-              `Almost! The answer was \u201c${resolveText(t, round?.correctLabel)}\u201d.`,
+              t("games.practice.answer", {
+                answer: resolveText(t, round.correctLabel),
+              }),
             );
           }
         } else {
@@ -674,7 +634,7 @@ function BouncePlayfield({
 
   // ── Render ──
 
-  const ranges = gateRanges();
+  const ranges = gateRanges(gateLabels.length);
 
   return (
     <div className="space-y-3">
@@ -696,7 +656,10 @@ function BouncePlayfield({
           {band !== "k2" && (
             <div
               className="flex items-center gap-0.5 text-lg"
-              aria-label={`${lives} lives remaining`}
+              aria-label={t("games.bounceBuds.livesRemaining", {
+                count: lives,
+                defaultValue: "♥ × {{count}}",
+              })}
             >
               {Array.from({ length: MAX_LIVES }, (_, i) => (
                 <span
@@ -725,14 +688,21 @@ function BouncePlayfield({
         </div>
       )}
 
-      {band === "k2" && currentRound && phase !== "complete" && (
+      {currentRound && phase !== "complete" && (
         <>
           <PracticeTools
             text={[resolveText(t, currentRound.clueText), ...gateLabels].join(
               ". ",
             )}
           />
-          <div className="bb-picks bb-buds">
+          <div
+            className="bb-picks bb-buds"
+            style={
+              gateLabels.length === 4
+                ? { gridTemplateColumns: "repeat(2,minmax(0,1fr))" }
+                : undefined
+            }
+          >
             {gateLabels.map((label, index) => {
               const authored = [
                 resolveText(t, currentRound.correctLabel),
@@ -749,7 +719,8 @@ function BouncePlayfield({
                   onClick={() => launchBall(index)}
                 >
                   <span aria-hidden="true">
-                    {currentRound.pictures?.[authored.indexOf(label)]}
+                    {currentRound.pictures?.[authored.indexOf(label)] ??
+                      index + 1}
                   </span>
                   {label}
                 </button>
@@ -797,7 +768,7 @@ function BouncePlayfield({
               const isHit = hitGateIdx === i;
               const isCorrect = isHit && feedback?.correct;
               const isWrong = isHit && feedback && !feedback.correct;
-              const gs = GATE_STYLES[i];
+              const gs = GATE_STYLES[i % GATE_STYLES.length];
               return (
                 <div
                   key={`gate-${roundIndex}-${i}`}
@@ -810,12 +781,12 @@ function BouncePlayfield({
                   `}
                   style={{
                     left: ranges[i].left,
-                    width: GATE_W,
+                    width: ranges[i].right - ranges[i].left,
                     height: GATE_H,
                   }}
                 >
                   <span className="px-2 text-center leading-tight drop-shadow-sm">
-                    {label}
+                    {band === "k2" ? label : i + 1}
                   </span>
                   <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-1.5 rounded-full bg-white/40" />
                 </div>
@@ -914,12 +885,7 @@ function BouncePlayfield({
       {/* ── Controls hint ── */}
       {phase !== "complete" && (
         <p className="text-center text-xs text-slate-400">
-          {band === "k2"
-            ? t("earlyPlay.grow")
-            : t("games.bounceBuds.controls", {
-                defaultValue:
-                  "\u2190 \u2192 to aim \u2022 Space to bounce \u2022 or drag to aim, tap to launch",
-              })}
+          {band === "k2" ? t("earlyPlay.grow") : t("games.bounceBuds.controls")}
         </p>
       )}
     </div>
@@ -960,6 +926,9 @@ export default function BounceBudsGame({
 }) {
   const { t, i18n } = useTranslation();
   const title = t("earlyPlay.gardenName");
+  const early = getGradeBand(config) === "k2";
+  const controls = t(early ? "earlyPlay.grow" : "games.bounceBuds.controls");
+
   return (
     <GameShell
       remix={
@@ -969,19 +938,18 @@ export default function BounceBudsGame({
       }
       gameKey="buddy_garden_sort"
       title={title}
-      briefing={
-        getGradeBand(config) === "k2"
-          ? {
-              ...BRIEFING,
-              title,
-              chapterLabel: t("earlyPlay.garden"),
-              compact: true,
-              story: t("earlyPlay.bounce"),
-              tips: [],
-              controlInstructions: { buttons: [t("earlyPlay.grow")] },
-            }
-          : BRIEFING
-      }
+      briefing={{
+        title,
+        icon: "🌿",
+        themeColor: "emerald",
+        chapterLabel: t(
+          early ? "earlyPlay.garden" : "games.bounceBuds.chapter",
+        ),
+        story: t(early ? "earlyPlay.bounce" : "games.bounceBuds.story"),
+        compact: true,
+        tips: [],
+        controlInstructions: { buttons: [controls] },
+      }}
       onComplete={onComplete ?? (() => {})}
     >
       {({ onFinish, reducedEffects }) => (

@@ -16,7 +16,7 @@
  * (the Data Dash card-pool pattern) — keep them in sync.
  */
 import { z } from "zod";
-import type { ContentValidation } from "./creationContent";
+import type { ContentValidation } from "./contentValidation";
 
 const SOUND_IDS = [
   "step",

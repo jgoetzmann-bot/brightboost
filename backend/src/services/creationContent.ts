@@ -5,10 +5,21 @@
 // the single place that decides (a) which creation types exist and (b) whether a
 // given content payload is acceptable for that type.
 //
+import type { ContentValidation } from "./contentValidation";
+export type { ContentValidation } from "./contentValidation";
+import {
+  validCard,
+  validMachine,
+} from "@brightboost/greatwork-engine/dist/progression/workshop";
 import { deriveRaceTrackTitle, validateRaceTrack } from "./raceTrack";
 import { deriveSoundDuetTitle, validateSoundDuet } from "./soundDuet";
 
-export const CREATION_TYPES = ["race_track", "sound_duet"] as const;
+export const CREATION_TYPES = [
+  "race_track",
+  "sound_duet",
+  "coach_card",
+  "gear_pair",
+] as const;
 export type CreationType = (typeof CREATION_TYPES)[number];
 
 export function isCreationType(value: unknown): value is CreationType {
@@ -17,8 +28,6 @@ export function isCreationType(value: unknown): value is CreationType {
     (CREATION_TYPES as readonly string[]).includes(value)
   );
 }
-
-export type ContentValidation = { ok: true } | { ok: false; error: string };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -39,6 +48,14 @@ export function validateCreationContent(
   }
 
   switch (type) {
+    case "coach_card":
+      return validCard(content)
+        ? { ok: true }
+        : { ok: false, error: "invalid_coach_card" };
+    case "gear_pair":
+      return validMachine(content)
+        ? { ok: true }
+        : { ok: false, error: "invalid_gear_pair" };
     case "race_track":
       // Strict-parsed (zod .strict() at every level — unknown keys rejected)
       // plus a start→finish rideability guard so every shared track is playable.

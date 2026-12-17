@@ -3,13 +3,8 @@ import {
   RETRY_MS,
   usePracticeRound,
 } from "./shared/usePracticeRound";
-/**
- * Gotcha Gears — React catching game (replaces Unity version).
- *
- * Items fall from the top of a play-field. The student reads a clue,
- * then clicks/taps the correct falling gear before it leaves the screen.
- * Wrong picks and misses cost lives.
- */
+import { GearWorkshop } from "./workshop/GearWorkshop";
+// Preserve explicitly authored word rounds. All stock content runs the machine workshop.
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
@@ -48,13 +43,10 @@ interface GotchaGearsConfig {
   rounds?: GearRound[];
 }
 
-interface FallingGear {
+interface TrayAnswer {
   id: string;
   label: string;
   correct: boolean;
-  x: number; // 0-100 percent
-  y: number; // px from top
-  speed: number; // px per frame
 }
 
 // ── Built-in content (grade-band aware) ──────────────────────────────────
@@ -145,43 +137,20 @@ export function buildGotchaCompletionPayload(params: {
   };
 }
 
-const FIELD_W = 560;
-const FIELD_H = 420;
-const GEAR_H = 52; // gear pill height
-const GEAR_MIN_W = 100; // min pill width — ensures labels are readable
-
-// ── Falling-gear play field ───────────────────────────────────────────────
-
 function GearField({
   gears,
   onCatch,
 }: {
-  gears: FallingGear[];
+  gears: TrayAnswer[];
   onCatch: (id: string) => void;
 }) {
   return (
-    <div
-      className="relative rounded-2xl overflow-hidden border-2 border-slate-200 bg-gradient-to-b from-sky-100 via-sky-50 to-white mx-auto select-none shadow-lg"
-      style={{ width: FIELD_W, height: FIELD_H, maxWidth: "100%" }}
-    >
-      {/* Decorative cogs in background */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none text-8xl flex items-center justify-center gap-8">
-        <span>{"⚙️"}</span>
-        <span>{"🔧"}</span>
-        <span>{"⚙️"}</span>
-      </div>
-
+    <div className="flex flex-wrap justify-center gap-3">
       {gears.map((g) => (
         <button
           key={g.id}
           type="button"
-          className="absolute flex items-center gap-1.5 rounded-full font-bold text-sm shadow-lg transition-transform hover:scale-110 active:scale-90 cursor-pointer px-3 py-1 whitespace-nowrap bg-gradient-to-r from-slate-200 to-slate-300 text-slate-800 border-2 border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800"
-          style={{
-            minWidth: GEAR_MIN_W,
-            height: GEAR_H,
-            left: `calc(${g.x}% - ${GEAR_MIN_W / 2}px)`,
-            top: g.y,
-          }}
+          className="min-h-[44px] flex items-center gap-1.5 rounded-full font-bold text-sm shadow-lg transition-transform hover:scale-110 active:scale-90 cursor-pointer px-3 py-1 whitespace-nowrap bg-gradient-to-r from-slate-200 to-slate-300 text-slate-800 border-2 border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800"
           onClick={() => onCatch(g.id)}
         >
           <span className="text-lg flex-shrink-0">{"⚙️"}</span>
@@ -222,9 +191,6 @@ function GotchaGearsCore({
   const [attempt, setAttempt] = useState(0);
   const [moving, setMoving] = useState(false);
   const [learned, setLearned] = useState("");
-  const baseSpeed = config?.settings?.speed ?? 0.55;
-  const speedRamp = config?.settings?.speedRamp ?? 0.04;
-  const maxSpeed = config?.settings?.maxSpeed ?? 1.4;
   const maxLives = config?.settings?.lives ?? 3;
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -240,8 +206,8 @@ function GotchaGearsCore({
   });
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [gears, setGears] = useState<FallingGear[]>([]);
-  const gearsRef = useRef<FallingGear[]>([]);
+  const [gears, setGears] = useState<TrayAnswer[]>([]);
+  const gearsRef = useRef<TrayAnswer[]>([]);
   const lastLayout = useRef<{
     round: (typeof rounds)[number];
     labels: string[];
@@ -251,7 +217,6 @@ function GotchaGearsCore({
     type: "correct" | "wrong";
   } | null>(null);
   const [gameOver, setGameOver] = useState(false);
-  const [roundComplete, setRoundComplete] = useState(false);
   const resolved = useRef(false);
   const finished = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -289,7 +254,6 @@ function GotchaGearsCore({
     (delay: number) => {
       resolved.current = true;
       stats.current.roundsCompleted++;
-      setRoundComplete(true);
       timers.current.push(
         setTimeout(() => {
           setFeedback(null);
@@ -325,14 +289,13 @@ function GotchaGearsCore({
       endRound(ANSWER_MS);
       return;
     }
-    setRoundComplete(true);
     practice.after(RETRY_MS, () => {
       setFeedback(null);
       setAttempt((n) => n + 1);
     });
   }, [practice, round, t, endRound]);
 
-  // Spawn each round once. Animation and clicks use the same current gear list
+  // Spawn each round once. Clicks use the same current gear list
   // so rapid input cannot count one gear twice before React renders again.
   useEffect(() => {
     if (!round) return;
@@ -342,51 +305,15 @@ function GotchaGearsCore({
         ? lastLayout.current.labels
         : [round.correct, ...round.distractors].sort(() => Math.random() - 0.5);
     lastLayout.current = { round, labels };
-    const speed = Math.min(baseSpeed + roundIdx * speedRamp, maxSpeed);
-    const slotWidth = 90 / labels.length;
     const next = labels.map((label, i) => ({
       id: `${roundIdx}-${i}`,
       label,
       correct: label === round.correct,
-      x: 5 + slotWidth * i + slotWidth / 2 + (Math.random() * 6 - 3),
-      y: -GEAR_H - Math.random() * 50,
-      speed: speed * (0.85 + Math.random() * 0.3),
     }));
     gearsRef.current = next;
     setGears(next);
     resolved.current = false;
-    setRoundComplete(false);
-  }, [round, roundIdx, attempt, baseSpeed, speedRamp, maxSpeed, isPractice]);
-
-  useEffect(() => {
-    if (isPractice || gameOver || roundComplete) return;
-    let frame = 0;
-    const animate = () => {
-      if (resolved.current || finished.current) return;
-      const next = gearsRef.current.map((g) => ({ ...g, y: g.y + g.speed }));
-      if (next.length > 0 && next.every((g) => g.y >= FIELD_H + GEAR_H)) {
-        stats.current.attempts++;
-        loseLife();
-        gearsRef.current = [];
-        setGears([]);
-        setFeedback({
-          text:
-            round?.hint ||
-            t("games.gotchaGears.missed", {
-              defaultValue: "Missed! Try to catch faster!",
-            }),
-          type: "wrong",
-        });
-        endRound(1200);
-        return;
-      }
-      gearsRef.current = next;
-      setGears(next);
-      frame = requestAnimationFrame(animate);
-    };
-    frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
-  }, [gameOver, roundComplete, round, loseLife, endRound, t, isPractice]);
+  }, [round, roundIdx, attempt, isPractice]);
 
   const handleCatch = useCallback(
     (gearId: string) => {
@@ -576,19 +503,20 @@ export default function GotchaGearsGame({
 }) {
   const { t } = useTranslation();
   const gameConfig: GotchaGearsConfig = config ?? {};
+  const band = getGradeBand(gameConfig);
+  const authored =
+    gameConfig.roundsByBand?.[band]?.length ||
+    (gameConfig.rounds?.length &&
+      !isLegacyK2Seed(gameConfig.rounds) &&
+      (!gameConfig.roundsGradeBand || gameConfig.roundsGradeBand === band));
+  if (!authored) return <GearWorkshop band={band} onComplete={onComplete} />;
 
   const briefing: MissionBriefing = {
     title: pickLocale(
       { en: "Gear Grab!", es: "¡Atrapa los engranajes!" },
       "Gear Grab!",
     ),
-    story: pickLocale(
-      {
-        es: "¡Los engranajes de Gearbot caen del cielo! Lee la pista y atrapa el engranaje correcto antes de que toque el suelo.",
-        en: "Gearbot's gears are falling from the sky! Read the clue and catch the right gear before it hits the ground.",
-      },
-      "Gearbot's gears are falling from the sky! Read the clue and catch the right gear before it hits the ground.",
-    ),
+    story: t("earlyPlay.gear"),
     icon: "⚙️",
     chapterLabel: t("games.gotchaGears.title", {
       defaultValue: "Gotcha Gears",

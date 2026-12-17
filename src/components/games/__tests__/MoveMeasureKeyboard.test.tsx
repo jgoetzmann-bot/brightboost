@@ -1,205 +1,131 @@
 import type { ComponentProps } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import MoveMeasureGame from "../MoveMeasureGame";
+import GotchaGearsGame from "../GotchaGearsGame";
+import { gearRounds, repairs } from "@shared/progression/workshop";
 import type GameShell from "../shared/GameShell";
-
 vi.mock("react-i18next", async () => {
   const { enMock } = await import("@/test/i18nMock");
   return enMock();
 });
-// Keep the real playfield, phase transitions and scorer; isolate shell routing.
 vi.mock("../shared/GameShell", () => ({
   default: ({ children, onComplete }: ComponentProps<typeof GameShell>) =>
-    children({ onFinish: onComplete, reducedEffects: false }),
+    children({ onFinish: onComplete, reducedEffects: true }),
 }));
-
-let frames: Map<number, FrameRequestCallback>;
-let nextFrame: number;
-function advanceFrames(count: number) {
-  for (let i = 0; i < count; i++) {
-    act(() => {
-      const pending = [...frames.values()];
-      frames.clear();
-      pending.forEach((callback) => callback(i * 16));
-    });
-  }
-}
-function advance(ms: number) {
-  act(() => vi.advanceTimersByTime(ms));
-}
-async function tabTo(
-  user: ReturnType<typeof userEvent.setup>,
-  target: HTMLElement,
-) {
-  for (let i = 0; document.activeElement !== target && i < 12; i++) {
-    await user.tab();
-  }
-  expect(target).toHaveFocus();
-}
-async function startJump() {
-  const onComplete = vi.fn();
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-  render(<MoveMeasureGame onComplete={onComplete} />);
-  await tabTo(user, screen.getByRole("button", { name: "Let's Go!" }));
-  await user.keyboard("{Enter}");
-  await tabTo(user, screen.getByRole("button", { name: "TAP!" }));
-  advanceFrames(29);
-  await user.keyboard("{Enter}");
-  advance(1200);
-  const button = screen.getByRole("button", { name: "HOLD ME!" });
-  await tabTo(user, button);
-  return { user, button, onComplete };
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  frames = new Map();
-  nextFrame = 0;
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-    frames.set(++nextFrame, callback);
-    return nextFrame;
-  });
-  vi.stubGlobal("cancelAnimationFrame", (id: number) => frames.delete(id));
-  // jsdom has no PointerEvent; preserve the identity/type needed by the control.
-  vi.stubGlobal(
-    "PointerEvent",
-    class extends MouseEvent {
-      pointerId: number;
-      pointerType: string;
-      constructor(type: string, init: PointerEventInit = {}) {
-        super(type, init);
-        this.pointerId = init.pointerId ?? 1;
-        this.pointerType = init.pointerType ?? "mouse";
-      }
-    },
-  );
-});
 afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
+  cleanup();
+  sessionStorage.clear();
 });
-
-describe("Move & Measure keyboard completion (#880)", () => {
-  it.each(["Space", "Enter"])(
-    "completes jump, jump retry and the game using %s",
-    async (key) => {
-      const { user, button, onComplete } = await startJump();
-      await user.keyboard(`[${key}>]`);
-      expect(screen.getByRole("button", { name: "RELEASE!" })).toBe(button);
-      expect(button).toHaveFocus();
-      advanceFrames(45);
-      await user.keyboard(`[/${key}]`);
-      advance(1200);
-      await tabTo(user, screen.getByRole("button", { name: "THROW!" }));
-      await user.keyboard("{Enter}");
-      advance(1200);
-      await tabTo(user, screen.getByRole("button", { name: /🦘 Jump/ }));
-      await user.keyboard("{Enter}");
-      advance(1200);
-      await tabTo(
-        user,
-        screen.getByRole("button", { name: /Control your power/ }),
-      );
-      await user.keyboard("{Enter}");
-      advance(800);
-      await tabTo(user, screen.getByRole("button", { name: "HOLD ME!" }));
-      await user.keyboard(`[${key}>]`);
-      advanceFrames(45);
-      await user.keyboard(`[/${key}]`);
-      advance(1200);
-      expect(screen.getByText("Retry points: 5/5")).toBeVisible();
-      expect(
-        screen.getByText("Perfect again — you held your best!"),
-      ).toBeVisible();
-      await tabTo(
-        user,
-        screen.getByRole("button", { name: "I measured and compared" }),
-      );
-      await user.keyboard("{Enter}");
-      advance(1500);
-      advance(2500);
-      expect(onComplete).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          score: 30,
-          total: 40,
-          roundsCompleted: 3,
-          gameSpecific: {
-            dash: 10,
-            jump: 10,
-            toss: 0,
-            impEvent: "jump",
-            impScore: 10,
-            exitCorrect: true,
-          },
-        }),
-      );
-    },
-  );
-
-  it("cancels on focus loss and ignores repeats, unrelated keys and stray releases", async () => {
-    const { user, button } = await startJump();
-    fireEvent.keyUp(button, { key: " " });
-    expect(button).toHaveTextContent("HOLD ME!");
-    await user.keyboard("[Space>]");
-    advanceFrames(20);
-    fireEvent.keyDown(button, { key: " ", repeat: true });
-    fireEvent.keyUp(button, { key: "Enter" });
-    expect(button).toHaveTextContent("RELEASE!");
-    await user.tab();
-    expect(button).toHaveTextContent("HOLD ME!");
-    advance(5000);
-    expect(
-      screen.queryByRole("button", { name: "THROW!" }),
-    ).not.toBeInTheDocument();
-    await user.keyboard("[/Space]");
-    await tabTo(user, button);
-    await user.keyboard("[Enter>]");
-    advanceFrames(45);
-    await user.keyboard("[/Enter]");
-    advance(1200);
-    expect(screen.getByRole("button", { name: "THROW!" })).toBeInTheDocument();
-  });
-
-  it("cancels when the window loses focus and allows assistive activation", async () => {
-    const { user, button } = await startJump();
-    await user.keyboard("[Space>]");
-    advanceFrames(20);
-    fireEvent.blur(window);
-    expect(button).toHaveTextContent("HOLD ME!");
-    await user.keyboard("[/Space]");
-    advance(1200);
-    expect(button).toBeInTheDocument();
-    fireEvent.click(button, { detail: 0 });
-    expect(button).toHaveTextContent("RELEASE!");
-    advanceFrames(45);
-    fireEvent.click(button, { detail: 0 });
-    advance(1200);
-    expect(screen.getByRole("button", { name: "THROW!" })).toBeInTheDocument();
-  });
-
-  it.each(["mouse", "touch"])(
-    "keeps %s hold/release usable after pointer cancellation",
-    async (pointerType) => {
-      const { button } = await startJump();
-      fireEvent.pointerDown(button, { pointerId: 1, pointerType, button: 0 });
-      expect(screen.getByRole("button", { name: "RELEASE!" })).toBe(button);
-      advanceFrames(20);
-      fireEvent.pointerCancel(button, { pointerId: 1, pointerType });
-      expect(button).toHaveTextContent("HOLD ME!");
-      fireEvent.pointerUp(button, { pointerId: 1, pointerType });
-      advance(1200);
-      expect(button).toBeInTheDocument();
-      fireEvent.pointerDown(button, { pointerId: 2, pointerType, button: 0 });
-      fireEvent.pointerUp(button, { pointerId: 99, pointerType });
-      expect(button).toHaveTextContent("RELEASE!");
-      advanceFrames(45);
-      fireEvent.pointerUp(button, { pointerId: 2, pointerType });
-      advance(1200);
-      expect(
-        screen.getByRole("button", { name: "THROW!" }),
-      ).toBeInTheDocument();
-    },
-  );
-});
+function keyboard() {
+  const user = userEvent.setup();
+  return async function press(name: string | RegExp) {
+    const button = screen.getByRole("button", { name });
+    for (let i = 0; i < 16 && document.activeElement !== button; i++)
+      await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard("{Enter}");
+  };
+}
+it.each(["k2", "g3_5"])(
+  "uses the keyboard for a full %s meet, restore, kept retry, card and new target",
+  async (gradeBand) => {
+    const done = vi.fn(),
+      press = keyboard();
+    render(<MoveMeasureGame config={{ gradeBand }} onComplete={done} />);
+    const run = async () => {
+      if (gradeBand === "g3_5") await press(/Use my guess/);
+      await press(/Go!/);
+    };
+    for (let i = 0; i < 3; i++) {
+      await run();
+      await press(/Next/);
+    }
+    await press(/Toss.*Throw angle/);
+    expect(screen.queryByRole("slider", { name: "Power" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Go!/ })).toBeDisabled();
+    await press(/45°/);
+    await run();
+    expect(screen.getByText("8.1 m")).toBeVisible();
+    await press(/first setting/);
+    expect(screen.getAllByText("7.0 m")).toHaveLength(2);
+    await press("Try again");
+    await press(/15°/);
+    await run();
+    expect(screen.getByText(/Best retry kept/)).toHaveTextContent("8/10");
+    await press("Try again");
+    expect(screen.getByRole("button", { name: /15°/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await run();
+    await press(/Next/);
+    await press(/shorter distance/);
+    await press("Save privately");
+    await press(/new flag/);
+    expect(screen.getByText(/Flag at 14.0 m/)).toBeVisible();
+    await press(/15°/);
+    await run();
+    await press("Try again");
+    await press(/45°/);
+    await run();
+    await press(/Next/);
+    await press(/farther/);
+    await press(/Finish/);
+    expect(done).toHaveBeenCalledOnce();
+    expect(done).toHaveBeenCalledWith(
+      expect.objectContaining({
+        total: 40,
+        gameSpecific: {
+          dash: 5,
+          jump: 5,
+          toss: 7,
+          impEvent: "toss",
+          impScore: 8,
+          exitCorrect: true,
+        },
+      }),
+    );
+  },
+  15000,
+);
+it.each(["k2", "g3_5"] as const)(
+  "repairs all %s machines using only the keyboard with no motion bonus",
+  async (gradeBand) => {
+    const done = vi.fn(),
+      press = keyboard();
+    render(<GotchaGearsGame config={{ gradeBand }} onComplete={done} />);
+    const solve = async (n: number) => {
+      await press(new RegExp("^" + n + " teeth"));
+      if (gradeBand === "g3_5") await press(/Same speed/);
+      await press("Place gear in gap");
+    };
+    await solve(8);
+    expect(screen.getByText(/Too fast for/)).toBeVisible();
+    await press("Take the gear out");
+    expect(screen.getByText(/Tried/)).toBeVisible();
+    for (const [i, m] of gearRounds(gradeBand).entries()) {
+      await solve(repairs(m)[0]);
+      await press(i === 6 ? /Build for a partner/ : /Next/);
+    }
+    expect(screen.queryByRole("button", { name: /falling/ })).toBeNull();
+    await press("Test my machine");
+    await press("Save privately");
+    await press("Give it to a partner");
+    await solve(8);
+    await press(/Compare machines/);
+    expect(screen.getByText(/Before.*12 teeth/)).toBeVisible();
+    expect(screen.getByText(/After.*8 teeth/)).toBeVisible();
+    await press("Save privately");
+    await press("Finish");
+    expect(done).toHaveBeenCalledOnce();
+    expect(done).toHaveBeenCalledWith(
+      expect.objectContaining({
+        score: 280,
+        gameSpecific: { v: 2, correctCount: 7, attempts: 8, requiredRounds: 7 },
+      }),
+    );
+  },
+  15000,
+);

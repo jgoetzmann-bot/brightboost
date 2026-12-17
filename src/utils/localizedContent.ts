@@ -43,6 +43,8 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     // Game / activity names
     "Bounce & Buds": "Rebota y Amigos",
     "Gotcha Gears": "Engranajes Gotcha",
+    "Fix the gears to ring a bell, then build a puzzle for a partner! ⚙️":
+      "¡Repara los engranajes para tocar la campana y crea un reto para otra persona! ⚙️",
     "Rhyme & Ride": "Rima y Viaje",
     "Fix the Order": "Ordena los Pasos",
     // Story activity names
@@ -111,6 +113,8 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "My first qubit": "Qubit đầu tiên của em",
     "Bounce & Buds": "Nảy và Bạn Bè",
     "Gotcha Gears": "Bánh Răng Gotcha",
+    "Fix the gears to ring a bell, then build a puzzle for a partner! ⚙️":
+      "Sửa bánh răng để rung chuông, rồi tạo thử thách cho bạn! ⚙️",
     "Rhyme & Ride": "Vần và Đi",
     "Fix the Order": "Sắp Xếp Thứ Tự",
     "Story: Meet Buddy": "Câu chuyện: Gặp Buddy",
@@ -167,6 +171,8 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "My first qubit": "我的第一个量子比特",
     "Bounce & Buds": "弹跳小伙伴",
     "Gotcha Gears": "齿轮大作战",
+    "Fix the gears to ring a bell, then build a puzzle for a partner! ⚙️":
+      "修好齿轮敲响铃铛，再为伙伴设计一个谜题！⚙️",
     "Rhyme & Ride": "韵律骑行",
     "Fix the Order": "排列顺序",
     "Story: Meet Buddy": "故事：认识Buddy",

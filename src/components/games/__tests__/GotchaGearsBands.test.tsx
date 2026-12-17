@@ -48,65 +48,44 @@ function start(config: Record<string, unknown>) {
   );
   return complete;
 }
-async function catchAnswer(label: string) {
-  fireEvent.click(screen.getByRole("button", { name: `⚙️ ${label}` }));
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(810);
-  });
-}
-
-describe("#901 — canonical and authored grade-band content", () => {
+const legacy = {
+  rounds: Array.from({ length: 7 }, (_, i) => {
+    const field = (part: string) => ({
+      i18nKey: "content.gotchaGame.r" + (i + 1) + "." + part,
+    });
+    return {
+      clueText: field("clue"),
+      correctLabel: field("correct"),
+      distractors: [field("d1"), field("d2")],
+      hint: field("hint"),
+    };
+  }),
+};
+describe("Canonical machines and teacher-authored overrides", () => {
   it.each(["k2", "g3_5"])(
-    "plays canonical seed content through for %s",
+    "serves the workshop to %s and never spends a life while idle",
     async (gradeBand) => {
-      const complete = start({ ...canonical, gradeBand });
-      const labels =
-        gradeBand === "k2"
-          ? Array.from({ length: 7 }, (_, i) =>
-              i18n.t(`content.gotchaGame.r${i + 1}.correct`),
-            )
-          : [
-              "CPU",
-              "Hard Drive",
-              "Sensor",
-              "Actuator",
-              "Loop",
-              "Validation",
-              "API",
-              "Debugging",
-            ];
-      for (const label of labels) await catchAnswer(label);
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1600);
+      expect(canonical).toEqual({
+        gameKey: "gotcha_gears_unity",
+        machineVersion: 2,
       });
-      expect(screen.getByText("100%")).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Finish" }));
-      expect(complete).toHaveBeenCalledWith(
-        expect.objectContaining({
-          total: labels.length,
-          roundsCompleted: labels.length,
-          accuracy: 100,
-        }),
-      );
+      const finish = start({ ...canonical, gradeBand });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60000);
+      });
+      expect(screen.getByText("Machine 1 of 7")).toBeVisible();
+      expect(screen.getByRole("button", { name: "8 teeth" })).toBeEnabled();
+      expect(finish).not.toHaveBeenCalled();
     },
   );
-
-  it("normalizes the built-in localized distractor lists", () => {
-    start({ gradeBand: "g3_5" });
-    expect(screen.getByRole("button", { name: "⚙️ CPU" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "⚙️ Battery" }),
-    ).toBeInTheDocument();
-  });
-
-  it("selects the harder bank for existing seed data without a band tag", () => {
-    const { roundsGradeBand: _tag, ...legacy } = canonical;
-    start({ ...legacy, gradeBand: "g3_5" });
-    expect(screen.getByRole("button", { name: "⚙️ CPU" })).toBeInTheDocument();
-  });
-
+  it.each([{}, legacy, { ...legacy, roundsGradeBand: "k2" }])(
+    "uses machines for fallback and old stock content",
+    (config) => {
+      start({ ...config, gradeBand: "g3_5" });
+      expect(screen.getByText("Machine 1 of 7")).toBeVisible();
+    },
+  );
   it("does not discard edited legacy rounds that resemble the seed", () => {
-    const { roundsGradeBand: _tag, ...legacy } = canonical;
     const rounds = legacy.rounds.map((round: object, index: number) =>
       index ? round : { ...round, clueText: "Teacher-authored variation" },
     );
@@ -158,14 +137,17 @@ describe("#901 — canonical and authored grade-band content", () => {
     expect(screen.getByRole("button", { name: "⚙️ Otra" })).toBeInTheDocument();
   });
 
-  it("selects Spanish upper-elementary questions with the existing seed", async () => {
+  it("asks for a Spanish speed prediction before the drop", async () => {
     await i18n.changeLanguage("es");
     start({ ...canonical, gradeBand: "g3_5" });
-    expect(
-      screen.getByText(/Proceso datos para tomar decisiones/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "⚙️ Batería" }),
-    ).toBeInTheDocument();
+    const gap = screen.getByRole("button", {
+      name: "Poner engranaje en el hueco",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "12 dientes" }));
+    fireEvent.click(gap);
+    expect(gap).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("button", { name: /Igual/ }));
+    fireEvent.click(gap);
+    expect(screen.getByText(/Predijiste/)).toBeVisible();
   });
 });

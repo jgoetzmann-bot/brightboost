@@ -82,12 +82,13 @@ describe("localized classroom journey with the shipped dictionaries", () => {
     await changeLanguage("es");
     render(<GotchaGearsGame />);
     fireEvent.click(screen.getByRole("button", { name: "Iniciar Misión" }));
-    expect(
-      screen.getByText(/Ayudo al robot a pensar y aprender/),
-    ).toBeVisible();
-    const answer = await screen.findByRole("button", { name: /Cerebro de IA/ });
-    fireEvent.click(answer);
-    expect(screen.queryByText("AI Brain")).not.toBeInTheDocument();
+    expect(screen.getByText(/Toca la campana/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "12 dientes" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Poner engranaje en el hueco" }),
+    );
+    expect(screen.getByText(/Sonó la campana/)).toBeVisible();
+    expect(screen.queryByText(/teeth/)).not.toBeInTheDocument();
   });
   it("validates and submits teacher signup entirely in Spanish", async () => {
     await changeLanguage("es");

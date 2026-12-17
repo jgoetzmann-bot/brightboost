@@ -49,6 +49,61 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
     await admin.$disconnect();
   });
 
+  it("upgrades the original gear seed twice but leaves authored activities and progress intact", async () => {
+    const file = resolve(
+      root,
+      "prisma/migrations/20261213210000_machine_workshop/migration.sql",
+    );
+    const apply = () =>
+      node(cli, "db", "execute", "--schema", model, "--file", file);
+    const where = { id: "gotcha-gears" };
+    const load = () => db.activity.findUniqueOrThrow({ where });
+    const fresh = await load();
+    const student = await db.user.create({
+      data: { name: "Machine tester", role: "student" },
+    });
+    const earned = await db.progress.create({
+      data: {
+        studentId: student.id,
+        moduleSlug: "k2-stem-gotcha-gears",
+        activityId: where.id,
+        status: "COMPLETED",
+        gameSpecific: { score: 40 },
+      },
+    });
+    const old = {
+      gameKey: "gotcha_gears_unity",
+      roundsGradeBand: "k2",
+      rounds: Array.from({ length: 7 }, (_, i) => {
+        const field = (part: string) => ({
+          i18nKey: "content.gotchaGame.r" + (i + 1) + "." + part,
+        });
+        return {
+          clueText: field("clue"),
+          correctLabel: field("correct"),
+          distractors: [field("d1"), field("d2")],
+          hint: field("hint"),
+        };
+      }),
+    };
+    for (const content of [
+      "custom HTML",
+      JSON.stringify({ ...old, roundsByBand: { k2: [] } }),
+      JSON.stringify(old).replace("r4.hint", "custom"),
+    ]) {
+      await db.activity.update({ where, data: { content } });
+      await apply();
+      expect((await load()).content).toEqual(content);
+    }
+    await db.activity.update({ where, data: { content: JSON.stringify(old) } });
+    await apply();
+    await apply();
+    expect(await load()).toEqual(fresh);
+    expect(await db.progress.findUnique({ where: { id: earned.id } })).toEqual(
+      earned,
+    );
+  }, 60000);
+
   it("defaults to the core five, upgrades the old demo, and keeps teacher choices and student work on reseed", async () => {
     const demo = await db.course.findUniqueOrThrow({
       where: { joinCode: "UPPER35" },

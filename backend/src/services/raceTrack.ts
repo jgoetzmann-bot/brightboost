@@ -11,7 +11,7 @@
  * the same way Data Dash mirrors its card pool across the boundary.
  */
 import { z } from "zod";
-import type { ContentValidation } from "./creationContent";
+import type { ContentValidation } from "./contentValidation";
 
 export const RACE_TRACK_PIECE_TYPES = [
   "start",

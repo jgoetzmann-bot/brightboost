@@ -260,7 +260,14 @@ router.patch(
       return res.status(403).json({ error: "not the author" });
     }
 
-    // The private machine shelf owns versioned writes and verified run results.
+    // Partner play is local. A workshop draft stays private to its author.
+    if (
+      (existing.type === "gear_pair" || existing.type === "coach_card") &&
+      (parsed.data.title !== undefined ||
+        (parsed.data.status && parsed.data.status !== "IN_PROGRESS"))
+    ) {
+      return res.status(422).json({ error: "private_workshop_draft" });
+    }
     if (existing.type === MACHINE_TYPE) {
       return res.status(403).json({ error: "use_machine_shelf" });
     }
