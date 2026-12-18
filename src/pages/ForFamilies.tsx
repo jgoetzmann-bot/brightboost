@@ -28,7 +28,6 @@ import {
   PUBLIC_ACTION_PRIMARY,
   PUBLIC_ACTION_QUIET,
   PUBLIC_ACTION_SECONDARY,
-  PUBLIC_SKY_BAND,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
@@ -55,7 +54,7 @@ const ForFamilies = () => {
       />
 
       <main className="flex-1">
-        <section style={PUBLIC_SKY_BAND}>
+        <section className="bb-adult-intro" data-world="grove">
           <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6 md:py-12">
             <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--bb-color-text-muted)]">
               {fromNonprofit
@@ -184,7 +183,7 @@ const ForFamilies = () => {
               ))}
             </div>
             <p className="mt-6">
-              <Link to="/try" className={PUBLIC_ACTION_SECONDARY}>
+              <Link to="/games/qubit-cove" className={PUBLIC_ACTION_SECONDARY}>
                 {t("parents.cta.demo")}
               </Link>
             </p>

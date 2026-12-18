@@ -10,7 +10,7 @@ import {
 // Keep public views lazy in the client, including the standalone game bundles.
 type ViewProps = { plan?: string; audience?: string; isPublic?: boolean };
 const loaders = import.meta.glob<{ default: ComponentType<ViewProps> }>([
-  "/src/pages/{Index,ForTeachers,ForFamilies,ForReviewers,Parents,ParentGuide,AudiencePlaceholder,PlanDetail,ShowcaseMode,TryDemo,GreatWorkDemo,Waterworks,BiomeBuddy,BiomeBuddyShare,BiomeBuddyReview,PrivacyPolicy,TermsOfService,FeedbackPage,Donate}.tsx",
+  "/src/pages/{Index,ForTeachers,ForFamilies,ForReviewers,Parents,ParentGuide,AudiencePlaceholder,PlanDetail,ShowcaseMode,TryDemo,FeaturedGame,GreatWorkDemo,Waterworks,BiomeBuddy,BiomeBuddyShare,BiomeBuddyReview,PrivacyPolicy,TermsOfService,FeedbackPage,Donate}.tsx",
   "/src/components/pathways/PathwaysAbout.tsx",
 ]);
 const views: Record<string, ComponentType<ViewProps>> = Object.fromEntries(

@@ -2692,14 +2692,25 @@
     "retry": "重试",
     "back": "返回班级"
   },
+  "arcade": {
+    "cove": {
+      "title": "Qubit Cove | 免费儿童量子科学游戏 | Bright Boost",
+      "description": "探索浮岛，测量量子比特。适合幼儿园至五年级，支持英语和西班牙语，无须注册即可免费游玩。"
+    },
+    "grove": {
+      "title": "Lantern Grove | 免费儿童机器学习游戏 | Bright Boost",
+      "description": "教 Pip 为森林里的朋友选择合适的灯。适合幼儿园至五年级，支持英语和西班牙语，无须注册即可免费游玩。"
+    }
+  },
+
   "home": {
     "adults": {
       "intro": "幼儿园至八年级的学生账户由教师或家长创建。学生可以使用班级代码登录。"
     },
     "meta": {
       "imageAlt": "Bright Boost mascot beside the words A world you build by learning.",
-      "title": "Bright Boost — A world you build by learning",
-      "description": "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family."
+      "title": "Bright Boost | Free STEM games for kids in grades K–5",
+      "description": "Play Qubit Cove and Lantern Grove, free STEM games for grades K–5. Explore quantum science and machine learning in English or Spanish. No account needed."
     },
     "demo": {
       "metaTitle": "Try Bright Boost — free STEM game, no signup",
@@ -2735,6 +2746,9 @@
     "classCodeLink": "使用班级代码登录"
   },
   "qubitCove": {
+    "odds": "得到 1 的概率",
+    "onesSeen": "测到 1 的次数",
+    "streakNote": "即使连续出现相同的结果，新的量子比特仍可能测得 0 或 1。",
     "title": "量子比特湾",
     "goal": "点亮三盏灯，唤醒灯塔。",
     "canvas": "量子比特湾的探险小岛",
@@ -2762,7 +2776,7 @@
     "setup": {
       "zero": "把量子比特设为 0。",
       "one": "把量子比特设为 1。",
-      "mix": "让 0 和 1 出现的机会一样大。试三次，每次都用一个新的量子比特。"
+      "mix": "让 0 和 1 出现的机会一样大。试 {{target}} 次，每次都用一个新的量子比特。"
     },
     "prepare": "准备量子比特",
     "prepareAgain": "准备新的量子比特",

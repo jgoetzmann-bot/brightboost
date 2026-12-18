@@ -1,3 +1,4 @@
+import { Experiment } from "../shared/Experiment";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -80,6 +81,7 @@ function Repair({
   const gap = useRef<HTMLButtonElement>(null);
   const actual = tested ? mesh(train(layout, tested))[2] : 0;
   const solved = actual === layout.goal;
+  const { t } = useTranslation();
   const aim = tr("bell", { n: ratioLabel(layout.goal) });
   const simpleGoal = !upper
     ? tr(layout.goal === 1 ? "one" : layout.goal === 2 ? "two" : "half")
@@ -208,6 +210,11 @@ function Repair({
             {upper && <p>{planned}</p>}
             <p>{feedback}</p>
             {!solved && <p>{hint}</p>}
+            {solved && tested && (
+              <Experiment title={t("vault.swap")}>
+                <GearLab layout={layout} wheel={tested} />
+              </Experiment>
+            )}
           </div>
           {solved ? (
             <button className="ws-go" onClick={() => success(tries)}>
@@ -492,5 +499,49 @@ export function GearWorkshop({
         <Workshop band={band} reduced={reducedEffects} onFinish={onFinish} />
       )}
     </GameShell>
+  );
+}
+
+function GearLab({ layout, wheel }: { layout: Layout; wheel: Wheel }) {
+  const { t } = useTranslation();
+  const [middle, setMiddle] = useState(layout.middle);
+  const [q, setQ] = useState(0);
+  const machine = { ...layout, middle };
+  const turns = mesh(train(machine, wheel))[2];
+  return (
+    <>
+      <p>{t("vault.turn")}</p>
+      <Machine layout={machine} wheel={wheel} reduced quarters={q} />
+      <div className="bb-options">
+        {wheels.map((n) => (
+          <button
+            type="button"
+            key={n}
+            aria-pressed={middle === n}
+            onClick={() => setMiddle(n)}
+          >
+            {t("workshop.teeth", { n })}
+          </button>
+        ))}
+      </div>
+      <div className="bb-options">
+        {["0", "¼", "½", "¾", "1"].map((v, i) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={q === i}
+            onClick={() => setQ(i)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <output>
+        {t("vault.quarters", {
+          n: q,
+          total: Number(((turns * q) / 4).toFixed(3)),
+        })}
+      </output>
+    </>
   );
 }

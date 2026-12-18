@@ -1,3 +1,4 @@
+import { Experiment } from "../games/shared/Experiment";
 /**
  * 都江堰水利工坊 · Waterworks — standalone showcase game (design:
  * docs/games/waterworks-design.md; sim rules in ./waterworksSim.ts).
@@ -184,6 +185,10 @@ export default function WaterworksGame({
   const [tool, setTool] = useState<Tool>("channel");
   const [raining, setRaining] = useState(false);
   const [running, setRunning] = useState(false);
+  const [replay, setReplay] = useState<{
+    frames: Cell[][][];
+    rain: boolean;
+  } | null>(null);
   const [lastRun, setLastRun] = useState<RunStats | null>(null);
   const [dismissedTargets, setDismissedTargets] = useState<Set<string>>(
     new Set(),
@@ -378,6 +383,7 @@ export default function WaterworksGame({
       })),
     );
     setGrid(g);
+    const frames = [g];
     const floodedFields = new Set<string>();
     const floodedHouses = new Set<string>();
     let tick = 0;
@@ -391,6 +397,7 @@ export default function WaterworksGame({
       while (acc >= TICK_MS && tick < TICKS_PER_RUN) {
         acc -= TICK_MS;
         g = simulateTick(g, raining);
+        frames.push(g);
         for (let r = 0; r < g.length; r++)
           for (let c = 0; c < g[r].length; c++) {
             const cell = g[r][c];
@@ -404,6 +411,7 @@ export default function WaterworksGame({
       }
       if (tick >= TICKS_PER_RUN) {
         stopFlow();
+        setReplay({ frames, rain: raining });
         finishRun(g, floodedFields, floodedHouses, stormTested);
         return;
       }
@@ -1104,6 +1112,11 @@ export default function WaterworksGame({
               </div>
             )}
           </div>
+          {lastRun && replay && !wonder && !running && (
+            <Experiment title={t("vault.riverLab")}>
+              <RiverReplay {...replay} />
+            </Experiment>
+          )}
           <p className="text-xs text-[#6f6048] font-bold">
             {t("waterworks.build.caption", {
               defaultValue: "💧 run the water · 🌧️ storm test",
@@ -1169,6 +1182,11 @@ export default function WaterworksGame({
               })}
             </div>
           </div>
+          {replay && (
+            <Experiment title={t("vault.riverLab")}>
+              <RiverReplay {...replay} />
+            </Experiment>
+          )}
           {targetJustMet && (
             <p className="text-green-700 font-bold" role="status">
               {t("waterworks.target.met", {
@@ -1470,5 +1488,154 @@ function Overlay({
         {children}
       </div>
     </div>
+  );
+}
+
+export function firstFlood(frames: Cell[][][]) {
+  return frames.findIndex((grid) =>
+    grid.some((row) => row.some((cell) => cell.flooded)),
+  );
+}
+export function replayGate(
+  start: Cell[][],
+  rain: boolean,
+  r: number,
+  c: number,
+) {
+  const frames = [tapCell(start, r, c, "gate")];
+  for (let i = 0; i < TICKS_PER_RUN; i++)
+    frames.push(simulateTick(frames[i], rain));
+  return frames;
+}
+export function RiverReplay({
+  frames,
+  rain,
+}: {
+  frames: Cell[][][];
+  rain: boolean;
+}) {
+  const { t } = useTranslation();
+  const [tick, go] = useState(() =>
+    firstFlood(frames) < 0 ? TICKS_PER_RUN : firstFlood(frames),
+  );
+  const [gate, select] = useState<[number, number]>();
+  const next = useMemo(
+    () => (gate ? replayGate(frames[0], rain, ...gate) : null),
+    [gate, frames, rain],
+  );
+  const gates = frames[0].flatMap((row, r) =>
+    row.flatMap((cell, c) => (cell.type === "gate" ? [[r, c] as const] : [])),
+  );
+  function draw(data: Cell[][][], title: string) {
+    const first = firstFlood(data);
+    return (
+      <div>
+        <strong>{title}</strong>
+        <svg
+          className="mx-auto w-full max-w-xs"
+          viewBox="0 0 280 180"
+          aria-hidden="true"
+        >
+          {data[tick].map((row, r) =>
+            row.map((cell, c) => (
+              <g
+                key={r + "-" + c}
+                transform={"translate(" + c * 20 + " " + r * 20 + ")"}
+              >
+                <rect
+                  width="19"
+                  height="19"
+                  rx="3"
+                  fill={cellVisual(cell).bg}
+                  stroke={
+                    gate?.[0] === r && gate[1] === c ? "#613dd5" : "transparent"
+                  }
+                  strokeWidth="2"
+                />
+                <text
+                  x="10"
+                  y="14"
+                  fontSize="11"
+                  textAnchor="middle"
+                  fill={cell.water >= 3 || cell.flooded ? "white" : "#152e47"}
+                >
+                  {cell.type === "gate"
+                    ? cell.gateOpen
+                      ? "↔"
+                      : "×"
+                    : cell.type === "house"
+                      ? "⌂"
+                      : cell.type !== "land"
+                        ? cell.water
+                        : ""}
+                </text>
+                {cell.flooded && (
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="9"
+                    stroke="#c51f26"
+                    strokeWidth="2.5"
+                    fill="none"
+                  />
+                )}
+              </g>
+            )),
+          )}
+        </svg>
+        {data[tick].flatMap((row, r) =>
+          row.map((cell, c) =>
+            cell.flooded ? (
+              <small key={r + "-" + c}>
+                {t("vault.floodAt", { r: r + 1, c: c + 1 })}{" "}
+              </small>
+            ) : null,
+          ),
+        )}
+        {first < 0 ? (
+          <p>{t("vault.dry")}</p>
+        ) : (
+          <button type="button" onClick={() => go(first)}>
+            {t("vault.flood", { n: first })}
+          </button>
+        )}
+      </div>
+    );
+  }
+  return (
+    <>
+      <p>{t("vault.riverKey")}</p>
+      <label>
+        {t("vault.tick", { n: tick, total: TICKS_PER_RUN })}
+        <input
+          type="range"
+          min={0}
+          max={TICKS_PER_RUN}
+          value={tick}
+          onChange={(e) => go(e.target.valueAsNumber)}
+        />
+      </label>
+      {draw(frames, t("vault.lastRun"))}
+      <p>{t(gates.length ? "vault.oneGate" : "vault.addGate")}</p>
+      {gates.length > 0 && (
+        <select
+          className="min-h-11 w-full rounded-lg border"
+          aria-label={t("vault.oneGate")}
+          value={gate?.join(",") ?? ""}
+          onChange={(e) => {
+            const pair = gates.find((p) => p.join(",") === e.target.value);
+            select(pair ? [...pair] : undefined);
+          }}
+        >
+          <option value="">{t("vault.lastRun")}</option>
+          {gates.map(([r, c]) => (
+            <option key={r + "," + c} value={r + "," + c}>
+              {t("vault.gate", { r: r + 1, c: c + 1 })}
+            </option>
+          ))}
+        </select>
+      )}
+      {next && draw(next, t("vault.changedGate"))}
+    </>
   );
 }

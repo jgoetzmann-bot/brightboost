@@ -1,3 +1,5 @@
+import { Experiment } from "../shared/Experiment";
+import { suggestReply, subdivisions } from "./echoAvenueModel";
 /**
  * Echo Avenue — live two-performer sound-and-motion studio (Set 3 · slot 3).
  * Design: docs/games/echo-avenue-design.md. Engine: ./echoAvenueModel.ts
@@ -884,6 +886,18 @@ export function EchoStudioCore({
             </button>
           </div>
 
+          {hasPartner && !recording && !watchOnly && (
+            <Experiment title={t("vault.duet")}>
+              <EchoReply
+                layers={layers}
+                slots={subdivisions(cfg)}
+                pads={pads}
+                accept={(ev) =>
+                  setLayers((old) => recordEvent(old, "partner", ev))
+                }
+              />
+            </Experiment>
+          )}
           {/* Action pads — ≥64px, one-pointer, motion previews in the label */}
           <div className="flex flex-wrap justify-center gap-3 w-full max-w-xl">
             {pads.map((soundId, i) => {
@@ -1244,5 +1258,76 @@ export default function EchoAvenueGame({
         />
       )}
     </GameShell>
+  );
+}
+
+function EchoReply({
+  layers,
+  slots,
+  pads,
+  accept,
+}: {
+  layers: DuetLayers;
+  slots: number;
+  pads: readonly SoundId[];
+  accept: (event: { t: number; soundId: SoundId }) => void;
+}) {
+  const { t } = useTranslation();
+  const [choice, setChoice] = useState<SoundId>();
+  const [status, setStatus] = useState<"added" | "quiet">();
+  const guess = suggestReply(layers, slots);
+  if (status) return <p role="status">{t("vault." + status)}</p>;
+  if (!guess || !pads.includes(guess.reply.soundId))
+    return <p>{t("vault.echoWait")}</p>;
+  const soundId = choice ?? guess.reply.soundId;
+  return (
+    <>
+      <p>{t("vault.echoFrom")}</p>
+      <div className="bb-options">
+        {guess.examples.map((ev, i) => (
+          <strong
+            className={
+              i === 2 ? "rounded bg-amber-200 p-1" : "rounded bg-cyan-100 p-1"
+            }
+            key={ev.t}
+          >
+            {ev.t + 1} · {soundSpec(ev.soundId).icon}{" "}
+            {t("echoAvenue.sound." + ev.soundId)}
+          </strong>
+        ))}
+      </div>
+      <label>
+        {t("vault.echoEdit")}{" "}
+        <select
+          className="min-h-11 rounded border"
+          value={soundId}
+          onChange={(e) => setChoice(pads.find((id) => id === e.target.value))}
+        >
+          {pads.map((id) => (
+            <option value={id} key={id}>
+              {t("echoAvenue.sound." + id)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p>
+        {t("vault.echoPick", {
+          sound: t("echoAvenue.sound." + soundId),
+          n: guess.reply.t + 1,
+        })}
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          accept({ ...guess.reply, soundId });
+          setStatus("added");
+        }}
+      >
+        {t("vault.accept")}
+      </button>
+      <button type="button" onClick={() => setStatus("quiet")}>
+        {t("vault.pass")}
+      </button>
+    </>
   );
 }

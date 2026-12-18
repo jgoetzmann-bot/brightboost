@@ -1,4 +1,13 @@
 {
+  "bedTitle": "Theo dòng nước đục",
+  "stage0": "Đầu vào",
+  "stage1": "Sậy",
+  "stage2": "Sỏi",
+  "flow0": "Nước mang theo đất. Lưới có thể giữ lại các mảnh lớn.",
+  "flow1": "Thân cây có thể làm chậm dòng nước. Hãy nhìn các chấm nâu.",
+  "flow2": "Một số hạt lắng xuống sỏi. Một số trôi qua. Ta đã thử cả luống cùng lúc.",
+  "fieldData": "Quan sát sông · USGS 05538010",
+  "rockdale": "Sông Des Plaines tại Rockdale, Illinois · 2026-10-29, 23:45 CST · {{value}} FNU, số liệu tạm thời. Đơn vị đo độ đục khác thang 0–6 trong trò chơi. Cảm biến không thử bộ lọc của ta.",
   "title": "Thám hiểm Ánh Lau",
   "low": "Mẫu giáo–lớp 2",
   "upper": "Lớp 3–5",

@@ -19,12 +19,12 @@ import { track } from "@/lib/analytics";
 
 const actions = {
   learner: {
-    primary: { to: "/try", cta: "try" },
+    primary: { to: "/games/qubit-cove", cta: "try" },
     secondary: { to: "/signup", cta: "signup" },
   },
   classroom: {
     primary: { to: "/teacher/signup", cta: "teacher_signup" },
-    secondary: { to: "/try", cta: "try" },
+    secondary: { to: "/games/qubit-cove", cta: "try" },
   },
   organization: {
     primary: { to: "/teacher/signup", cta: "teacher_signup" },

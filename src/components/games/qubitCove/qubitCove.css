@@ -651,7 +651,7 @@
 }
 @media (max-width: 520px) {
   .qc-game {
-    margin-inline: -15px;
+    margin-inline: max(-15px, calc((100% - 100vw) / 2));
     border-radius: 20px;
   }
   .qc-header {
@@ -751,4 +751,12 @@
     transform: scale(1.42) rotate(-12deg);
     color: #fff4bd;
   }
+}
+
+.qc-compare {
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  background: #effaff;
+  color: #113250;
+  text-align: left;
 }

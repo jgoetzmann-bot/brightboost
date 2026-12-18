@@ -121,6 +121,8 @@ it("uses the actual sample fraction and a claim about a fresh preparation before
       ["One Peak", "Always 1", 3, 3],
     ] as const) {
       visit(name);
+      if (name === "Chance Harbor")
+        expect(screen.getByText(/Try 8 times/)).toBeVisible();
       expect(screen.queryByRole("button", { name: "Measure" })).toBeNull();
       click("Only 1");
       for (let i = 0; i < n; i++) {

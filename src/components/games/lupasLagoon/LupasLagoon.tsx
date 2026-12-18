@@ -20,7 +20,7 @@ import i18n from "@/i18n";
 import InstructionReadAloud from "@/components/activities/InstructionReadAloud";
 import { useReducedGameEffects } from "../shared/useReducedGameEffects";
 import type { GameResult } from "../shared/GameShell";
-import Bench, { PathStrip } from "./Bench";
+import Bench, { PathStrip, PeekLab, comparePeek } from "./Bench";
 import {
   CharmGlyph,
   Explorer,
@@ -444,7 +444,11 @@ function Lagoon({
             ? t("peekAsk")
             : granted
               ? placeDone
-                ? t("learned." + placeId)
+                ? placeId === "point" &&
+                  comparePeek(station.start, stop.now.path).withPeek ===
+                    comparePeek(station.start, stop.now.path).withoutPeek
+                  ? t("peekSame")
+                  : t("learned." + placeId)
                 : t("wonder.granted") + " " + wishLine(nextWish)
               : t("wonder." + idea, {
                   n:
@@ -1137,6 +1141,9 @@ function Lagoon({
               mood={mood}
               charms={charms}
             />
+            {placeId === "point" && stop.solved[0] && (
+              <PeekLab t={t} start={station.start} code={stop.solved[0]} />
+            )}
             {band === "k2" && stop.edits > 0 && (
               <p className="ll-help">{t("oneAtATime")}</p>
             )}

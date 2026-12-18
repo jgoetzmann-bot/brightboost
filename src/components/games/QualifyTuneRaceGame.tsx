@@ -1,3 +1,5 @@
+import { Experiment } from "./shared/Experiment";
+import { ghostLap, type SteeringInput } from "./qualifyTuneRaceEngine";
 /**
  * Qualify, Tune, Race — capstone K-2 STEM game.
  * Drive a qualifying lap, pick ONE upgrade (change one variable), race again, compare.
@@ -291,6 +293,7 @@ function RacePlayfield({
   const [scrollY, setScrollY] = useState(0);
   const [bumps, setBumps] = useState(0);
   const [wobble, setWobble] = useState(false);
+  const inputs = useRef<SteeringInput[]>([]);
   const [run1, setRun1] = useState<RunResult | null>(null);
   const [run2, setRun2] = useState<RunResult | null>(null);
   const [upgrade, setUpgrade] = useState<Upgrade | null>(null);
@@ -321,6 +324,7 @@ function RacePlayfield({
     (p: "qualify" | "race") => {
       // The qualifying lap is always driven un-upgraded; only the race run
       // carries the student's one change.
+      if (p === "qualify") inputs.current = [];
       engineRef.current = createRaceEngine(p === "race" ? upgrade : null, band);
       setPhase(p);
       setCarLane(START_LANE);
@@ -387,11 +391,14 @@ function RacePlayfield({
   const steer = useCallback((dir: -1 | 1) => {
     if (!isRacing.current) return;
     const engine = engineRef.current;
+    if (engine && engine.upgrade === null)
+      inputs.current.push({ step: engine.steps, dir });
     if (engine?.steer(dir)) setCarLane(engine.lane);
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!isRacing.current) return;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
         e.preventDefault();
         steer(-1);
@@ -760,6 +767,11 @@ function RacePlayfield({
         </h2>
 
         <div className="space-y-3">
+          {upgrade && (
+            <Experiment title={t("vault.ghost")}>
+              <Ghost inputs={inputs.current} upgrade={upgrade} band={band} />
+            </Experiment>
+          )}
           {metrics.map((m) => {
             const state = compareRowState(m.credit, m.v1, m.v2);
             const earned = state === "improved" || state === "held";
@@ -1070,5 +1082,74 @@ export default function QualifyTuneRaceGame({
         />
       )}
     </GameShell>
+  );
+}
+
+function Ghost({
+  inputs,
+  upgrade,
+  band,
+}: {
+  inputs: SteeringInput[];
+  upgrade: Upgrade;
+  band: RaceBand;
+}) {
+  const { t } = useTranslation();
+  const [laps] = useState(() => [
+    ghostLap(inputs, null, band),
+    ghostLap(inputs, upgrade, band),
+  ]);
+  const [tick, setTick] = useState(0);
+  return (
+    <>
+      <p>{t("vault.ghostWhy")}</p>
+      {laps.map(({ metrics: m, frames }, i) => {
+        const pt = frames[Math.min(tick, frames.length - 1)];
+        return (
+          <div key={i}>
+            <strong>{t(i ? "vault.upgrade" : "vault.original")}</strong>
+            <svg viewBox="0 0 300 42" aria-hidden="true">
+              <rect width="300" height="42" rx="6" fill="#173554" />
+              <path
+                d="M0 14H300 M0 28H300"
+                stroke="white"
+                strokeDasharray="6 5"
+              />
+              <rect
+                x={Math.min(
+                  281,
+                  4 + (277 * pt.scroll) / frames[frames.length - 1].scroll,
+                )}
+                y={2 + 14 * pt.lane}
+                width="15"
+                height="10"
+                rx="4"
+                fill={i ? "#70efd3" : "#ffcb52"}
+              />
+            </svg>
+            <p>
+              {m.time}s · {t("games.qualifyTuneRace.bumpsLabel")} {m.bumps} ·{" "}
+              {t("games.qualifyTuneRace.smoothLabel")} {m.smoothness}
+            </p>
+          </div>
+        );
+      })}
+      <label>
+        {t("vault.ghostTime")} ·{" "}
+        {Math.max(
+          ...laps.map(
+            ({ frames }) => frames[Math.min(tick, frames.length - 1)].time,
+          ),
+        ).toFixed(1)}{" "}
+        s
+        <input
+          type="range"
+          min={0}
+          max={Math.max(...laps.map((l) => l.frames.length)) - 1}
+          value={tick}
+          onChange={(e) => setTick(e.target.valueAsNumber)}
+        />
+      </label>
+    </>
   );
 }

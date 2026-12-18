@@ -1,3 +1,4 @@
+import { Experiment } from "./shared/Experiment";
 import {
   ANSWER_MS,
   RETRY_MS,
@@ -1055,6 +1056,9 @@ function QuantumQuestCore({
             </p>
           </div>
         </div>
+        <Experiment title={t("vault.strip")}>
+          <BitStrip />
+        </Experiment>
         <Button
           className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-transform px-8"
           onClick={handleNextSector}
@@ -1256,5 +1260,72 @@ export default function QuantumQuestGame({
         />
       )}
     </GameShell>
+  );
+}
+
+export function BitStrip() {
+  const { t } = useTranslation();
+  const [idx, setIdx] = useState(0);
+  const [count, setCount] = useState<number>();
+  const [choice, setChoice] = useState<string>();
+  const bits = ["000", "101", "111", "010"][idx];
+  const right = count === bits.split("1").length - 1;
+  return (
+    <>
+      <p>{t("vault.count")}</p>
+      <strong className="text-3xl text-center">
+        {bits.split("").join(" · ")}
+      </strong>
+      <div className="bb-options">
+        {[0, 1, 2, 3].map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={count === n}
+            disabled={right}
+            onClick={() => setCount(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      {right ? (
+        <>
+          <p>{t("vault.nextBit")}</p>
+          <div className="bb-options">
+            {["zero", "one", "mix"].map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={choice === key}
+                onClick={() => setChoice(key)}
+              >
+                {t("qubitCove.choices." + key)}
+              </button>
+            ))}
+          </div>
+          {choice && (
+            <p role="status">
+              {choice === "mix" ? "✓ " : "↻ "}
+              {t("vault.both")}
+            </p>
+          )}
+          {choice === "mix" && (
+            <button
+              type="button"
+              onClick={() => {
+                setIdx((idx + 1) % 4);
+                setCount(undefined);
+                setChoice(undefined);
+              }}
+            >
+              {t("vault.again")}
+            </button>
+          )}
+        </>
+      ) : (
+        count !== undefined && <p role="status">{t("vault.tryCount")}</p>
+      )}
+    </>
   );
 }

@@ -1106,6 +1106,25 @@ export function TankTrekCore({
             running={running}
             canRun={commands.length > 0}
           />
+          {config.gradeBand === "g3_5" && (
+            <div className="text-center">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={
+                  running ||
+                  commands.length + 3 > (level.maxCommands ?? Infinity)
+                }
+                onClick={() =>
+                  setCommands((prev) => repeatForward(prev, level.maxCommands))
+                }
+              >
+                {t("vault.repeat")} ↻
+              </Button>
+              <p>{t("vault.repeatWhy")}</p>
+            </div>
+          )}
           <div className="flex justify-center gap-2">
             <Button
               variant="ghost"
@@ -1181,13 +1200,16 @@ export default function TankTrekGame({
     band === "g3_5"
       ? {
           ...BUILTIN_LEVELS,
+          gradeBand: band,
           chapters: [
             ...BUILTIN_LEVELS.chapters,
             ...(TANK_TREK_G35_LEVELS.chapters as any),
           ],
         }
       : BUILTIN_LEVELS;
-  const gameConfig = config?.chapters?.length ? config : defaultLevels;
+  const gameConfig: TankTrekConfig = config?.chapters?.length
+    ? config
+    : defaultLevels;
 
   return (
     <TankTrekBriefing
@@ -1198,4 +1220,8 @@ export default function TankTrekGame({
       {(onFinish) => <TankTrekCore config={gameConfig} onFinish={onFinish} />}
     </TankTrekBriefing>
   );
+}
+
+export function repeatForward(prev: Command[], cap = Infinity): Command[] {
+  return prev.length + 3 > cap ? prev : [...prev, "FWD", "FWD", "FWD"];
 }

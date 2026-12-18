@@ -6,6 +6,9 @@ import {
   type PublicPage,
 } from "./pages";
 
+import { featuredGames } from "./featuredGames";
+import { gameList, publicGame } from "./gameCatalog";
+
 const organization = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -77,6 +80,24 @@ export function publicHead(
       attrs: { id: "bb-home-schema", type: "application/ld+json" },
       text: JSON.stringify(organization),
     });
+  const game = featuredGames.find((entry) => entry.path === page.path);
+  if (page.path === "/" || game) {
+    tags.push({
+      tag: "link",
+      attrs: {
+        rel: "describedby",
+        type: "application/json",
+        href: PUBLIC_SITE_ORIGIN + "/games.json",
+      },
+    });
+    tags.push({
+      tag: "script",
+      attrs: { id: "bb-game-schema", type: "application/ld+json" },
+      text: JSON.stringify(
+        game ? publicGame(game, language, t) : gameList(language, t),
+      ),
+    });
+  }
   return tags;
 }
 

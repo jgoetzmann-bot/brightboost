@@ -43,7 +43,7 @@ describe("PlanDetail", () => {
   it("routes the Learner primary CTA to /try and fires plan_cta_clicked", () => {
     renderAt("/plans/learner");
     const primary = screen.getByText(/Play a game now/).closest("a")!;
-    expect(primary).toHaveAttribute("href", "/try");
+    expect(primary).toHaveAttribute("href", "/games/qubit-cove");
     fireEvent.click(primary);
     expect(track).toHaveBeenCalledWith({
       kind: "plan_cta_clicked",

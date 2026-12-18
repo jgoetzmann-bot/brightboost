@@ -1,3 +1,5 @@
+import { Experiment } from "./shared/Experiment";
+import { changedBend, replayPath } from "./trackTrial";
 /**
  * Boost Track Builder — Set 3 · game 1 ("mastery through making").
  *
@@ -566,7 +568,7 @@ function TrackMakerCore({
   const finishRide = useCallback(() => {
     const state = rideRef.current;
     const path = ridePath ?? [];
-    if (upper && path.length) {
+    if (!rideOnly && path.length) {
       const trial = recordTrackTrial(path, state.spinOuts);
       if (!baseline) setBaseline(trial);
       else {
@@ -640,7 +642,6 @@ function TrackMakerCore({
     ridesCompleted,
     rideOnly,
     targetsMet,
-    upper,
     baseline,
     guess,
   ]);
@@ -1026,6 +1027,11 @@ function TrackMakerCore({
         </div>
       </div>
 
+      {baseline && comparison && (
+        <Experiment title={t("vault.trackLab")}>
+          <CourseOverlay first={baseline} next={comparison.trial} />
+        </Experiment>
+      )}
       {/* Soft target — a suggestion, never a requirement */}
       {upper && (
         <section
@@ -1537,5 +1543,98 @@ export default function TrackMakerGame({
         />
       )}
     </GameShell>
+  );
+}
+
+function CourseOverlay({
+  first,
+  next,
+}: {
+  first: TrackTrial;
+  next: TrackTrial;
+}) {
+  const { t } = useTranslation();
+  const [layer, setLayer] = useState(2);
+  const a = replayPath(first),
+    b = replayPath(next);
+  if (!a || !b)
+    return (
+      <>
+        <p>{t("upperGames.track.first", first)}</p>
+        <p>{t("upperGames.track.next", next)}</p>
+      </>
+    );
+  const mark = changedBend(a, b);
+  const points = (path: TrackPiece[]) =>
+    path.map((p) => (p.x + 1) * 20 + "," + (p.y + 1) * 20).join(" ");
+  const w = Math.max(...a.concat(b).map((p) => p.x)) + 2,
+    h = Math.max(...a.concat(b).map((p) => p.y)) + 2;
+  return (
+    <>
+      <div className="bb-options">
+        {["oldRoute", "newRoute", "overlay"].map((k, i) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setLayer(i)}
+            aria-pressed={layer === i}
+          >
+            {t("vault." + k)}
+          </button>
+        ))}
+      </div>
+      <svg
+        className="mx-auto max-h-60 w-full"
+        viewBox={"0 0 " + w * 20 + " " + h * 20}
+        aria-hidden="true"
+      >
+        {Array.from({ length: h - 1 }, (_, y) =>
+          Array.from({ length: w - 1 }, (_, x) => (
+            <circle
+              key={x + "-" + y}
+              cx={(x + 1) * 20}
+              cy={(y + 1) * 20}
+              r={2}
+              fill="#b1c9de"
+            />
+          )),
+        )}
+        {layer !== 0 && (
+          <polyline
+            points={points(b)}
+            stroke="#0b7961"
+            strokeWidth="9"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        )}
+        {layer !== 1 && (
+          <polyline
+            points={points(a)}
+            stroke={layer === 2 ? "#e29713" : "#7851bf"}
+            strokeWidth="4"
+            strokeDasharray="6 4"
+            fill="none"
+          />
+        )}
+        {mark && (
+          <circle
+            cx={(mark.x + 1) * 20}
+            cy={(mark.y + 1) * 20}
+            r={10}
+            stroke="#c43543"
+            strokeWidth="3"
+            fill="none"
+          />
+        )}
+      </svg>
+      <p>
+        {mark
+          ? t("vault.bend", { x: mark.x + 1, y: mark.y + 1 })
+          : t("vault.sameBends")}
+      </p>
+      <p>{t("upperGames.track.first", first)}</p>
+      <p>{t("upperGames.track.next", next)}</p>
+    </>
   );
 }

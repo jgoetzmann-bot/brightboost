@@ -1,3 +1,4 @@
+import { Experiment } from "./shared/Experiment";
 /**
  * Maze Maps & Smart Paths — Set 2 Game 1 (AI strand).
  *
@@ -444,6 +445,7 @@ function MazeControls({
   onMove: (dir: Dir) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   const btn =
     "w-14 h-14 rounded-xl bg-white border-2 border-cyan-200 text-2xl font-bold shadow active:scale-90 disabled:opacity-40 transition-transform flex items-center justify-center";
   return (
@@ -452,7 +454,7 @@ function MazeControls({
         className={btn}
         onClick={() => onMove("up")}
         disabled={disabled}
-        aria-label="Move up"
+        aria-label={t("games.mazeMaps.actionUp", { defaultValue: "Move up" })}
       >
         ↑
       </button>
@@ -461,7 +463,9 @@ function MazeControls({
           className={btn}
           onClick={() => onMove("left")}
           disabled={disabled}
-          aria-label="Move left"
+          aria-label={t("games.mazeMaps.actionLeft", {
+            defaultValue: "Move left",
+          })}
         >
           ←
         </button>
@@ -469,7 +473,7 @@ function MazeControls({
           className={`${btn} text-base`}
           onClick={() => onMove("wait")}
           disabled={disabled}
-          aria-label="Wait"
+          aria-label={t("games.mazeMaps.actionWait", { defaultValue: "Wait" })}
         >
           ⏸️
         </button>
@@ -477,7 +481,9 @@ function MazeControls({
           className={btn}
           onClick={() => onMove("right")}
           disabled={disabled}
-          aria-label="Move right"
+          aria-label={t("games.mazeMaps.actionRight", {
+            defaultValue: "Move right",
+          })}
         >
           →
         </button>
@@ -486,7 +492,9 @@ function MazeControls({
         className={btn}
         onClick={() => onMove("down")}
         disabled={disabled}
-        aria-label="Move down"
+        aria-label={t("games.mazeMaps.actionDown", {
+          defaultValue: "Move down",
+        })}
       >
         ↓
       </button>
@@ -576,6 +584,12 @@ function MazeMapsCore({
     if (levelComplete || animating) return;
 
     const onKey = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest("summary, button, input") &&
+        e.key === " "
+      )
+        return;
       const dirMap: Record<string, Dir> = {
         ArrowUp: "up",
         ArrowDown: "down",
@@ -1053,6 +1067,20 @@ function MazeMapsCore({
         </div>
       )}
 
+      {!levelComplete && !animating && (
+        <Experiment
+          key={moves}
+          title={t("vault.routes")}
+          onOpen={() => setHintsUsed((h) => h + 1)}
+        >
+          <RouteHint
+            map={map}
+            pos={playerPos}
+            collected={collectedOrbs}
+            sweepers={sweeperIndices}
+          />
+        </Experiment>
+      )}
       {/* Controls hint */}
       <p className="text-center text-xs text-slate-400">
         {t("games.mazeMaps.controlsHint", {
@@ -1091,6 +1119,7 @@ export default function MazeMapsGame({
     story: pickLocale(
       {
         en: "Help Byte Bot collect the Idea Orbs! Watch the Sweepers and choose a smart path through the maze.",
+        es: t("games.mazeMaps.introDesc"),
       },
       "Help Byte Bot collect the Idea Orbs! Watch the Sweepers and choose a smart path through the maze.",
     ),
@@ -1112,6 +1141,7 @@ export default function MazeMapsGame({
         pickLocale(
           {
             en: "Use Tab to move to action buttons and Enter or Space to choose.",
+            es: "Usa Tab para ir a los botones y pulsa Intro o Espacio para elegir.",
           },
           "Use Tab to move to action buttons and Enter or Space to choose.",
         ),
@@ -1122,6 +1152,10 @@ export default function MazeMapsGame({
             "Choose a move or wait action.",
             "Watch the pattern before moving.",
           ],
+          es: [
+            "Elige una dirección o espera.",
+            "Observa el patrón antes de moverte.",
+          ],
         },
         ["Choose a move or wait action.", "Watch the pattern before moving."],
       ),
@@ -1131,7 +1165,7 @@ export default function MazeMapsGame({
   return (
     <GameShell
       gameKey="maze_maps"
-      title="Maze Maps & Smart Paths"
+      title={briefing.title}
       briefing={briefing}
       onComplete={onComplete ?? (() => {})}
     >
@@ -1139,5 +1173,85 @@ export default function MazeMapsGame({
         <MazeMapsCore maps={maps} onFinish={onFinish} />
       )}
     </GameShell>
+  );
+}
+
+type Point = [number, number];
+/** Search the board *after* each sweeper moves. A wait consumes one turn too. */
+export function safeRoutes(
+  map: MazeMapConfig,
+  origin: Point,
+  collected: Set<string>,
+  indices: Record<string, number>,
+) {
+  const goals = map.orbs.filter(([r, c]) => !collected.has(r + "-" + c));
+  if (!goals.length) goals.push(map.goal);
+  const phases = (turn: number) =>
+    map.sweepers.map(
+      (s) => ((indices[s.id] ?? s.startIndex) + turn) % (s.loop.length - 1),
+    );
+  const hit = (pt: Point, turn: number) =>
+    phases(turn).some((idx, i) => {
+      const [r, c] = map.sweepers[i].loop[idx];
+      return r === pt[0] && c === pt[1];
+    });
+  function find(targets: Point[], delay: number) {
+    const queue: { pos: Point; turn: number; first?: Dir }[] = [
+      { pos: origin, turn: delay },
+    ];
+    const visited = new Set<string>();
+    for (let head = 0; head < queue.length; head++) {
+      const {
+        pos: [r, c],
+        turn,
+        first,
+      } = queue[head];
+      if (cellAt(r, c, targets))
+        return { first: first ?? "wait", turn, target: [r, c] as Point };
+      const key = [r, c, ...phases(turn)].join(",");
+      if (visited.has(key)) continue;
+      visited.add(key);
+      for (const dir of ["up", "right", "down", "left", "wait"] as const) {
+        const pos = applyDir(r, c, dir);
+        if (!isWall(...pos, map) && !hit(pos, turn + 1))
+          queue.push({ pos, turn: turn + 1, first: first ?? dir });
+      }
+    }
+  }
+  const best = find(goals, 0);
+  if (!best) return null;
+  const unsafe = hit(origin, 1);
+  return {
+    ...best,
+    unsafe,
+    after: unsafe ? undefined : find([best.target], 1)?.turn,
+  };
+}
+function RouteHint({
+  map,
+  pos,
+  collected,
+  sweepers,
+}: {
+  map: MazeMapConfig;
+  pos: Point;
+  collected: Set<string>;
+  sweepers: Record<string, number>;
+}) {
+  const { t } = useTranslation();
+  const route = safeRoutes(map, pos, collected, sweepers);
+  return !route ? (
+    <p>{t("vault.noRoute")}</p>
+  ) : (
+    <>
+      <strong>{t("vault.step", { dir: t(`vault.${route.first}`) })}</strong>
+      <p>
+        {route.unsafe
+          ? t("vault.waitHit")
+          : route.after === undefined
+            ? t("vault.noRoute")
+            : t("vault.routeSize", { now: route.turn, later: route.after })}
+      </p>
+    </>
   );
 }

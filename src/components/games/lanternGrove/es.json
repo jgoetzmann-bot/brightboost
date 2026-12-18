@@ -1,4 +1,10 @@
 {
+  "tally": "Pruebas · {{distinct}} pares distintos, {{repeated}} repetidos",
+  "plain": "Liso",
+  "plainAsk": "Todavía no hay tarjetas con pelaje liso. Pip pide ayuda. Prueba la corona.",
+  "repeatPair": "Práctica · Ya vimos este par.",
+  "newPair": "Par nuevo · Nunca vimos estas pistas juntas.",
+  "twoClues": "Corona → {{crown}} · Pelaje → {{coat}}",
   "title": "Bosque de luces",
   "lane": "IA / AA  ·  Aventura 2",
   "stages": ["Prado de musgo", "Cascada ámbar", "Bosque lunar"],

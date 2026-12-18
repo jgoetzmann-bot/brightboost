@@ -1,3 +1,5 @@
+import { inspectCollision } from "./transport/review";
+import "../shared/experiment.css";
 import React, {
   useEffect,
   useLayoutEffect,
@@ -238,11 +240,26 @@ export function GreatWorkBuilder({
           : { ...old, at: cursor };
     return { part: ghost as Part, legal: !!next };
   }, [program, tool, cursor, locked, level, config, allowList]);
+  const history = useMemo(
+    () => inspectCollision(snapshot.state),
+    [snapshot.state],
+  );
+  const [replay, setReplay] = useState<{
+    history: typeof history;
+    frame: number;
+  } | null>(null);
+  const frame =
+    history && replay?.history === history
+      ? replay.frame
+      : (snapshot.state?.tick ?? 0);
+  const display = history?.frames[frame] ?? snapshot.state;
   const scene = useMemo(
     () => ({
       program,
       fixedParts: level.fixedParts,
-      state: snapshot.state,
+      state: display,
+      marked: history?.parts,
+      markedAtoms: history?.atoms,
       bounds: level.bounds!,
       walls: level.walls,
       cursor,
@@ -250,7 +267,7 @@ export function GreatWorkBuilder({
       area,
       preview,
     }),
-    [program, level, snapshot.state, cursor, selected, area, preview],
+    [program, level, display, history, cursor, selected, area, preview],
   );
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -460,6 +477,43 @@ export function GreatWorkBuilder({
                 if (!dragging.current) activate(at);
               }}
             />
+            {history && (
+              <section className="bb-lab">
+                <div className="bb-lab-body">
+                  <strong>{t("vault.stop")}</strong>
+                  <label>
+                    {t("vault.tick", {
+                      n: frame,
+                      total: history.frames.length - 1,
+                    })}
+                    <input
+                      type="range"
+                      min={0}
+                      max={history.frames.length - 1}
+                      value={frame}
+                      onChange={(e) =>
+                        setReplay({ history, frame: e.target.valueAsNumber })
+                      }
+                    />
+                  </label>
+                  <p>
+                    {t("vault.movingParts", {
+                      list: [
+                        ...[...program.parts, ...level.fixedParts]
+                          .filter((p) => history.parts.has(p.id))
+                          .map((p) => partName(p) + " " + p.id),
+                        ...[...history.atoms].map((id) =>
+                          t("vault.atom", { id }),
+                        ),
+                      ].join(" · "),
+                    })}
+                  </p>
+                  {history.parts.size < 2 && <p>{t("vault.wall")}</p>}
+                  <p>{t("vault.parts")}</p>
+                  <small>{t("vault.rules")}</small>
+                </div>
+              </section>
+            )}
             {activePart && (
               <section className="gw-inspector" aria-label={k("edit.selected")}>
                 <div>
@@ -542,7 +596,13 @@ export function GreatWorkBuilder({
           config={config}
           allowList={allowList}
           disabled={locked}
-          pointers={snapshot.lastPointers}
+          pointers={
+            history
+              ? frame === 0
+                ? new Map()
+                : history.frames[frame - 1].tapePointers
+              : snapshot.lastPointers
+          }
           onEdit={applyTape}
         />
       )}

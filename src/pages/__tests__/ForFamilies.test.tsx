@@ -74,7 +74,7 @@ describe("ForFamilies (public /for-families route)", () => {
       ["Child sign-in", "/student-login"],
       ["Create a home group", "/teacher/signup?intent=home"],
       ["The family guide", "/parents"],
-      ["Try a game — no signup", "/try"],
+      ["Try a game — no signup", "/games/qubit-cove"],
     ]);
   });
 

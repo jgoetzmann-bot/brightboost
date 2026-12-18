@@ -79,7 +79,7 @@ describe("ForTeachers (public /for-teachers route)", () => {
 
     expect(actions).toEqual([
       ["Create a teacher account", "/teacher/signup"],
-      ["Try the demo", "/try"],
+      ["Try the demo", "/games/qubit-cove"],
       ["Sign in as a teacher", "/teacher-login"],
     ]);
   });

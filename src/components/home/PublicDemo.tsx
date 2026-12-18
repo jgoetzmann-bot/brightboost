@@ -1,6 +1,6 @@
 /** Featured homepage games load one at a time after the first paint.
  * Anonymous plays use the public game's analytics identity and never submit
- * student progress. The parent page only needs the band and a readiness signal.
+ * student progress. The parent remounts this session when the game or grade changes.
  */
 import {
   lazy,
@@ -13,22 +13,21 @@ import {
 } from "react";
 import Link from "@/public/PublicLink";
 import { useTranslation } from "react-i18next";
-import { RadioTower, Star } from "lucide-react";
+import { ArrowRight, RadioTower, Trees } from "lucide-react";
 import type { GameResult } from "@/components/games/shared/GameShell";
 import {
-  G35_DEMO_CONFIG,
-  DEMO_GAME_ID,
-  writeDemoBest,
-} from "@/components/games/tankTrekDemo";
+  demoHref,
+  featuredGames,
+  type DemoBand,
+  type FeaturedGame,
+} from "@/public/featuredGames";
 import { track } from "@/lib/analytics";
 import { PUBLIC_ACTION_PRIMARY, PUBLIC_ACTION_QUIET } from "./publicEntry";
 import DemoErrorBoundary from "./DemoErrorBoundary";
 import {
-  homeDemoHref,
   isCoveControlClick,
   isCoveControlPress,
   isDemoPlayKey,
-  QUBIT_COVE_DEMO_ID,
 } from "./featuredDemo";
 
 type GameModule = typeof import("@/components/games/qubitCove/QubitCoveGame");
@@ -39,11 +38,14 @@ export type LoadGame = () => Promise<GameModule>;
 
 const loadQubitCove: LoadGame = () =>
   import("@/components/games/qubitCove/QubitCoveGame");
-const loadTankTrek = () => import("@/components/games/PublicTankTrek");
+const loadGrove = () => import("@/components/games/lanternGrove/LanternGrove");
 
 export interface PublicDemoProps {
   loadGame?: LoadGame;
-  onBandChange?: (band: "k2" | "g3_5") => void;
+  game?: FeaturedGame;
+  band?: DemoBand;
+  standalone?: boolean;
+  onAdvance?: () => void;
   /** Extra class names for the outer panel (the homepage places it in a grid). */
   className?: string;
   /** The homepage re-settles a fragment landing once the first game is visible. */
@@ -69,11 +71,13 @@ export default function PublicDemo({
   loadGame,
   className,
   onReady,
-  onBandChange,
+  game = featuredGames[0],
+  band = "k2",
+  standalone = false,
+  onAdvance,
 }: PublicDemoProps) {
   const { t, i18n } = useTranslation();
   const [armed, setArmed] = useState(false);
-  const [demoBand, setDemoBand] = useState<"k2" | "g3_5">("k2");
   /** Bumped by "Try again": it rebuilds the lazy component, so the retry is a
    *  real second import rather than React replaying the cached rejection. */
   const [attempt, setAttempt] = useState(0);
@@ -83,11 +87,11 @@ export default function PublicDemo({
   const startedFired = useRef(false);
   const startMsRef = useRef(Date.now());
 
-  const isCove = demoBand === "k2";
-  const gameId = isCove ? QUBIT_COVE_DEMO_ID : DEMO_GAME_ID;
+  const isCove = game.id === "cove";
+  const gameId = band === "k2" ? game.demoId : game.demoId + "_g3_5";
   // Construct fresh lazy components on retry so React can retry a failed import.
-  const [Cove, TankTrek] = useMemo(
-    () => [lazy(loadGame ?? loadQubitCove), lazy(loadTankTrek)] as const,
+  const [Cove, Grove] = useMemo(
+    () => [lazy(loadGame ?? loadQubitCove), lazy(loadGrove)] as const,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [loadGame, attempt],
   );
@@ -118,10 +122,9 @@ export default function PublicDemo({
           Math.round((Date.now() - startMsRef.current) / 1000),
         ),
       });
-      if (!isCove) writeDemoBest(result.starsEarned ?? 0);
       setFinished(result);
     },
-    [gameId, isCove],
+    [gameId],
   );
 
   const recordReplay = useCallback(() => {
@@ -136,16 +139,18 @@ export default function PublicDemo({
   }
 
   const handleRetry = useCallback(() => setAttempt((n) => n + 1), []);
-  const switchDemoBand = (next: "k2" | "g3_5") => {
-    if (next === demoBand) return;
-    setDemoBand(next);
-    setReady(false);
-    onBandChange?.(next);
-    setFinished(null);
-    startedFired.current = false;
-    setPlayKey((n) => n + 1);
-  };
-  const fullScreenHref = homeDemoHref(demoBand);
+  const fullScreenHref = demoHref(game, band);
+
+  // A standalone Cove also accepts keyboard movement before the canvas is focused.
+  useEffect(() => {
+    if (!standalone || !isCove || !armed || finished) return;
+    const start = (event: KeyboardEvent) => {
+      if (event.target === document.body && isDemoPlayKey(event))
+        handleFirstInteraction();
+    };
+    window.addEventListener("keydown", start);
+    return () => window.removeEventListener("keydown", start);
+  }, [standalone, isCove, armed, finished, handleFirstInteraction]);
 
   /** Once per mount: a replay remounts the game, not the panel. */
   const readyFired = useRef(false);
@@ -178,7 +183,6 @@ export default function PublicDemo({
     ? i18n.resolvedLanguage || i18n.language
     : undefined;
   const stars = finished?.starsEarned ?? 0;
-  const ResultIcon = isCove ? RadioTower : Star;
 
   const loading = (
     <p className="bb-demo-status" role="status">
@@ -202,9 +206,11 @@ export default function PublicDemo({
         >
           {t("home.demo.retry")}
         </button>
-        <Link to={fullScreenHref} className={PUBLIC_ACTION_QUIET}>
-          {t("home.demo.openFull")}
-        </Link>
+        {!standalone && (
+          <Link to={fullScreenHref} className={PUBLIC_ACTION_QUIET}>
+            {t("home.demo.openFull")}
+          </Link>
+        )}
       </p>
     </div>
   );
@@ -215,38 +221,23 @@ export default function PublicDemo({
       data-testid="public-demo"
       data-ready={ready ? "true" : "false"}
     >
-      <div
-        className="bb-demo-bands"
-        role="group"
-        aria-label={t("home.demo.bandLabel")}
-      >
-        {(["k2", "g3_5"] as const).map((band) => (
-          <button
-            key={band}
-            type="button"
-            aria-pressed={demoBand === band}
-            onClick={() => switchDemoBand(band)}
-            className={
-              "bb-demo-band" + (demoBand === band ? " is-selected" : "")
-            }
-          >
-            {t(band === "k2" ? "home.demo.bandK2" : "home.demo.bandG35")}
-          </button>
-        ))}
-      </div>
       {finished ? (
         <div className="bb-demo-complete">
           <p className="flex justify-center gap-1" aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <ResultIcon
-                key={i}
-                className={
-                  i < stars
-                    ? "h-9 w-9 fill-yellow-400 text-yellow-400"
-                    : "h-9 w-9 fill-slate-100 text-slate-300"
-                }
-              />
-            ))}
+            {!isCove ? (
+              <Trees className="h-12 w-12 text-emerald-700" />
+            ) : (
+              [0, 1, 2].map((i) => (
+                <RadioTower
+                  key={i}
+                  className={
+                    i < stars
+                      ? "h-9 w-9 fill-yellow-400 text-yellow-400"
+                      : "h-9 w-9 fill-slate-100 text-slate-300"
+                  }
+                />
+              ))
+            )}
           </p>
           <h3
             ref={completeHeadingRef}
@@ -254,22 +245,27 @@ export default function PublicDemo({
             tabIndex={-1}
             className="mt-3 text-2xl font-extrabold"
           >
-            {t(isCove ? "qubitCove.won" : "home.demo.completeTitle")}
+            {t(isCove ? "qubitCove.won" : "arcade.grove.won")}
           </h3>
           <p
             lang={resultLanguage}
             className="mt-1 text-[color:var(--bb-color-text-muted)]"
           >
-            {isCove ? (
-              t("qubitCove.lights", { count: finished.roundsCompleted })
-            ) : (
-              <>
-                {t("home.demo.starsLabel")}{" "}
-                <strong data-testid="demo-stars">{stars}</strong> / 3
-              </>
-            )}
+            {isCove
+              ? t("qubitCove.lights", { count: finished.roundsCompleted })
+              : t("arcade.grove.result")}
           </p>
-          <p className="mt-5">
+          <p className="mt-5 flex flex-wrap justify-center gap-3">
+            {band === "k2" && onAdvance && (
+              <button
+                type="button"
+                className={PUBLIC_ACTION_PRIMARY}
+                onClick={onAdvance}
+              >
+                {t("arcade.next")}{" "}
+                <ArrowRight className="ml-2" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               className={PUBLIC_ACTION_PRIMARY}
@@ -297,40 +293,52 @@ export default function PublicDemo({
               {t("home.demo.familyLink")}
             </Link>
           </p>
-          <p className="mt-2">
-            <Link to={fullScreenHref} className={PUBLIC_ACTION_QUIET}>
-              {t("home.demo.openFull")}
-            </Link>
-          </p>
+          {!standalone && (
+            <p className="mt-2">
+              <Link to={fullScreenHref} className={PUBLIC_ACTION_QUIET}>
+                {t("home.demo.openFull")}
+              </Link>
+            </p>
+          )}
         </div>
       ) : (
-        <DemoErrorBoundary key={`${demoBand}-${attempt}`} fallback={failure}>
+        <DemoErrorBoundary key={attempt} fallback={failure}>
           <Suspense fallback={loading}>
             {armed ? (
               <div
                 key={playKey}
                 onClickCapture={(event) => {
-                  if (!isCove || isCoveControlClick(event))
-                    handleFirstInteraction();
+                  if (isCoveControlClick(event)) handleFirstInteraction();
                 }}
                 onPointerDownCapture={(event) => {
                   if (isCove && isCoveControlPress(event))
                     handleFirstInteraction();
                 }}
                 onKeyDownCapture={(event) => {
-                  if (isCove && isDemoPlayKey(event)) handleFirstInteraction();
+                  if (
+                    isCove
+                      ? isDemoPlayKey(event)
+                      : (event.key === "Enter" || event.key === " ") &&
+                        event.target instanceof Element &&
+                        event.target.matches(".lg-trail")
+                  )
+                    handleFirstInteraction();
                 }}
               >
                 {isCove ? (
                   <Cove
-                    storageScope="homepage-demo"
-                    embedded
+                    storageScope={standalone ? "public-demo" : "homepage-demo"}
+                    embedded={!standalone}
+                    band={band}
                     onReplay={recordReplay}
                     onComplete={handleComplete}
                   />
                 ) : (
-                  <TankTrek
-                    config={G35_DEMO_CONFIG}
+                  <Grove
+                    scope="public-demo"
+                    practice
+                    upper={band === "g3_5"}
+                    onReplay={recordReplay}
                     onComplete={handleComplete}
                   />
                 )}

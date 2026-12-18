@@ -41,6 +41,8 @@ export interface BoardScene {
   program: MachineSpec;
   fixedParts: readonly Part[];
   state: SimState | null;
+  marked?: ReadonlySet<number>;
+  markedAtoms?: ReadonlySet<number>;
   bounds: BoardBounds;
   walls?: readonly Axial[];
   camera: Camera;
@@ -296,6 +298,21 @@ export function drawBoard(ctx: BoardContext, scene: BoardScene): void {
   ctx.lineWidth = 2;
   pathHex(ctx, scene.cursor, c, 0.94);
   ctx.stroke();
+  if (scene.marked && scene.state) {
+    ctx.strokeStyle = "#c03818";
+    ctx.lineWidth = 3;
+    for (const part of parts) {
+      if (!scene.marked.has(part.id)) continue;
+      const at = partAnchor(part);
+      pathHex(ctx, at, c, 0.82);
+      ctx.stroke();
+    }
+    for (const atom of scene.state.atoms.values())
+      if (scene.markedAtoms?.has(atom.id)) {
+        pathHex(ctx, atom.at, c, 0.65);
+        ctx.stroke();
+      }
+  }
   if (scene.state?.error?.kind === "collision") {
     ctx.strokeStyle = "#ba573e";
     ctx.lineWidth = 4;

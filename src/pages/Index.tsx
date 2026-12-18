@@ -1,14 +1,12 @@
-/**
- * `/` — the Bright Boost homepage.
- *
- * Three groups, in this order: the hero, which contains the real game; the
- * role panel, where an adult picks their own path; and access, which says who
- * today's activities are for and links the free plans. Nothing else earns a
- * band.
- *
- * The hero opens the signed-out Qubit Cove game, with Tank Trek available
- * for grades 3–5. Both can be played in the hero or on their own demo page.
- */
+/** Public games, a guide to both grade bands, and separate classroom and family paths. */
+import {
+  ArrowDown,
+  Atom,
+  Check,
+  Gamepad2,
+  Sparkles,
+  Trees,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Link from "@/public/PublicLink";
@@ -16,16 +14,20 @@ import { useTranslation } from "react-i18next";
 import { publicPath } from "@/public/pages";
 import PublicHeader from "@/components/home/PublicHeader";
 import PublicFooter from "@/components/home/PublicFooter";
-import PublicDemo from "@/components/home/PublicDemo";
-import { homeDemoHref } from "@/components/home/featuredDemo";
+import { DemoStage, GameLevels } from "@/components/home/DemoStage";
+import {
+  featuredGames,
+  type FeaturedGame,
+  type DemoBand,
+} from "@/public/featuredGames";
 import RolePanel from "@/components/home/RolePanel";
 import {
   PUBLIC_ACTION_QUIET,
-  PUBLIC_SKY_BAND,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
 import "@/styles/public-entry.css";
+import "@/styles/arcade.css";
 
 /**
  * The legacy one-shot handoff the deleted `HomeSectionRedirect` used to write.
@@ -43,7 +45,7 @@ const LEGACY_FEEDBACK = "feedback";
  * React renders — so on a direct load of `/#plans` or `/#for-adults` the
  * browser finds nothing and the page opens at the top. Both are handled here.
  */
-const SCROLL_TARGETS = ["plans", "for-adults"] as const;
+const SCROLL_TARGETS = ["plans", "for-adults", "games"] as const;
 
 const PLANS = [
   { slug: "learner", key: "home.adults.planLearner" },
@@ -52,7 +54,8 @@ const PLANS = [
 ] as const;
 
 const Index = () => {
-  const [demoBand, setDemoBand] = useState<"k2" | "g3_5">("k2");
+  const [demoBand, setDemoBand] = useState<DemoBand>("k2");
+  const [game, setGame] = useState<FeaturedGame>(featuredGames[0]);
   const { t } = useTranslation();
   const lang = useRenderedLanguage();
   const navigate = useNavigate();
@@ -188,120 +191,125 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="bb-public flex min-h-screen flex-col bg-white text-[color:var(--bb-color-text)]">
-      <PublicHeader renderedLanguage={lang} />
-
+    <div
+      className="bb-public bb-arcade flex min-h-screen flex-col bg-white"
+      data-world={game.id}
+    >
+      <PublicHeader renderedLanguage={lang} homeLinks />
       <main className="flex-1">
-        {/* ── Hero · the intro and the game ──────────────────────────────
-            Two columns from `lg` (1024px) only. At 768px the previous
-            `md:grid-cols-2` squeezed the game into a ~250px column with
-            miniature controls, so below 1024px the intro stacks above a
-            full-width panel instead. There is ONE panel either way — the
-            column span moves it; nothing renders it twice. */}
-        <section
-          id="hero"
-          aria-labelledby="hero-heading"
-          style={PUBLIC_SKY_BAND}
-        >
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-8 sm:px-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-10">
-            {/* Three grid children, in the order a phone reads them: what the
-                page is, then the game, then the two things an adult wants
-                after seeing it. From `lg` the panel spans both rows on the
-                right and the two intro blocks stack on the left, so the
-                desktop column is unchanged while the stacked layout no longer
-                pushes Start Mission a screen and a half down.
-
-                `min-w-0` on every child: a grid item is floored at its
-                min-content width unless it is told otherwise, so one
-                unbreakable label could make the column — and the page — wider
-                than the screen. It reflows instead. */}
-            <div className="flex min-w-0 flex-col [container-type:inline-size] lg:col-span-5 lg:row-start-1">
-              {/* A rounded box, not a pill: at 320px the label needs two
-                  lines, and a pill with a wrapped label reads as a mistake. */}
-              <p className="bb-eyebrow">{t("home.eyebrow")}</p>
-
-              {/* The tagline is a DISPLAY LINE, not the heading. Three
-                  abstract verbs tell a first-time visitor, a screen reader and
-                  a crawler nothing about what this is or who it serves, so the
-                  heading carries the meaning and is sized above it. */}
-              <p className="mt-4 text-[clamp(1.25rem,1.2vw+0.8rem,1.625rem)] font-extrabold leading-tight tracking-[-0.01em] text-[color:var(--bb-coral-deep)]">
-                {t("home.displayLine")}
+        <section id="hero" aria-labelledby="hero-heading">
+          <div className="bb-playground">
+            <div className="bb-intro" lang={lang}>
+              <p className="bb-kicker">
+                <Gamepad2 size={23} aria-hidden="true" />
+                {t("arcade.badge")}
               </p>
-              <h1
-                id="hero-heading"
-                // Desktop type follows this grid column, not the viewport.
-                // Spanish needs more room per line. The 1.65rem floor stays
-                // above the display line's 1.625rem ceiling; mobile can wrap.
-                className={
-                  "mt-1 text-[clamp(1.65rem,4vw,3.4rem)] font-extrabold leading-[1.07] tracking-[-0.035em] " +
-                  (lang === "es"
-                    ? "lg:text-[clamp(1.65rem,7.2cqw,3.4rem)]"
-                    : "lg:text-[clamp(1.65rem,10.8cqw,3.4rem)]")
-                }
-              >
-                <span className="block lg:whitespace-nowrap">
-                  {t("home.h1First")}
-                </span>{" "}
-                <span className="block lg:whitespace-nowrap">
-                  {t("home.h1Second")}
-                </span>
+              <h1 id="hero-heading">
+                <span>{t("home.h1First")}</span>{" "}
+                <span>{t("home.h1Second")}</span>
               </h1>
-              <p className="mt-4 max-w-[62ch] text-lg leading-[1.65]">
+              <p className="bb-mission" aria-live="polite">
                 {t(
-                  demoBand === "k2"
-                    ? "home.heroSentence"
-                    : "home.tankTrekHeroSentence",
+                  "arcade." +
+                    game.id +
+                    (demoBand === "k2" ? ".hero" : ".challenge"),
                 )}
               </p>
-            </div>
-
-            <div className="min-w-0 [container-type:inline-size] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
-              <PublicDemo
-                onReady={handleDemoReady}
-                onBandChange={setDemoBand}
-              />
-              <p className="mt-3 text-center">
-                <Link
-                  to={homeDemoHref(demoBand)}
-                  className={PUBLIC_ACTION_QUIET}
-                >
-                  {t("home.demo.fullScreen")}
-                </Link>
-              </p>
-            </div>
-
-            {/* Below the panel on one column, under the intro on two.
-                `self-start` keeps it directly beneath the sentence instead of
-                being stretched down the height of the game beside it. */}
-            <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start">
-              {/* One disclosure, native, for the three things an adult asks
-                  before letting a child tap something. Nothing needed to
-                  navigate this page is inside it. */}
-              <details className="bb-disclosure">
-                <summary>{t("home.howItWorks.summary")}</summary>
-                <ul className="m-0 mt-2 list-disc space-y-1 pl-5 leading-relaxed">
-                  <li>
-                    {t(
-                      demoBand === "k2"
-                        ? "home.howItWorks.point1"
-                        : "home.howItWorks.tankTrek",
+              <div className="bb-choose">
+                <p>{t("arcade.choose")}</p>
+                <span>
+                  <Check size={16} aria-hidden="true" />
+                  {t("arcade.noSignup")}
+                </span>
+              </div>
+              <div
+                className="bb-choices"
+                role="group"
+                aria-label={t("arcade.choose")}
+              >
+                {featuredGames.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-world={item.id}
+                    aria-pressed={game === item}
+                    onClick={() => setGame(item)}
+                  >
+                    <span className="bb-portrait" aria-hidden="true" />
+                    <span>
+                      {t(item.name)}
+                      <small>{t("arcade." + item.id + ".subject")}</small>
+                    </span>
+                    {game === item && (
+                      <span className="bb-picked">
+                        <Check size={14} strokeWidth={4} aria-hidden="true" />
+                      </span>
                     )}
-                  </li>
-                  <li>{t("home.howItWorks.point2")}</li>
-                  <li>{t("home.howItWorks.point3")}</li>
-                </ul>
-              </details>
-
-              <p className="mt-5">
-                <a href="#for-adults" className={PUBLIC_ACTION_QUIET}>
-                  {t("home.secondaryCta")}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="bb-console">
+              <DemoStage
+                game={game}
+                band={demoBand}
+                onReady={handleDemoReady}
+                onChange={setDemoBand}
+              />
+              <div className="bb-shortcuts">
+                <details className="bb-disclosure">
+                  <summary>{t("home.howItWorks.summary")}</summary>
+                  <ul>
+                    <li>
+                      {t(
+                        game.id === "cove" && demoBand === "k2"
+                          ? "home.howItWorks.point1"
+                          : "arcade." + game.id + "." + demoBand,
+                      )}
+                    </li>
+                    <li>{t("home.howItWorks.point2")}</li>
+                    <li>{t("home.howItWorks.point3")}</li>
+                  </ul>
+                </details>
+                <a href="#for-adults">
+                  {t("home.secondaryCta")}{" "}
+                  <ArrowDown size={17} aria-hidden="true" />
                 </a>
-              </p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── For your classroom or family ─────────────────────────────── */}
+        <section className="bb-guides" id="games" aria-labelledby="game-guides">
+          <p className="bb-mantra">
+            <Sparkles aria-hidden="true" size={19} />
+            {t("home.displayLine")}
+          </p>
+          <h2 id="game-guides">{t("arcade.guides")}</h2>
+          <p>{t("arcade.guideIntro")}</p>
+          <div className="bb-books">
+            {featuredGames.map((item) => {
+              const Icon = item.id === "cove" ? Atom : Trees;
+              return (
+                <article key={item.id} data-world={item.id}>
+                  <div className="bb-guide-title">
+                    <Icon size={30} aria-hidden="true" />
+                    <div>
+                      <p className="bb-topic">
+                        {t("arcade." + item.id + ".subject")}
+                      </p>
+                      <h3>
+                        <Link to={item.path}>{t(item.name)}</Link>
+                      </h3>
+                    </div>
+                  </div>
+                  <GameLevels game={item} />
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
         <RolePanel />
 
         {/* ── Access · who it is for today, and the free plans ─────────── */}

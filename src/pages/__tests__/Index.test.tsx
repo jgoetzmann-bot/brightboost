@@ -193,7 +193,7 @@ describe("Index (public / route)", () => {
     renderPage();
     expect(
       screen.getByText(
-        "Jump across the islands of Qubit Cove and discover what happens when you measure a qubit.",
+        "Jump between islands, collect crystals and light the lighthouse. What will your qubit show?",
       ),
     ).toBeInTheDocument();
 
@@ -212,21 +212,13 @@ describe("Index (public / route)", () => {
 
     expect(
       screen.getByRole("link", { name: "Open in full screen" }),
-    ).toHaveAttribute("href", "/try?game=qubit_cove");
+    ).toHaveAttribute("href", "/games/qubit-cove");
     expect(
       screen.getByRole("link", { name: "For teachers and families" }),
     ).toHaveAttribute("href", "#for-adults");
     expect(document.getElementById("for-adults")).not.toBeNull();
   });
 
-  /**
-   * Reading order on one column is DOM order, and on a phone the game has to
-   * come straight after the sentence that introduces it — Start Mission used
-   * to sit 1238px down at 390px because the disclosure and the adult link were
-   * in front of it. They are their own grid child now, after the panel, and
-   * the `lg:row-start-2` on that child is what puts them back under the intro
-   * on two columns.
-   */
   it("puts the game straight after the intro, with the adult links below it", () => {
     renderPage();
     const heading = screen.getByRole("heading", { level: 1 });
@@ -243,12 +235,26 @@ describe("Index (public / route)", () => {
     expect(precedes(panel, disclosure)).toBe(true);
     expect(precedes(disclosure, adults)).toBe(true);
 
-    // On `lg` the same two return to the left column, under the intro — and
-    // nothing stretches them down the height of the game beside them.
-    const column = adults.closest("div");
-    expect(column?.className).toContain("lg:row-start-2");
-    expect(column?.className).toContain("lg:self-start");
-    expect(column?.className).not.toContain("mt-auto");
+    expect(panel.closest(".bb-console")).toContainElement(disclosure);
+  });
+
+  it("changes game independently of grade and offers direct links to both levels", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const grade = screen.getByRole("button", { name: "Grades 3–5" });
+    const expand = screen.getByRole("link", { name: "Open in full screen" });
+    await user.click(grade);
+    expect(expand).toHaveAttribute("href", "/games/qubit-cove?band=g3_5");
+    const grove = screen.getByRole("button", { name: /Lantern Grove/ });
+    await user.click(grove);
+    expect(grade).toHaveAttribute("aria-pressed", "true");
+    expect(grove).toHaveAttribute("aria-pressed", "true");
+    expect(expand).toHaveAttribute("href", "/games/lantern-grove?band=g3_5");
+    expect(screen.getAllByTestId("public-demo")).toHaveLength(1);
+    expect(screen.queryByText(/Tank Trek/)).toBeNull();
+    expect(document.querySelectorAll("#games .bb-learning a")).toHaveLength(4);
+    await user.click(screen.getByRole("button", { name: "Grades K–2" }));
+    expect(expand).toHaveAttribute("href", "/games/lantern-grove");
   });
 
   it("no longer carries the removed homepage modules", () => {
@@ -270,8 +276,12 @@ describe("Index (public / route)", () => {
 
   it("presents exactly three honest grade stages, marking 6–8 as coming soon", () => {
     renderPage();
-    expect(screen.getByText("Grades K–2")).toBeInTheDocument();
-    expect(screen.getByText("Grades 3–5")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Grades K–2" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Grades 3–5" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Grades 6–8")).toBeInTheDocument();
     expect(screen.getAllByText("Coming soon").length).toBeGreaterThan(0);
   });
@@ -528,20 +538,20 @@ describe("Index (public / route)", () => {
       const originalMarkup = staticTags.map((node) => node.outerHTML);
       const { unmount } = renderPage("/?utm_campaign=spring");
       expect(document.title).toBe(
-        "Bright Boost — A world you build by learning",
+        "Bright Boost | Free STEM games for kids in grades K–5",
       );
       expect(
         document.head
           .querySelector('meta[name="description"]')
           ?.getAttribute("content"),
       ).toBe(
-        "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family.",
+        "Play Qubit Cove and Lantern Grove, free STEM games for grades K–5. Explore quantum science and machine learning in English or Spanish. No account needed.",
       );
       expect(
         document.head
           .querySelector('meta[property="og:title"]')
           ?.getAttribute("content"),
-      ).toBe("Bright Boost — A world you build by learning");
+      ).toBe("Bright Boost | Free STEM games for kids in grades K–5");
       expect(
         document.head
           .querySelector('link[rel="canonical"]')

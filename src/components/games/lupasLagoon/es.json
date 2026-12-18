@@ -1,4 +1,12 @@
 {
+  "peekCompare": "¿Cambia las probabilidades un Vistazo?",
+  "myStones": "Mi camino ganador",
+  "peekDemo": "Remolino · Vistazo · Remolino",
+  "chanceOne": "Probabilidad de acabar en 1",
+  "peekOn": "Con Vistazo",
+  "peekOff": "Sin Vistazo",
+  "peekSame": "Aquí las probabilidades siguen iguales con o sin Vistazo.",
+  "circuit": "Circuito · Volteo = X, Remolino = H, Vistazo = medición en la base 0/1. Las barras incluyen todos los posibles resultados del Vistazo.",
   "lane": "Cuántica · Aventura 2",
   "title": "La Laguna de Lupa",
   "preview": "Vista previa · sin crédito de clase",
@@ -113,7 +121,7 @@
   "whys": {
     "sawBoth": "En mi cuenta salieron el 0 y el 1.",
     "stones": "Estas piedras dejan un solo final.",
-    "open": "Un Remolino o un Vistazo deja abiertos los dos."
+    "open": "Un Remolino puede dejar abiertos los dos resultados."
   },
   "peekAsk": "¡Un cúbit en remolino! ¿Puedo mirar aquí?",
   "peekYes": "Sí, mira",
@@ -147,7 +155,7 @@
     "falls": "Dos Volteos se deshacen.",
     "sands": "Un Remolino deja abiertos el 0 y el 1. Puede repetirse el mismo.",
     "pool": "Dos Remolinos se deshacen. ¡Calma otra vez!",
-    "point": "Mirar es un paso. Un vistazo en el camino cambió el final.",
+    "point": "Aquí el Vistazo cambia las probabilidades. Ahora pueden salir 0 y 1.",
     "bridge": "Mismas piedras, otro orden, otro final.",
     "light": "Encendiste el Faro Lejano con tus propios caminos."
   },

@@ -1,3 +1,4 @@
+import { Votes } from "./Votes";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -524,6 +525,14 @@ function Game({ config, storageScope, onComplete }: Props) {
               {signals(last.signal)}
               {trace(last)}
             </details>
+          )}
+          {!editing && (!upper || tested === deckKey) && (
+            <Votes
+              key={deckKey}
+              draft={draft}
+              round={round.index}
+              upper={upper}
+            />
           )}
           {upper && !editing && (
             <TestBench

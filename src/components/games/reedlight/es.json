@@ -1,4 +1,13 @@
 {
+  "bedTitle": "Sigue el agua turbia",
+  "stage0": "Entrada",
+  "stage1": "Juncos",
+  "stage2": "Grava",
+  "flow0": "El agua arrastra tierra. La malla puede atrapar los trozos grandes.",
+  "flow1": "Los tallos pueden frenar el agua. Mira los puntos marrones.",
+  "flow2": "Algunas partículas caen a la grava. Otras pasan. Probamos todo el lecho junto.",
+  "fieldData": "Observación del río · USGS 05538010",
+  "rockdale": "Río Des Plaines en Rockdale, Illinois · 2026-10-29, 23:45 CST · {{value}} FNU, dato provisional. El sensor mide la turbidez con otras unidades que la escala 0–6 del juego. No probó nuestros filtros.",
   "title": "Expedición Luz de Junco",
   "low": "K–2",
   "upper": "Grados 3–5",

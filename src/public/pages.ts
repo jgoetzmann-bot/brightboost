@@ -1,3 +1,5 @@
+import { featuredGames } from "./featuredGames";
+
 export const PUBLIC_SITE_ORIGIN = "https://brightboost.org";
 export const PUBLIC_ENTRY_LANGUAGES = ["en", "es"] as const;
 export type PublicEntryLanguage = (typeof PUBLIC_ENTRY_LANGUAGES)[number];
@@ -59,6 +61,14 @@ export const publicPages = [
     "pages/ShowcaseMode",
     "showcase.preHeadline",
     "showcase.preSubheadline",
+  ),
+  ...featuredGames.map(({ id, path }) =>
+    page(
+      path,
+      "pages/FeaturedGame",
+      "arcade." + id + ".title",
+      "arcade." + id + ".description",
+    ),
   ),
   page(
     "/try",

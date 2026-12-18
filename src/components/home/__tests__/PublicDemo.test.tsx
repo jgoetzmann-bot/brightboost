@@ -15,10 +15,8 @@ import { track } from "@/lib/analytics";
 import { api } from "@/services/api";
 import { __resetPersonalBestCache } from "@/hooks/usePersonalBest";
 
-vi.mock("react-i18next", async () => {
-  const { enMock } = await import("@/test/i18nMock");
-  return enMock();
-});
+import "@/i18n";
+import { featuredGames } from "@/public/featuredGames";
 
 // The real UI and world still run in jsdom; only the canvas paint surface is missing.
 vi.mock("@/components/games/qubitCove/scene", () => ({
@@ -134,63 +132,52 @@ describe("PublicDemo with the shipped games", () => {
     expect(trackMock).toHaveBeenCalledTimes(1);
   });
 
-  it("switches to the grade 3–5 Tank Trek and back without stacking games or carrying a start event", async () => {
+  it("keeps the island adventure and adds a prediction before grades 3–5 can measure", async () => {
     const user = userEvent.setup();
-    const onBandChange = vi.fn();
-    renderPanel({ onBandChange });
+    renderPanel({ band: "g3_5" });
     const cove = await screen.findByRole("img", {
       name: "Qubit Cove island playground",
     });
     cove.focus();
     fireEvent.keyDown(cove, { code: "ArrowRight", key: "ArrowRight" });
     fireEvent.keyUp(cove, { code: "ArrowRight", key: "ArrowRight" });
-    expect(trackMock).toHaveBeenCalledWith({
-      kind: "demo_game_started",
-      game_id: "qubit_cove_demo",
-    });
-    await user.click(screen.getByRole("button", { name: /3–5/i }));
-    const start = await screen.findByRole("button", { name: /start mission/i });
-    expect(cove).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /game area/i })).toBeNull();
-    fireEvent.keyDown(start, { code: "ArrowLeft", key: "ArrowLeft" });
-    expect(trackMock).not.toHaveBeenCalledWith({
-      kind: "demo_game_started",
-      game_id: "tank_trek_demo",
-    });
-    await user.click(start);
-    expect(screen.getAllByRole("region", { name: /game area/i })).toHaveLength(
-      1,
+    await user.click(screen.getByRole("button", { name: "Island map" }));
+    await user.click(
+      screen.getByRole("button", { name: /ride to zero garden/i }),
     );
-    expect(
-      await screen.findByRole("button", { name: /forward/i }),
-    ).toBeVisible();
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(trackMock).toHaveBeenCalledWith({
-      kind: "demo_game_started",
-      game_id: "tank_trek_demo",
-    });
-    await user.click(screen.getByRole("button", { name: /K–2/i }));
-    expect(
-      await screen.findByRole("button", { name: "Island map" }),
-    ).toBeVisible();
-    expect(screen.queryByRole("region", { name: /game area/i })).toBeNull();
-    expect(onBandChange.mock.calls).toEqual([["g3_5"], ["k2"]]);
+    await user.click(screen.getByRole("button", { name: "Use beacon" }));
+    expect(screen.getByText(/Before measuring/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Measure" })).toBeNull();
+    expect(trackMock.mock.calls).toEqual([
+      [{ kind: "demo_game_started", game_id: "qubit_cove_demo_g3_5" }],
+    ]);
   });
 
-  it("makes no learner request for either selectable game even with a stored token", async () => {
+  it("makes no learner requests and leaves drafts untouched even with a stored token", async () => {
     const user = userEvent.setup();
     localStorage.setItem("bb_access_token", "synthetic");
-    renderPanel();
+    localStorage.setItem("brightboost.reducedGameEffects", "true");
+    const cove = renderPanel();
     await user.click(await screen.findByRole("button", { name: "Island map" }));
     await user.click(screen.getByRole("button", { name: /ride to one peak/i }));
-    await user.click(screen.getByRole("button", { name: /3–5/i }));
+    cove.unmount();
+    trackMock.mockClear();
+    const before = { ...localStorage };
+    renderPanel({ game: featuredGames[1], band: "g3_5" });
+    await screen.findByRole("heading", { name: "Lantern Grove" });
+    expect(screen.queryByRole("button", { name: "Island map" })).toBeNull();
+    expect(trackMock).not.toHaveBeenCalled();
+    await user.click(screen.getAllByRole("button", { name: "Meet Momo" })[0]);
+    await user.click(await screen.findByRole("button", { name: "Sun" }));
     await user.click(
-      await screen.findByRole("button", { name: /start mission/i }),
+      await screen.findByRole("button", { name: "Keep this card" }),
     );
-    await screen.findByRole("button", { name: /forward/i });
+    expect(trackMock.mock.calls).toEqual([
+      [{ kind: "demo_game_started", game_id: "lantern_grove_demo_g3_5" }],
+    ]);
+    expect({ ...localStorage }).toEqual(before);
     await waitFor(() => expect(personalBests).not.toHaveBeenCalled());
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(screen.queryByText(/best/i)).toBeNull();
   });
 });
 
@@ -366,7 +353,7 @@ describe("PublicDemo panel states", () => {
     );
     expect(
       screen.getByRole("link", { name: "Open the full-screen demo" }),
-    ).toHaveAttribute("href", "/try?game=qubit_cove");
+    ).toHaveAttribute("href", "/games/qubit-cove");
     // Nothing on this card claims the stars were saved or that finishing
     // unlocks anything.
     expect(screen.queryByText(/sign up/i)).toBeNull();
@@ -472,7 +459,7 @@ describe("PublicDemo panel states", () => {
     ).toBeInTheDocument();
     expect(
       within(panel).getByRole("link", { name: /full-screen demo/i }),
-    ).toHaveAttribute("href", "/try?game=qubit_cove");
+    ).toHaveAttribute("href", "/games/qubit-cove");
 
     await user.click(within(panel).getByRole("button", { name: "Try again" }));
 

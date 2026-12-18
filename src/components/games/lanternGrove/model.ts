@@ -4,7 +4,7 @@ export type Lamp = (typeof lamps)[number];
 export type Clue = "crown" | "coat";
 export type Shape = {
   crown: "leaf" | "gem" | "star";
-  coat: "spots" | "stripes";
+  coat: "spots" | "stripes" | "plain";
 };
 export type Friend = Shape & { id: number; name: string; lamp: Lamp };
 const friend = (
@@ -24,7 +24,7 @@ export const animals = [
   friend(6, "Oona", "star", "spots", "moon"),
   friend(7, "Fig", "leaf", "spots", "sun"),
   friend(8, "Soli", "star", "stripes", "moon"),
-  friend(9, "Luma", "star", "spots", "moon"),
+  friend(9, "Luma", "star", "plain", "moon"),
 ];
 // Only labeled cards vote. Guide entries for tests never silently become examples.
 export function classify(
@@ -130,3 +130,18 @@ export const finishResult = (s: Draft) => ({
     reflection: s.reflection,
   },
 });
+
+export function practicePair(found: readonly number[], target: Friend) {
+  return found.some(
+    (i) => animals[i].coat === target.coat && animals[i].crown === target.crown,
+  );
+}
+
+/** Only test encounters count. Revisiting an unsolved friend never adds a case. */
+export function pairCounts(ids: readonly number[]) {
+  const tested = [...new Set(ids)].filter((i) => !isExample(i));
+  const distinct = new Set(
+    tested.map((i) => animals[i].crown + "/" + animals[i].coat),
+  ).size;
+  return { distinct, repeated: tested.length - distinct };
+}

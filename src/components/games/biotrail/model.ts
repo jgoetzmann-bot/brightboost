@@ -198,7 +198,8 @@ export function spawnPlayer(level: Level, checkpoint = false): Player {
 }
 export type Controls = { left: boolean; right: boolean; jump: boolean };
 /** Controlled, repeatable jump using the field's physics. Only the virtual tool changes. */
-export function measureJump(tool: Tool) {
+export function jumpTrace(tool: Tool) {
+  const trace = [0];
   const level = LEVELS.meadow;
   let player = { ...spawnPlayer(level, false), grounded: true };
   const start = player.y;
@@ -211,9 +212,11 @@ export function measureJump(tool: Tool) {
       tool,
       1 / 60,
     );
+    trace.push(start - player.y);
     height = Math.max(height, start - player.y);
     if (player.grounded)
       return {
+        trace,
         height: Math.round(height),
         time: Math.round((frame / 60) * 100) / 100,
       };
@@ -279,4 +282,9 @@ export function stepPlayer(
   )
     s.finished = true;
   return s;
+}
+
+export function measureJump(tool: Tool) {
+  const { height, time } = jumpTrace(tool);
+  return { height, time };
 }

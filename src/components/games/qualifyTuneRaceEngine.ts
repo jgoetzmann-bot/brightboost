@@ -383,3 +383,27 @@ export function createRaceEngine(
     },
   };
 }
+
+export type SteeringInput = { step: number; dir: -1 | 1 };
+/** Same tick and input order as qualifying, even for multiple taps within one frame. */
+export function ghostLap(
+  inputs: readonly SteeringInput[],
+  upgrade: Upgrade | null,
+  band: RaceBand,
+) {
+  const engine = createRaceEngine(upgrade, band);
+  const frames = [{ scroll: 0, lane: engine.lane, time: 0 }];
+  let i = 0;
+  while (!engine.finished) {
+    while (i < inputs.length && inputs[i].step === engine.steps)
+      engine.steer(inputs[i++].dir);
+    engine.advance(FIXED_STEP_SECONDS);
+    if (engine.steps % (SIMULATION_HZ / 10) === 0 || engine.finished)
+      frames.push({
+        scroll: engine.scroll,
+        lane: engine.lane,
+        time: engine.result().time,
+      });
+  }
+  return { metrics: engine.result(), frames };
+}

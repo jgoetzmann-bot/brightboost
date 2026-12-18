@@ -119,6 +119,14 @@ export function mark(b: Brush, x: number, y: number, id: string) {
       ".....##.....",
       "....#rr#....",
     ],
+    plain: [
+      "..########..",
+      ".#hhhhhhhh#.",
+      ".#hhhhhhhh#.",
+      ".#hhhhhhhh#.",
+      ".#hhhhhhhh#.",
+      "..########..",
+    ],
     spots: [
       "............",
       "..###..###..",
@@ -258,7 +266,7 @@ export function creature(b: Brush, x: number, y: number, id: number, s: Shape) {
     o(x - 3, mid + 5, 1, 1, dark);
     o(x + 3, mid + 5, 1, 1, dark);
     o(x, mid + 7, 1, 1, dark);
-  } else {
+  } else if (s.coat === "stripes") {
     r(x - 4, mid + 5, 9, 1, dark);
     r(x - 3, mid + 7, 7, 1, dark);
   }

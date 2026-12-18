@@ -37,11 +37,11 @@ const PAGES = [
     element: <Index />,
     es: {
       h1: "Un mundo que construyes al aprender.",
-      title: "Bright Boost — Un mundo que construyes al aprender",
+      title: "Bright Boost | Juegos STEM gratis de kínder a 5.º grado",
     },
     en: {
       h1: "A world you build by learning.",
-      title: "Bright Boost — A world you build by learning",
+      title: "Bright Boost | Free STEM games for kids in grades K–5",
     },
   },
   {
@@ -282,14 +282,14 @@ describe("public entry pages with the real i18n instance", () => {
    */
   it("swaps the homepage title and description on a language change without duplicating either", async () => {
     const enMeta = {
-      title: "Bright Boost — A world you build by learning",
+      title: "Bright Boost | Free STEM games for kids in grades K–5",
       description:
-        "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family.",
+        "Play Qubit Cove and Lantern Grove, free STEM games for grades K–5. Explore quantum science and machine learning in English or Spanish. No account needed.",
     };
     const esMeta = {
-      title: "Bright Boost — Un mundo que construyes al aprender",
+      title: "Bright Boost | Juegos STEM gratis de kínder a 5.º grado",
       description:
-        "Juega a Cala Cúbit, una aventura cuántica gratuita de Bright Boost para kínder a 2.º grado. Explora las islas y descubre más juegos STEM para tu clase o familia.",
+        "Juega a Cala Cúbit y Bosque de luces, juegos STEM gratis de kínder a 5.º. Explora ciencia cuántica y aprendizaje automático en español o inglés sin registro.",
     };
     const staticTags = [...document.head.querySelectorAll("title, meta, link")];
     const assertSameTags = () => {
@@ -423,8 +423,11 @@ describe("public entry pages with the real i18n instance", () => {
         .querySelector('meta[property="og:url"]')
         ?.getAttribute("content"),
     ).toBe("https://brightboost.org/for-teachers");
+    // The playable-game catalog describes the home and game pages only.
+    expect(document.head.querySelector("#bb-game-schema")).toBeNull();
+    expect(document.head.querySelector('link[rel="describedby"]')).toBeNull();
     expect([...document.head.querySelectorAll("title, meta, link")]).toEqual(
-      tags,
+      tags.filter((tag) => tag.getAttribute("rel") !== "describedby"),
     );
   });
 

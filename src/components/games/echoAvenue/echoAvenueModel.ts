@@ -479,3 +479,33 @@ export function buildDuetContent(
     coverPose,
   };
 }
+
+/** Find a previous occurrence of the last pair and copy its response delay.
+ * Simultaneous notes are not an ordered example. Preserve all existing beats. */
+export function suggestReply(layers: DuetLayers, slots: number) {
+  const line = [...layers.lead].sort((a, b) => a.t - b.t);
+  if (line.length < 5 || layers.partner.length >= 64) return null;
+  const [a, b] = line.slice(-2);
+  if (b.t <= a.t) return null;
+  for (let i = line.length - 5; i >= 0; i--) {
+    const [x, y, z] = line.slice(i, i + 3);
+    if (
+      x.soundId !== a.soundId ||
+      y.soundId !== b.soundId ||
+      y.t - x.t !== b.t - a.t ||
+      z.t <= y.t ||
+      z.t >= a.t
+    )
+      continue;
+    if (
+      [x, y, z, a, b].some(
+        (ev) => line.filter((other) => other.t === ev.t).length !== 1,
+      )
+    )
+      continue;
+    const t = (b.t + z.t - y.t) % slots;
+    if ([...line, ...layers.partner].some((ev) => ev.t === t)) continue;
+    return { examples: [x, y, z, a, b], reply: { t, soundId: z.soundId } };
+  }
+  return null;
+}

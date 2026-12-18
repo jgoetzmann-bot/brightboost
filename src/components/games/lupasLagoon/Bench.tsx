@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { Experiment, Meter } from "../shared/Experiment";
+import { chanceOfOne } from "./model";
 import type { TFunction } from "i18next";
 import { ArrowLeft, ArrowRight, Eraser, Undo2 } from "lucide-react";
 import { BeadGlyph, Lupa, StoneGlyph } from "./art";
@@ -266,5 +269,71 @@ export default function Bench({
         )}
       </div>
     </div>
+  );
+}
+
+export function comparePeek(start: Bit, code: string) {
+  const path = decodePath(code) ?? [];
+  const without = path.map((stone) => (stone === "peek" ? null : stone));
+  return {
+    withPeek: chanceOfOne(start, path),
+    withoutPeek: chanceOfOne(start, without),
+  };
+}
+export function PeekLab({
+  t,
+  start,
+  code,
+}: {
+  t: TFunction;
+  start: Bit;
+  code: string;
+}) {
+  const [guide, setGuide] = useState(false);
+  const active = guide ? "SPS" : code;
+  const source = guide ? 0 : start;
+  const { withPeek, withoutPeek } = comparePeek(source, active);
+  return (
+    <Experiment title={t("peekCompare")}>
+      <div className="bb-options">
+        <button
+          type="button"
+          aria-pressed={!guide}
+          onClick={() => setGuide(false)}
+        >
+          {t("myStones")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={guide}
+          onClick={() => setGuide(true)}
+        >
+          {t("peekDemo")}
+        </button>
+      </div>
+      <p>{t("chanceOne")}</p>
+      <div aria-live="polite">
+        {[active, active.replace(/P/g, "_")].map((path, i) => {
+          const value = i ? withoutPeek : withPeek;
+          return (
+            <Meter
+              key={i}
+              value={value}
+              total={1}
+              suffix={value * 100 + "%"}
+              label={
+                <>
+                  <small>{t(i ? "peekOff" : "peekOn")}</small>
+                  <br />
+                  <PathStrip t={t} start={source} code={path} />
+                </>
+              }
+            />
+          );
+        })}
+        <p>{t(withPeek === withoutPeek ? "peekSame" : "learned.point")}</p>
+      </div>
+      <small>{t("circuit")}</small>
+    </Experiment>
   );
 }

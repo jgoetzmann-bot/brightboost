@@ -1,3 +1,4 @@
+import { Experiment, Meter } from "./shared/Experiment";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import GameShell, { type GameResult } from "./shared/GameShell";
@@ -473,6 +474,11 @@ function Meet({
                     <p>{tr("kept", { n: best })}</p>
                   </>
                 )}
+                {field === "toss" && (
+                  <Experiment title={t("vault.arcs")}>
+                    <TossLab power={power} />
+                  </Experiment>
+                )}
                 {trial && <p>{tr(hit ? "transferYes" : "transferNo")}</p>}
               </div>
               <div className="ws-row">
@@ -533,5 +539,50 @@ export default function MoveMeasureGame({
         />
       )}
     </GameShell>
+  );
+}
+
+function TossLab({ power }: { power: number }) {
+  const { t } = useTranslation();
+  const [pick, setPick] = useState<Setting>();
+  const [shown, setShown] = useState(false);
+  const values = settings.map((s) => reading("toss", power, s));
+  return (
+    <>
+      <p>{t("vault.arcRules", { power })}</p>
+      <div className="bb-options">
+        {settings.map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={pick === k}
+            onClick={() => setPick(k)}
+          >
+            {angles[k]}°
+          </button>
+        ))}
+      </div>
+      {!shown ? (
+        <button
+          type="button"
+          disabled={pick === undefined}
+          onClick={() => setShown(true)}
+        >
+          {t("vault.mark")}
+        </button>
+      ) : (
+        <div>
+          {settings.map((k) => (
+            <Meter
+              key={k}
+              label={(pick === k ? "★ " : "") + angles[k] + "°"}
+              value={values[k]}
+              total={24}
+              suffix={metres(values[k])}
+            />
+          ))}
+        </div>
+      )}
+    </>
   );
 }

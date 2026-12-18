@@ -1,6 +1,11 @@
+import { Experiment, Meter } from "../games/shared/Experiment";
 /** A repeatable illustration of the existing agility model, not a speed score. */
 import { useState, type CSSProperties } from "react";
-import { computeStats, type BuddyRecipe } from "./biomeBuddyModel";
+import {
+  statContributions,
+  computeStats,
+  type BuddyRecipe,
+} from "./biomeBuddyModel";
 import { scienceFor, whyFor } from "./biomeBuddyContent";
 import BuddySprite from "./BuddySprite";
 import { useBuddyLocale } from "./useBuddyLocale";
@@ -89,6 +94,9 @@ export default function WaterExperiment({
             "This little swim shows your Buddy's Agility bar. All its parts can affect movement. Real animals move in many more ways!",
         })}
       </p>
+      <Experiment title={t("vault.lock")}>
+        <LockedPair base={after} />
+      </Experiment>
       {!reduced && (
         <div className="bb-water-controls flex flex-wrap gap-2 mt-3">
           {state === "playing" || state === "paused" ? (
@@ -124,5 +132,65 @@ export default function WaterExperiment({
         </div>
       )}
     </section>
+  );
+}
+
+export function movementPair(
+  base: BuddyRecipe,
+  biome: "water" | "earth",
+): BuddyRecipe[] {
+  return (["fins", "webbed_feet"] as const).map((movement) => ({
+    ...base,
+    biome,
+    traits: { ...base.traits, movement },
+  }));
+}
+function LockedPair({ base }: { base: BuddyRecipe }) {
+  const { t, L } = useBuddyLocale();
+  const [home, pick] = useState<"earth" | "water">("water");
+  return (
+    <>
+      <p>{t("vault.lockWhy")}</p>
+      <div className="bb-options">
+        {(["water", "earth"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={home === id}
+            onClick={() => pick(id)}
+          >
+            {t(id === "water" ? "vault.pond" : "vault.land")}
+          </button>
+        ))}
+      </div>
+      {movementPair(base, home).map((buddy) => {
+        const { movement } = buddy.traits;
+        const score = computeStats(buddy).agility;
+        const item = statContributions(home, buddy.traits, "agility").find(
+          (c) => c.category === "movement",
+        )!;
+        const name = L(scienceFor("movement", movement).label);
+        return (
+          <div key={movement}>
+            <div className="bb-options">
+              <BuddySprite recipe={buddy} size="sm" animate={false} />
+              <strong>{name}</strong>
+            </div>
+            <Meter
+              label={t("vault.agility", { n: score })}
+              value={score}
+              total={100}
+              suffix=""
+            />
+            <small>
+              {t("vault.adjust", {
+                base: item.base,
+                mod: (item.mod > 0 ? "+" : "") + item.mod,
+              })}
+            </small>
+          </div>
+        );
+      })}
+    </>
   );
 }

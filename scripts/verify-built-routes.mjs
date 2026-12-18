@@ -1,7 +1,50 @@
 // Validate actual split chunks on a cold, throttled connection. No API or account is needed.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
 import { chromium } from "playwright";
 import { preview } from "vite";
+
+// Check the exact bytes available to a crawler without a JavaScript runtime.
+const read = (file) => readFile("dist/" + file, "utf8");
+const catalog = JSON.parse(await read("games.json"));
+const guide = await read("llms.txt");
+const sitemap = await read("sitemap.xml");
+assert.equal(new Set(catalog.games.map((game) => game.url)).size, 4);
+for (const { url, language, levels, requiresAccount } of catalog.games) {
+  const { pathname, origin } = new URL(url);
+  assert.equal(origin, "https://brightboost.org");
+  assert.equal(requiresAccount, false);
+  assert(guide.includes(url) && sitemap.includes("<loc>" + url + "</loc>"));
+  const home = JSDOM.fragment(
+    await read(language === "es" ? "es/index.html" : "index.html"),
+  );
+  const doc = JSDOM.fragment(await read(pathname.slice(1) + "/index.html"));
+  assert.equal(
+    doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    url,
+  );
+  const schema = JSON.parse(doc.querySelector("#bb-game-schema").textContent);
+  assert.equal(schema.inLanguage, language);
+  assert.deepEqual(
+    levels.map((level) => level.play),
+    [url, url + "?band=g3_5"],
+  );
+  for (const { play, teaches } of levels) {
+    const link = 'a[href="' + play.slice(origin.length) + '"]';
+    assert(
+      home.querySelector(link) && doc.querySelector(link),
+      "Missing static link to " + play,
+    );
+    assert(
+      doc.querySelector("main").textContent.includes(teaches) &&
+        schema.teaches.includes(teaches),
+    );
+  }
+}
+console.log(
+  "PASS bilingual catalog, schema, grade links and objectives without JavaScript",
+);
 
 const server = await preview({
   configFile: false,
@@ -28,7 +71,12 @@ try {
   }
   const coveUrl = "/try?game=qubit_cove";
   const tankUrl = "/try?band=g3_5";
+  const featured = "/games/qubit-cove";
+  const upper = featured + "?band=g3_5";
+  const grove = "/games/lantern-grove";
   const urls = [
+    upper,
+    grove,
     "/",
     "/student-login",
     "/teacher-login",
@@ -100,7 +148,7 @@ try {
       }
     };
 
-    if (url === "/" || url === coveUrl) {
+    if (url === "/" || url === coveUrl || url === upper) {
       if (url === "/") await page.locator("h1#hero-heading").waitFor();
       await page
         .getByRole("img", { name: "Qubit Cove island playground" })
@@ -124,11 +172,35 @@ try {
           name: "Open in full screen",
           exact: true,
         });
-        assert.equal(await fullScreen.getAttribute("href"), coveUrl);
-        await page.getByRole("button", { name: /Tank Trek.*3–5/i }).click();
-        assert.equal(await fullScreen.getAttribute("href"), tankUrl);
-        await playTank();
+        assert.equal(await fullScreen.getAttribute("href"), featured);
+        await page.getByRole("button", { name: "Grades 3–5" }).click();
+        assert.equal(await fullScreen.getAttribute("href"), upper);
+        await page.getByRole("button", { name: /Lantern Grove/ }).click();
+        await page.locator(".lg-wild").first().waitFor();
+        assert.equal(
+          await fullScreen.getAttribute("href"),
+          grove + "?band=g3_5",
+        );
+        assert.equal(await page.locator(".qc-game").count(), 0);
+        assert(
+          !loaded(tankEngine),
+          "Changing featured games must not load Tank Trek",
+        );
       }
+      if (url === upper) {
+        assert.equal(
+          await page
+            .getByRole("button", { name: "Grades 3–5" })
+            .getAttribute("aria-pressed"),
+          "true",
+        );
+      }
+    } else if (url === grove) {
+      await page.locator(".lg-wild").first().waitFor();
+      assert(
+        !loaded(coveEngine) && !loaded(tankEngine),
+        "Lantern Grove loads independently",
+      );
     } else if (url === "/try" || url === tankUrl) {
       await playTank();
       assert(

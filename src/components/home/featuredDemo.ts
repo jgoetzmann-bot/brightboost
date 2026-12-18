@@ -1,10 +1,7 @@
-export const QUBIT_COVE_DEMO_GAME = "qubit_cove";
-export const QUBIT_COVE_DEMO_ID = "qubit_cove_demo";
-export const QUBIT_COVE_DEMO_PATH = `/try?game=${QUBIT_COVE_DEMO_GAME}`;
+import { featuredGames } from "@/public/featuredGames";
 
-export function homeDemoHref(band: "k2" | "g3_5") {
-  return band === "k2" ? QUBIT_COVE_DEMO_PATH : "/try?band=g3_5";
-}
+export const QUBIT_COVE_DEMO_GAME = "qubit_cove";
+export const QUBIT_COVE_DEMO_ID = featuredGames[0].demoId;
 
 const playKeys = new Set([
   "ArrowDown",

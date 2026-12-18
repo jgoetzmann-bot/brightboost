@@ -277,7 +277,7 @@ const Parents = () => {
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <Link
-                to="/try"
+                to="/games/qubit-cove"
                 className="rounded-xl bg-brightboost-blue text-white font-bold text-center px-4 py-3 hover:opacity-90"
               >
                 {t("parents.cta.demo", {

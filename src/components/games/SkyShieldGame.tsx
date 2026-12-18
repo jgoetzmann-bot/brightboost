@@ -1,3 +1,4 @@
+import { Experiment } from "./shared/Experiment";
 /**
  * Sky Shield Patterns — turn-based pattern-recognition game for K-2.
  * Light drops fall in 3 lanes; learner catches, predicts patterns, and scans mystery lights.
@@ -551,6 +552,9 @@ function SkyShieldPlayfield({
             {scRevealed ? LABELS[d.hiddenColor!] : "❓"}
           </span>
         </div>
+        {scRevealed && (
+          <StoredLight key={scIdx} drops={scDrops.slice(0, scIdx + 1)} />
+        )}
         {!scRevealed && (
           <div className="text-center">
             <BigBtn
@@ -802,6 +806,7 @@ function SkyShieldPlayfield({
                     "🌟 Not quite. Keep watching the pattern.",
                   )}
             </p>
+            <StoredLight key={chIdx} drops={chDrops.slice(0, chIdx + 1)} />
             {prediction !== d.lane && pattern && (
               <div className="space-y-2">
                 <p className="text-base font-bold text-violet-900">
@@ -991,5 +996,34 @@ export default function SkyShieldGame({
         <SkyShieldPlayfield band={band} onFinish={onFinish} />
       )}
     </GameShell>
+  );
+}
+
+function StoredLight({ drops }: { drops: Drop[] }) {
+  const { t } = useTranslation();
+  const [bits, setBits] = useState<string>();
+  return (
+    <section className="text-center">
+      <p>{t("vault.hidden")}</p>
+      <strong>
+        {drops.map((d) => LABELS[d.hiddenColor ?? d.lane]).join(" · ")}
+      </strong>
+      <Experiment title={t("vault.pattern")}>
+        <p>{t("vault.fresh")}</p>
+        <button
+          type="button"
+          onClick={() =>
+            setBits(
+              Array.from({ length: 4 }, () =>
+                Math.random() < 0.5 ? 0 : 1,
+              ).join(" · "),
+            )
+          }
+        >
+          {t("vault.draw")}
+        </button>
+        <output>{bits}</output>
+      </Experiment>
+    </section>
   );
 }

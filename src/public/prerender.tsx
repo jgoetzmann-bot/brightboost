@@ -3,6 +3,7 @@ import { renderToPipeableStream } from "react-dom/server";
 import { Routes } from "react-router-dom";
 import { StaticRouter } from "react-router-dom/server";
 import i18n from "@/i18n";
+import { catalogEntries } from "./gameCatalog";
 import NotFound from "@/pages/NotFound";
 import { publicRoutes } from "./routes";
 import { publicHead, shellTags } from "./head";
@@ -12,6 +13,7 @@ import {
   PUBLIC_ENTRY_LANGUAGES,
   publicPages,
   publicPath,
+  PUBLIC_SITE_ORIGIN,
 } from "./pages";
 
 function renderBody(element: React.ReactElement): Promise<string> {
@@ -68,6 +70,44 @@ export async function* documents(doc: Document) {
       };
     }
   }
+}
+
+export function gameFiles() {
+  const games = PUBLIC_ENTRY_LANGUAGES.flatMap((language) =>
+    catalogEntries(language, i18n.getFixedT(language)),
+  );
+  return {
+    "games.json": JSON.stringify({ games }, null, 2) + "\n",
+    "llms.txt": [
+      "# Bright Boost",
+      "",
+      "> Free browser-based STEM games for kindergarten through fifth grade, in English and Spanish. No account is required for the demos. Playing requires JavaScript.",
+      "",
+      "## Playable games",
+      "",
+      ...games.map(
+        (game) =>
+          "- [" +
+          game.name +
+          " (" +
+          game.language +
+          ")](" +
+          game.url +
+          "): " +
+          game.description,
+      ),
+      "",
+      "## More information",
+      "",
+      "- [Game catalog with grade-specific links and objectives](" +
+        PUBLIC_SITE_ORIGIN +
+        "/games.json)",
+      "- [For teachers](" + PUBLIC_SITE_ORIGIN + "/for-teachers)",
+      "- [For families](" + PUBLIC_SITE_ORIGIN + "/for-families)",
+      "- [Privacy](" + PUBLIC_SITE_ORIGIN + "/privacy)",
+      "",
+    ].join("\n"),
+  };
 }
 
 export async function notFound(doc: Document) {

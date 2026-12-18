@@ -2594,14 +2594,25 @@
     "retry": "Thử lại",
     "back": "Quay lại các lớp"
   },
+  "arcade": {
+    "cove": {
+      "title": "Qubit Cove | Trò chơi khoa học lượng tử miễn phí | Bright Boost",
+      "description": "Khám phá các đảo nổi và đo qubit. Trò chơi miễn phí cho trẻ từ mẫu giáo đến lớp 5 bằng tiếng Anh hoặc tiếng Tây Ban Nha, không cần tài khoản."
+    },
+    "grove": {
+      "title": "Lantern Grove | Trò chơi học máy miễn phí | Bright Boost",
+      "description": "Dạy Pip chọn đèn cho các bạn trong rừng. Trò chơi học máy miễn phí từ mẫu giáo đến lớp 5 bằng tiếng Anh hoặc tiếng Tây Ban Nha, không cần tài khoản."
+    }
+  },
+
   "home": {
     "adults": {
       "intro": "Giáo viên và gia đình tạo tài khoản cho học sinh từ mẫu giáo đến lớp 8. Học sinh có thể đăng nhập bằng mã lớp."
     },
     "meta": {
       "imageAlt": "Bright Boost mascot beside the words A world you build by learning.",
-      "title": "Bright Boost — A world you build by learning",
-      "description": "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family."
+      "title": "Bright Boost | Free STEM games for kids in grades K–5",
+      "description": "Play Qubit Cove and Lantern Grove, free STEM games for grades K–5. Explore quantum science and machine learning in English or Spanish. No account needed."
     },
     "demo": {
       "metaTitle": "Try Bright Boost — free STEM game, no signup",
@@ -2637,6 +2648,9 @@
     "classCodeLink": "Đăng nhập bằng mã lớp"
   },
   "qubitCove": {
+    "odds": "Xác suất ra 1",
+    "onesSeen": "Số lần thấy 1",
+    "streakNote": "Dù kết quả có lặp lại, mỗi qubit mới vẫn có thể cho ra 0 hoặc 1.",
     "title": "Vịnh Qubit",
     "goal": "Thắp sáng cả ba ngọn đèn để đánh thức ngọn hải đăng.",
     "canvas": "Các đảo để khám phá ở Vịnh Qubit",
@@ -2664,7 +2678,7 @@
     "setup": {
       "zero": "Đặt qubit ở số 0.",
       "one": "Đặt qubit ở số 1.",
-      "mix": "Cho số 0 và số 1 cơ hội như nhau. Thử ba lần. Mỗi lần dùng một qubit mới nhé."
+      "mix": "Cho số 0 và số 1 cơ hội như nhau. Thử {{target}} lần. Mỗi lần dùng một qubit mới nhé."
     },
     "prepare": "Chuẩn bị qubit",
     "prepareAgain": "Chuẩn bị qubit mới",

@@ -1,3 +1,5 @@
+import { Art } from "./SceneArt";
+import { Experiment } from "../shared/Experiment";
 import {
   useEffect,
   useLayoutEffect,
@@ -44,16 +46,6 @@ const predLabel = { mesh: "predPlain", reed: "predReed", close: "predClose" },
   };
 const icons = { mesh: "mesh", reed: "reed", close: "question", drink: "drop" };
 const marks = (v: number) => Math.max(0, Math.min(4, 6 - v));
-// This component accepts only the output of the local vector drawing functions.
-function Art({ svg }: { svg: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="scene-art"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
-  );
-}
 function Button({
   children,
   onClick,
@@ -341,12 +333,31 @@ export default function ReedlightGame({
             {rows.map(([a, b], i) => (
               <tr key={i}>
                 <th scope="row">{i + 1}</th>
-                <td>{a}</td>
-                <td>{b}</td>
+                {[a, b].map((v, col) => (
+                  <td key={col}>
+                    {v}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 78 16"
+                      style={{ width: "100%", maxWidth: 100, margin: "auto" }}
+                    >
+                      {Array.from({ length: 6 }, (_, k) => (
+                        <circle
+                          key={k}
+                          cx={7 + k * 13}
+                          cy={8}
+                          r={4.5}
+                          fill={k < v ? (col ? "#047358" : "#21588b") : "none"}
+                          stroke="#618093"
+                        />
+                      ))}
+                    </svg>
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
-          {upper && (
+          {(upper || s.phase === "claim") && (
             <tfoot>
               <tr>
                 <th scope="row">{t("avg")}</th>
@@ -354,7 +365,7 @@ export default function ReedlightGame({
                   <td key={i}>
                     {v.toLocaleString(locale.language, {
                       minimumFractionDigits: 1,
-                      maximumFractionDigits: 1,
+                      maximumFractionDigits: 2,
                     })}
                   </td>
                 ))}
@@ -731,10 +742,13 @@ export default function ReedlightGame({
                   <>
                     {title(upper ? "claimTitle" : "claimTitleK")}
                     <p className="intro">{t("claimIntro")}</p>
-                    {upper ? notebook() : windows()}
+                    <p>{t("lower")}</p>
+                    {notebook()}
+                    <p className="fine">{t("uncRule")}</p>
+                    <BedLab upper={upper} />
+
                     {upper && (
                       <>
-                        <p className="fine">{t("uncRule")}</p>
                         <h3>{t("ctrlQ")}</h3>
                         <div className="pickgroup">
                           {(["fixed", "module", "value"] as const).map(
@@ -916,5 +930,89 @@ export default function ReedlightGame({
         )}
       </footer>
     </div>
+  );
+}
+
+// Fixed classroom snapshot, read from the provisional USGS table, parameter 63680.
+// https://waterdata.usgs.gov/nwis/uv?legacy=1&site_no=05538010
+export function BedLab({ upper }: { upper: boolean }) {
+  const { t, i18n } = useTranslation("reedlight");
+  const [step, setStep] = useState(0);
+  return (
+    <Experiment title={t("bedTitle")}>
+      <svg viewBox="0 0 300 106" aria-hidden="true">
+        <rect width="300" height="106" rx="12" fill="#d8f1ff" />
+        <path d="M0 39 H300 V99 H0Z" fill="#84cee4" />
+        <rect y={88} width={300} height={18} rx={6} fill="#a28b72" />
+        {[104, 137, 177, 213].map((x, i) => (
+          <g key={x} transform={"translate(" + x + " 0)"}>
+            <path
+              d="M0 88Q-8 44 1 19 M0 66Q13 56 14 29 M-3 52Q-19 35 -14 21"
+              fill="none"
+              stroke="#107357"
+              strokeWidth={4}
+            />
+            <rect
+              x={-3}
+              y={i % 2 ? 5 : 11}
+              width={9}
+              height={18}
+              rx={4}
+              fill="#875334"
+            />
+            <path
+              d="M0 81l-9 18m9-18 11 19M0 81V98"
+              stroke="#73401c"
+              fill="none"
+              strokeWidth={2}
+            />
+          </g>
+        ))}
+        {Array.from({ length: 19 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx={8 + 16 * i}
+            cy={94 + (i % 3) * 3}
+            rx="7"
+            ry="4"
+            fill={i % 2 ? "#bdac92" : "#735d49"}
+          />
+        ))}
+        {Array.from({ length: 12 }, (_, i) => (
+          <circle
+            key={i}
+            r={3.3}
+            fill="#743c1e"
+            cx={
+              10 +
+              i * 5 +
+              [0, 96, 134][step] +
+              (i % 4 === 0 && step === 2 ? 76 : 0)
+            }
+            cy={step === 2 && i % 4 !== 0 ? 85 : 46 + ((i * 7) % 30)}
+          />
+        ))}
+      </svg>
+      <div className="bb-options">
+        {[0, 1, 2].map((i) => (
+          <button
+            key={i}
+            type="button"
+            aria-pressed={i === step}
+            onClick={() => setStep(i)}
+          >
+            {t("stage" + i)}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite">{t("flow" + step)}</p>
+      <small>{t("smallRule")}</small>
+      {upper && (
+        <aside>
+          <strong>{t("fieldData")}</strong>
+          <p>{t("rockdale", { value: (4.9).toLocaleString(i18n.language) })}</p>
+        </aside>
+      )}
+    </Experiment>
   );
 }

@@ -6,9 +6,6 @@
  * only the public entry pages set on their root element — there is no global
  * element reset here and no prototype stylesheet is imported.
  *
- * Imported by the five public entry pages and by nothing else:
- * src/pages/Index.tsx, ForTeachers.tsx, ForFamilies.tsx, Donate.tsx and
- * FeedbackPage.tsx. Each of them sets `.bb-public` on its root element.
  */
 
 /* ---------------------------------------------------------------------------
@@ -41,9 +38,7 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Reduced motion. Nothing on these pages animates by design, but the shared
- * chrome and the reused product components bring their own transitions, so the
- * preference is honoured for the whole subtree rather than per component.
+ * Apply the reduced motion preference across the whole public page.
  * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .bb-public *,
@@ -59,19 +54,9 @@
 /* ---------------------------------------------------------------------------
  * Anchor targets clear the sticky header.
  *
- * `PublicHeader` is `sticky top-0` and 57px tall: a 44px control row
- * (`--bb-control-height`), 6px of padding above and below it, and a 1px bottom
- * border. Without a scroll margin, both the browser's own fragment scroll and
- * the homepage's one-shot `scrollIntoView` land the target's top edge at y=0 —
- * underneath the header, so the heading a visitor followed the link for is the
- * one thing they cannot read.
- *
- * The value is the header plus a small gap, written from the shipped control
- * height so the two cannot drift apart silently: 2.75rem + 1.5rem = 68px,
- * which leaves an 11px gap below a 57px header.
  * ------------------------------------------------------------------------- */
-.bb-public :is(#hero, #for-adults, #plans, #access) {
-  scroll-margin-top: calc(var(--bb-control-height) + 1.5rem);
+.bb-public :is(#hero, #for-adults, #plans, #access, #games) {
+  scroll-margin-top: calc(var(--bb-control-height) + 2rem);
 }
 
 /* ---------------------------------------------------------------------------
@@ -223,7 +208,7 @@
  * area is taller than the viewport and the browser aligns its bottom edge
  * instead, the last control (Reset) must not stop one pixel short. */
 .bb-public .bb-public-demo [role="region"] {
-  scroll-margin-top: calc(var(--bb-control-height) + 1.5rem);
+  scroll-margin-top: calc(var(--bb-control-height) + 2rem);
   scroll-margin-bottom: 1rem;
 }
 
@@ -303,7 +288,7 @@
   line-height: 1.5;
 }
 
-/* Compact grade-band discovery and one playable demo instance. */
+/* Grade availability */
 .bb-grade-card {
   border: 1px solid var(--bb-color-border-strong);
   border-radius: var(--bb-radius-lg);
@@ -325,34 +310,6 @@
   font-weight: 800;
   white-space: nowrap;
 }
-.bb-demo-bands {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  justify-content: center;
-  padding: 0.5rem;
-  border-radius: var(--bb-radius-md);
-  background: var(--bb-color-surface-sunken);
-  margin-bottom: 0.6rem;
-}
-.bb-demo-band {
-  min-height: 44px;
-  border: 2px solid transparent;
-  padding: 0.45rem 0.8rem;
-  border-radius: var(--bb-radius-md);
-  background: white;
-  color: var(--bb-color-text);
-  font-weight: 750;
-}
-.bb-demo-band.is-selected {
-  border-color: var(--bb-blue-deep);
-  background: #e4f4fc;
-}
-.bb-demo-band:focus-visible {
-  outline: 3px solid var(--bb-color-focus);
-  outline-offset: 2px;
-}
-
 .bb-public .bb-donation-progress {
   display: block;
   width: 100%;
@@ -374,4 +331,102 @@
 .bb-public .bb-donation-progress::-moz-progress-bar {
   border-radius: inherit;
   background: var(--bb-blue-deep);
+}
+
+.bb-public-nav {
+  background: white;
+  border-color: #14376716;
+  box-shadow: 0 2px 10px #0c41660a;
+}
+.bb-public-nav > div {
+  max-width: 81rem;
+}
+.bb-public-nav .button-shadow {
+  background: #132e59;
+  box-shadow: 0 3px 0 #061b3c;
+}
+.bb-public-nav .button-shadow:hover {
+  background: #164da6;
+}
+.bb-public-nav button[aria-expanded] {
+  border-color: #cedcea;
+}
+@media (min-width: 640px) {
+  .bb-public-nav > div {
+    padding-block: 0.68rem;
+  }
+  .bb-public-nav a[href="/"],
+  .bb-public-nav a[href="/es/"] {
+    font-size: 1.45rem;
+    letter-spacing: -0.055em;
+    color: #122f60;
+  }
+  .bb-public-nav .bb-brand-mark {
+    width: 44px;
+    height: 44px;
+  }
+  .bb-public-nav .button-shadow {
+    padding-inline: 1.5rem;
+  }
+  .bb-public-nav button[aria-expanded]::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    margin: -3px 2px 0 13px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+  }
+}
+
+/* Reuse the selected scenes on the two adult entry paths. */
+.bb-adult-intro {
+  background: linear-gradient(164deg, #d2f7ff, #f2fbff 75%, white);
+  color: #112c55;
+}
+.bb-adult-intro[data-world="grove"] {
+  background: linear-gradient(164deg, #e3fbdd, #f8fff4 75%, white);
+}
+.bb-adult-intro h1 {
+  font-size: clamp(2.1rem, 4vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.bb-adult-intro > div > p:first-child {
+  color: #144778;
+  font-size: 0.8rem;
+}
+.bb-adult-intro article {
+  border-radius: 22px;
+  background: white;
+  border: 2px solid #c9e7d6;
+  box-shadow: 0 5px 0 #cdebd8;
+}
+@media (min-width: 960px) {
+  .bb-adult-intro > div {
+    position: relative;
+    isolation: isolate;
+  }
+  .bb-adult-intro > div::before {
+    position: absolute;
+    content: "";
+    right: 1%;
+    top: 5%;
+    z-index: -1;
+    width: 37%;
+    aspect-ratio: 1;
+    background: url("/mascots/cove-sky.webp") 16.5% 89% / 510% auto no-repeat;
+    mask-image: radial-gradient(closest-side, black 62%, transparent 100%);
+  }
+  .bb-adult-intro[data-world="grove"] > div::before {
+    background-image: url("/mascots/grove-sky.webp");
+    background-position: 12.5% 98%;
+    background-size: 365% auto;
+    top: 0;
+    width: 26%;
+    right: 4%;
+  }
+  .bb-adult-intro > div > :is(h1, p:not([role]), .flex) {
+    max-width: 63%;
+  }
 }

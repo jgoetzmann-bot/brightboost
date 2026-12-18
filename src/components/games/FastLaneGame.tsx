@@ -12,6 +12,7 @@ import GameShell, {
   type MissionBriefing,
 } from "./shared/GameShell";
 import "./shared/game-effects.css";
+import "./shared/experiment.css";
 import { pickLocale } from "@/utils/localizedContent";
 
 // ── Types ─────────────────────────────────────────────────────────────────
@@ -537,6 +538,7 @@ function FastLaneCore({
           forecast={advanced}
         />
         <FeedbackBar feedback={feedback} feedbackType={feedbackType} />
+        {chosenLane !== null && <LaneReview state={laneState} />}
         {chosenLane !== null && (
           <div className="text-center">
             <button
@@ -629,6 +631,7 @@ function FastLaneCore({
         forecast={advanced}
       />
       <FeedbackBar feedback={feedback} feedbackType={feedbackType} />
+      {chosenLane !== null && <LaneReview state={laneState} />}
       {chosenLane !== null && (
         <div className="text-center">
           <button
@@ -705,5 +708,44 @@ export default function FastLaneGame({
         <FastLaneCore key={band} band={band} onFinish={onFinish} />
       )}
     </GameShell>
+  );
+}
+
+function LaneReview({ state }: { state: LaneState }) {
+  const { t } = useTranslation();
+  const best = bestLanes(state);
+  const rows = forecastRows(state);
+  const split = rows.findIndex(
+    (row, i) =>
+      i > 0 &&
+      row.some(
+        (v, lane) =>
+          rows.slice(0, i).every((prev) => prev[lane] === "safe") &&
+          v !== "safe",
+      ) &&
+      row.some((v, lane) => v === "safe" && best.includes(lane)),
+  );
+  return (
+    <div className="rounded-xl bg-teal-50 p-3 text-center text-teal-950">
+      <strong>
+        {t("vault.lanes", {
+          names: best.map((i) => LANE_LABELS[i]).join(" · "),
+        })}
+      </strong>
+      {split >= 0 && (
+        <>
+          <p>{t("vault.split", { n: split + 1 })}</p>
+          <div className="bb-options">
+            {rows[split].map((signal, i) => (
+              <span key={i}>
+                {LANE_LABELS[i]} · {forecastSignalLabel(signal, t)}{" "}
+                {best.includes(i) ? "✓" : ""}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      <p>{t("vault.laneRule")}</p>
+    </div>
   );
 }

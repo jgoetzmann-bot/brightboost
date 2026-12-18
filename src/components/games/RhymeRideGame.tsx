@@ -1,3 +1,5 @@
+import { Experiment } from "./shared/Experiment";
+import InstructionReadAloud from "../activities/InstructionReadAloud";
 import {
   ANSWER_MS,
   RETRY_MS,
@@ -566,7 +568,7 @@ function RhymeRideCore({
   speedMultiplier: number;
   promptLabel: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const practice = usePracticeRound();
   // ── State ──
@@ -1220,6 +1222,25 @@ function RhymeRideCore({
         }
       />
 
+      {isPractice ? (
+        <Experiment key={cards[0]?.id} title={t("vault.hear")}>
+          {cards.map((card) => (
+            <div key={card.id} className="bb-options">
+              <strong>
+                {prompt} · {card.word}
+              </strong>
+              <InstructionReadAloud
+                text={prompt + ". " + card.word + "."}
+                language={i18n.language.startsWith("es") ? "es" : "en"}
+              />
+            </div>
+          ))}
+        </Experiment>
+      ) : (
+        <p className="text-center font-semibold">
+          {t("vault.letters")} <strong>{currentFamily.pattern}</strong>
+        </p>
+      )}
       {/* Lane field */}
       {isPractice ? (
         <>

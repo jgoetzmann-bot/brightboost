@@ -1,0 +1,118 @@
+.bb-lab {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0.65rem auto;
+  border: 1px solid #9bc7d9;
+  border-radius: 1rem;
+  background: #f3fbff;
+  color: #123550;
+  font-size: 1rem;
+  text-align: left;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.bb-lab summary {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.62rem 0.85rem;
+  min-height: 46px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #12476a;
+  list-style: none;
+}
+.bb-lab summary::-webkit-details-marker {
+  display: none;
+}
+.bb-lab summary svg {
+  flex: none;
+}
+.bb-lab summary svg:last-child {
+  margin-left: auto;
+}
+.bb-lab[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.bb-lab-body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.2rem 0.9rem 0.9rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bb-lab .bb-lab-body p {
+  margin: 0;
+  color: #123550;
+  font-size: inherit;
+  line-height: inherit;
+}
+.bb-lab .bb-lab-body button,
+button.bb-action {
+  display: inline-flex;
+  gap: 0.4rem;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 0.8rem;
+  font-size: 0.97rem;
+  font-weight: 750;
+  color: #143e5c;
+  background: white;
+  border: 2px solid #8dc5dd;
+  padding: 0.38rem 0.7rem;
+  box-shadow: none;
+}
+.bb-lab .bb-lab-body button[aria-pressed="true"],
+.bb-lab .bb-lab-body button:enabled:hover,
+button.bb-action:enabled:hover {
+  background: #105881;
+  color: white;
+}
+.bb-lab .bb-lab-body button:disabled {
+  opacity: 0.65;
+}
+.bb-lab :focus-visible,
+button.bb-action:focus-visible {
+  outline: 3px solid #db610e;
+  outline-offset: 2px;
+}
+.bb-lab input[type="range"] {
+  width: 100%;
+  height: 44px;
+  accent-color: #056a99;
+  cursor: pointer;
+}
+.bb-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(3.2rem, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0.25rem 0;
+  font-weight: 650;
+}
+.bb-meter > span:nth-child(2) {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #cbdced;
+}
+.bb-meter i {
+  display: block;
+  height: 100%;
+  background: #0f7296;
+  border-radius: inherit;
+}
+.bb-meter:nth-of-type(even) i {
+  background: #6944bf;
+}
+.bb-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+}

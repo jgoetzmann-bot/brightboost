@@ -14,12 +14,14 @@ function Cog({
   x = 0,
   y = 0,
   turns = 0,
+  angle = 0,
   idler = false,
 }: {
   n: Wheel;
   x?: number;
   y?: number;
   turns?: number;
+  angle?: number;
   idler?: boolean;
 }) {
   const r = radius(n);
@@ -32,7 +34,7 @@ function Cog({
   ).join(" ");
   return (
     <g transform={"translate(" + x + " " + y + ")"}>
-      <g transform={"rotate(" + (idler ? 180 / n : 0) + ")"}>
+      <g transform={"rotate(" + (angle + (idler ? 180 / n : 0)) + ")"}>
         <g>
           {turns !== 0 && (
             <animateTransform
@@ -100,12 +102,14 @@ export function Machine({
   wheel,
   reduced,
   run = false,
+  quarters = 0,
   children,
 }: {
   layout: Layout;
   wheel: Wheel | null;
   reduced: boolean;
   run?: boolean;
+  quarters?: number;
   children?: React.ReactNode;
 }) {
   const gears = train(layout, wheel ?? 12);
@@ -210,6 +214,7 @@ export function Machine({
                 x={xs[i]}
                 y={92}
                 idler={i === 1}
+                angle={90 * quarters * turns[i]}
                 turns={run && !reduced ? turns[i] : 0}
               />
               {run && (

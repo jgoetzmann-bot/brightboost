@@ -78,7 +78,7 @@ describe("Parents (public /parents route)", () => {
     renderPage();
     expect(
       screen.getByRole("link", { name: /try a game — no signup/i }),
-    ).toHaveAttribute("href", "/try");
+    ).toHaveAttribute("href", "/games/qubit-cove");
     expect(
       screen.getByRole("link", { name: /join with a class code/i }),
     ).toHaveAttribute("href", "/student-login");

@@ -54,3 +54,10 @@ describe("Lantern Grove", () => {
     expect(parse("x".repeat(4097))).toBeNull();
   });
 });
+
+it("holds out a new coat for the last friend, with an answer from the crown only", () => {
+  const guide = [0, 1, 7, 8];
+  const last = animals[9];
+  expect(classify(guide, last, "crown").lamp).toBe(last.lamp);
+  expect(classify(guide, last, "coat")).toEqual({ matches: [], lamp: null });
+});

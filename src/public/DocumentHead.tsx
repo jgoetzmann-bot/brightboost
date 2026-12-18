@@ -79,6 +79,7 @@ export default function DocumentHead() {
         "pages/FeedbackPage",
         "pages/GreatWorkDemo",
         "pages/TryDemo",
+        "pages/FeaturedGame",
         "pages/BiomeBuddy",
         "pages/BiomeBuddyReview",
         "pages/BiomeBuddyShare",

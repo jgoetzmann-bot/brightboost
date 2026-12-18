@@ -1,3 +1,5 @@
+import { Experiment } from "./shared/Experiment";
+import { motion as PlantMotion } from "framer-motion";
 import {
   usePracticeRound,
   ANSWER_MS,
@@ -148,6 +150,7 @@ function BouncePlayfield({
   const { t } = useTranslation();
   const band = getGradeBand(config);
   const practice = usePracticeRound();
+  const [discovered, setDiscovered] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const ROUNDS = BOUNCE_BUDS_ROUNDS[band];
 
@@ -290,6 +293,7 @@ function BouncePlayfield({
   function resolveRound(correct: boolean, message: string) {
     if (outcomeLock.current || finishedRef.current) return;
     outcomeLock.current = true;
+    if (correct && ROUNDS[roundIndex].showWaterPath) setDiscovered(true);
     cancelAnimationFrame(rafId.current);
     clearAllTimers();
 
@@ -554,7 +558,7 @@ function BouncePlayfield({
     const onDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof Element &&
-        e.target.closest("button, input, select, textarea, a")
+        e.target.closest("button, input, select, textarea, a, summary")
       )
         return;
       // Movement keys — aim only, never launch
@@ -882,6 +886,11 @@ function BouncePlayfield({
         </div>
       </div>
 
+      {discovered && phase !== "active" && (
+        <Experiment title={t("vault.plant")}>
+          <PlantLab reduced={reducedEffects} upper={band === "g3_5"} />
+        </Experiment>
+      )}
       {/* ── Controls hint ── */}
       {phase !== "complete" && (
         <p className="text-center text-xs text-slate-400">
@@ -961,5 +970,74 @@ export default function BounceBudsGame({
         />
       )}
     </GameShell>
+  );
+}
+
+function PlantLab({ reduced, upper }: { reduced: boolean; upper: boolean }) {
+  const { t } = useTranslation();
+  const [[from, at], setRoute] = useState([0, 0]);
+  const path = [
+    [101, 118],
+    [150, 103],
+    [150, 85],
+    [150, 56],
+    [209, 24],
+  ];
+  const stops = [0, 2, 4];
+  const trip = path.slice(
+    stops[Math.min(from, at)],
+    stops[Math.max(from, at)] + 1,
+  );
+  if (from > at) trip.reverse();
+  const axis = (index: number) =>
+    reduced || trip.length === 1
+      ? path[stops[at]][index]
+      : trip.map((p) => p[index]);
+  const steps = ["root", "stem", "leaf"];
+  return (
+    <>
+      <svg viewBox="0 0 300 140" aria-hidden="true">
+        <rect width="300" height="140" rx="14" fill="#d5f7f5" />
+        <path d="M0 103 Q100 95 180 102T300 99V140H0Z" fill="#b67949" />
+        <path
+          d="M150 103 Q99 110 94 131 M150 100L151 130 M150 103 Q194 110 211 126"
+          fill="none"
+          stroke="#ffdc97"
+          strokeWidth="6"
+        />
+        <path d="M150 105 V35" stroke="#127758" strokeWidth="12" />
+        <path
+          d="M150 77Q94 79 77 29Q144 27 150 77 M150 56Q154 6 231 13Q212 68 150 56"
+          fill="#209958"
+        />
+        <path
+          d={"M" + path.map((p) => p.join(" ")).join("L")}
+          stroke="#d0fbff"
+          strokeWidth="3"
+          strokeDasharray="5 3"
+          fill="none"
+        />
+        <PlantMotion.circle
+          initial={false}
+          animate={{ cx: axis(0), cy: axis(1) }}
+          transition={{ duration: reduced ? 0 : 0.4 }}
+          r={9}
+          stroke="white"
+          strokeWidth={3}
+          fill="#005ed3"
+        />
+      </svg>
+      {steps.map((key, i) => (
+        <button
+          type="button"
+          key={key}
+          onClick={() => setRoute([at, i])}
+          aria-pressed={at === i}
+        >
+          {i + 1} · {t("vault." + key)}
+        </button>
+      ))}
+      {upper && <p>{t("vault.xylem")}</p>}
+    </>
   );
 }

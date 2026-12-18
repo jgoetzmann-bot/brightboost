@@ -166,7 +166,11 @@ export function Trail({
           <MapPin size={18} />
           {t("stages." + zone)}
         </div>
-        <div className="lg-progress" aria-label={t("chapter", { i: zone + 1 })}>
+        <div
+          className="lg-progress"
+          role="img"
+          aria-label={t("chapter", { i: zone + 1 })}
+        >
           {[0, 1, 2].map((i) => (
             <span key={i} className={i > zone ? "unlit" : ""}>
               <Pixel id="lantern" />

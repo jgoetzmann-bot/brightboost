@@ -1,3 +1,4 @@
+import { Meter } from "../shared/Experiment";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -107,7 +108,7 @@ function BeaconLab({
   const enough = samples.length >= target;
   const last = samples.at(-1);
   const name = t(`qubitCove.names.${id}`);
-  const setup = t(`qubitCove.setup.${id}`);
+  const setup = t(`qubitCove.setup.${id}`, { target });
   const insight = t(`qubitCove.insight.${id}`);
   const status = prepared
     ? t("qubitCove.ready")
@@ -126,7 +127,7 @@ function BeaconLab({
   const speech = lit
     ? `${t("qubitCove.beaconLit", { name })} ${insight}`
     : awaitingForecast
-      ? t("upperGames.cove.forecast")
+      ? [setup, t("upperGames.cove.forecast")].join(" ")
       : awaitingCount
         ? t("upperGames.cove.count", { total: target })
         : enough
@@ -193,6 +194,19 @@ function BeaconLab({
             total: target,
           })}
         </p>
+      )}
+      {id === "mix" && enough && !awaitingCount && (
+        <div className="qc-compare">
+          <Meter label={t("qubitCove.odds")} value={1} total={2} suffix="50%" />
+          <Meter
+            label={t("qubitCove.onesSeen")}
+            value={ones}
+            total={samples.length}
+          />
+          {(ones === 0 || ones === samples.length) && (
+            <p>{t("qubitCove.streakNote")}</p>
+          )}
+        </div>
       )}
       <p className="qc-lab-status" role="status">
         {lit ? t("qubitCove.beaconLit", { name }) : status}

@@ -121,8 +121,8 @@ describe("the public Bright Boost games", () => {
     cy.visit("/");
     cy.get(COVE_CANVAS).should("be.visible");
     cy.contains("a", "Open in full screen").click();
-    cy.location("pathname").should("eq", "/try");
-    cy.location("search").should("eq", "?game=qubit_cove");
+    cy.location("pathname").should("eq", "/games/qubit-cove");
+    cy.location("search").should("eq", "");
     cy.get(COVE_CANVAS).should("have.length", 1).and("be.visible");
     cy.contains("button", "Island map").click();
     cy.contains('[role="dialog"] button', "Zero Garden").should("be.visible");
@@ -135,9 +135,11 @@ describe("the public Bright Boost games", () => {
     cy.contains("button:enabled", "Grades 3–5").click();
     cy.contains("a", "Open in full screen").click();
     cy.location("search").should("eq", "?band=g3_5");
-    cy.contains("button", "Start Mission").click();
-    cy.contains("h3", "Level 1: Sequence Challenge").should("be.visible");
-    cy.get(GAME_AREA).should("have.length", 1);
+    cy.location("pathname").should("eq", "/games/qubit-cove");
+    cy.contains("button", "Island map").click();
+    cy.contains('[role="dialog"] button', "Zero Garden").click();
+    cy.contains("button", "Use beacon").click();
+    cy.contains("Before measuring").should("be.visible");
     cy.then(() => expect(apiCalls).to.have.length(0));
   });
 
@@ -153,7 +155,10 @@ describe("the public Bright Boost games", () => {
     });
     cy.get(COVE_CANVAS).should("be.visible");
     cy.contains("button:enabled", "Grades 3–5").click();
-    cy.contains("button", "Start Mission").should("be.visible");
+    cy.contains("button", "Lantern Grove").click();
+    cy.get(COVE_CANVAS).should("not.exist");
+    cy.contains("button", "Meet Momo").should("be.visible").click();
+    cy.contains("button", "Sun").should("be.visible");
     cy.contains("Best").should("not.exist");
 
     cy.then(() => {

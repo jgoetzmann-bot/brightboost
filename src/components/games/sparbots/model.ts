@@ -206,20 +206,42 @@ export function evaluateClues(
   floor: Floor,
   round: number,
 ) {
-  const scores = { pose: 0, light: 0, total: 9 };
-  for (let i = 0; i < scores.total; i++) {
-    const test = tell(floor, round, i);
-    for (const clue of CLUES) {
-      const predicted = decide(
+  const tests = testSignals(cards, floor, round);
+  return {
+    pose: tests.filter((row) => row.pose.correct).length,
+    light: tests.filter((row) => row.light.correct).length,
+    total: tests.length,
+  };
+}
+export function testSignals(
+  cards: readonly Card[],
+  floor: Floor,
+  round: number,
+) {
+  return Array.from({ length: 9 }, (_, i) => {
+    const signal = tell(floor, round, i);
+    function vote(clue: Clue) {
+      const decision = decide(
         cards,
         clue,
-        test,
+        signal,
         FLOORS[floor].seed + i + round,
-      ).move;
-      if (outcome(predicted, test.move) === "bot") scores[clue]++;
+      );
+      return {
+        ...decision,
+        correct: outcome(decision.move, signal.move) === "bot",
+      };
     }
-  }
-  return scores;
+    return {
+      signal,
+      seen: cards.some(
+        (c) => c.pose === signal.pose && c.light === signal.light,
+      ),
+      expected: counter(signal.move),
+      pose: vote("pose"),
+      light: vote("light"),
+    };
+  });
 }
 export type Beat = {
   signal: Signals & { move: Move };

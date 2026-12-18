@@ -24,7 +24,6 @@ import {
   PUBLIC_ACTION_PRIMARY,
   PUBLIC_ACTION_QUIET,
   PUBLIC_ACTION_SECONDARY,
-  PUBLIC_SKY_BAND,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { track } from "@/lib/analytics";
@@ -58,7 +57,7 @@ const ForTeachers = () => {
       />
 
       <main className="flex-1">
-        <section style={PUBLIC_SKY_BAND}>
+        <section className="bb-adult-intro" data-world="cove">
           <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6 md:py-12">
             {/* Context, not an announcement: one quiet line, and only when the
                 visitor actually arrived from the other property. */}
@@ -86,7 +85,7 @@ const ForTeachers = () => {
               >
                 {t("forTeachers.newAccount")}
               </Link>
-              <Link to="/try" className={PUBLIC_ACTION_SECONDARY}>
+              <Link to="/games/qubit-cove" className={PUBLIC_ACTION_SECONDARY}>
                 {t("forTeachers.tryCta")}
               </Link>
             </div>

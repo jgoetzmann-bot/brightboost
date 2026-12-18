@@ -1,4 +1,13 @@
 {
+  "bedTitle": "Follow the muddy water",
+  "stage0": "Inlet",
+  "stage1": "Reeds",
+  "stage2": "Gravel",
+  "flow0": "Water carries tiny bits of soil. A screen can catch bigger pieces.",
+  "flow1": "Stems can slow the water. Watch the brown dots.",
+  "flow2": "Some bits sink onto the gravel. Others float past. We tested the whole bed together.",
+  "fieldData": "River observation · USGS 05538010",
+  "rockdale": "Des Plaines River at Rockdale, Illinois · 2026-10-29, 23:45 CST · {{value}} FNU, provisional. This sensor measures cloudiness in different units from our 0–6 game scale. It did not test our filters.",
   "title": "Reedlight Expedition",
   "low": "K–2",
   "upper": "Grades 3–5",

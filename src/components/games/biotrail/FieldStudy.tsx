@@ -1,7 +1,20 @@
+import { lazy, Suspense } from "react";
+import { Experiment } from "../shared/Experiment";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { measureJump, type Tool, type IslandId } from "./model";
 
+const JumpPlot = lazy(() => import("./JumpPlot"));
+export function JumpLab() {
+  const { t } = useTranslation();
+  return (
+    <Experiment title={t("vault.jumps")}>
+      <Suspense fallback={null}>
+        <JumpPlot />
+      </Suspense>
+    </Experiment>
+  );
+}
 export default function FieldStudy({
   island,
   onDone,
@@ -51,6 +64,7 @@ export default function FieldStudy({
           );
         })}
       </ul>
+      {tests.spring && tests.glide && <JumpLab />}
       {tests.spring && tests.glide && (
         <fieldset>
           <legend>{t(`upperGames.trail.${metric}`)}</legend>

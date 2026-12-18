@@ -1,3 +1,4 @@
+import { PIECE_TYPES, GRID_MAX, walkTrack } from "./trackMakerModel";
 import { z } from "zod";
 import type { TrackPiece } from "./trackMakerModel";
 export type LengthGuess = "shorter" | "same" | "longer";
@@ -43,4 +44,61 @@ export function lengthChange(a: TrackTrial, b: TrackTrial): LengthGuess {
     : b.tiles > a.tiles
       ? "longer"
       : "shorter";
+}
+
+const coordinate = z
+  .number()
+  .int()
+  .min(0)
+  .max(GRID_MAX - 1);
+const pathSchema = z
+  .array(
+    z.tuple([
+      coordinate,
+      coordinate,
+      z.enum(PIECE_TYPES),
+      z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+    ]),
+  )
+  .min(2)
+  .max(GRID_MAX ** 2);
+export function replayPath(trial: TrackTrial) {
+  try {
+    const path = pathSchema
+      .parse(JSON.parse(trial.route))
+      .map(([x, y, type, rot]) => ({ x, y, type, rot }));
+    const walk = walkTrack({
+      grid: { w: GRID_MAX, h: GRID_MAX },
+      pieces: path,
+    });
+    if (
+      walk.ok &&
+      walk.path.length === trial.tiles &&
+      walk.path.length === path.length &&
+      walk.path.every((p, i) => p === path[i])
+    )
+      return path;
+  } catch {
+    /* Older or incomplete notebooks still show their saved counts. */
+  }
+  return null;
+}
+export function changedBend(before: TrackPiece[], after: TrackPiece[]) {
+  const bends = (path: TrackPiece[]) =>
+    path.filter((p) => p.type === "sharpCurve" || p.type === "gentleCurve");
+  const a = bends(before),
+    b = bends(after);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i],
+      y = b[i];
+    if (
+      !x ||
+      !y ||
+      x.type !== y.type ||
+      x.x !== y.x ||
+      x.y !== y.y ||
+      x.rot !== y.rot
+    )
+      return y ?? x;
+  }
 }

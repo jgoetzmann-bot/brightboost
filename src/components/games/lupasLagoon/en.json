@@ -1,4 +1,12 @@
 {
+  "peekCompare": "Does Peek change the chances?",
+  "myStones": "My winning path",
+  "peekDemo": "Swirl · Peek · Swirl",
+  "chanceOne": "Chance of ending on 1",
+  "peekOn": "With Peek",
+  "peekOff": "Without Peek",
+  "peekSame": "Here the chances stay the same, even with Peek.",
+  "circuit": "Circuit key · Flip = X, Swirl = H, Peek = measurement in the 0/1 basis. The bars include every possible Peek result.",
   "lane": "Quantum · Adventure 2",
   "title": "Lupa’s Lagoon",
   "preview": "Preview · no classroom credit",
@@ -113,7 +121,7 @@
   "whys": {
     "sawBoth": "My count shows both 0 and 1.",
     "stones": "These stones leave one ending.",
-    "open": "A Swirl or a Peek leaves both open."
+    "open": "A Swirl can leave both results possible."
   },
   "peekAsk": "A swirled qubit! Can I peek here?",
   "peekYes": "Yes, peek",
@@ -147,7 +155,7 @@
     "falls": "Two Flips undo each other.",
     "sands": "One Swirl leaves 0 or 1 open. The same one can come again.",
     "pool": "Two Swirls undo each other. Calm again!",
-    "point": "Looking is a step. A peek on the way changed the ending.",
+    "point": "Here Peek changes the chances. Both 0 and 1 are now possible.",
     "bridge": "Same stones, new order, new ending.",
     "light": "You lit the Far Light with your own paths."
   },

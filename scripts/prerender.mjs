@@ -80,7 +80,7 @@ try {
       },
     },
   });
-  const { documentHtml, documents, notFound } = await import(
+  const { documentHtml, documents, notFound, gameFiles } = await import(
     pathToFileURL(path.join(temp, "render.mjs"))
   );
   await writeFile(path.join(dist, "app-shell.html"), template);
@@ -124,6 +124,9 @@ try {
       "",
     ].join("\n"),
   );
+  for (const [name, content] of Object.entries(gameFiles())) {
+    await writeFile(path.join(dist, name), content);
+  }
   const { head, body } = await notFound(htmlDocument);
   await writeFile(
     path.join(dist, "404.html"),

@@ -27,7 +27,7 @@ import {
   type Tool,
 } from "./model";
 import { Field } from "./Field";
-import FieldStudy from "./FieldStudy";
+import FieldStudy, { JumpLab } from "./FieldStudy";
 import "./biotrail.css";
 type Props = {
   config?: { gradeBand?: string };
@@ -391,6 +391,7 @@ export default function BioTrailGame({
           <h2>{t("biotrail.resultTitle")}</h2>
           <p>{t(`biotrail.tools.${build.tool}.nature`)}</p>
           <p>{t("biotrail.resultQuestion")}</p>
+          {!older && <JumpLab />}
           <div className="flex justify-center gap-3 flex-wrap">
             <Button variant="outline" onClick={() => setScreen("workshop")}>
               {t("biotrail.tryOther")}

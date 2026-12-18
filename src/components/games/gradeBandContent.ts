@@ -337,6 +337,7 @@ export const BOOST_PATH_LEVELS: Record<GradeBand, PathLevel[]> = {
 // ── Bounce & Buds content ───────────────────────────────────────────────
 
 export interface BounceRoundContent {
+  showWaterPath?: boolean;
   /** Correct image followed by distractor images in authored order. */
   pictures?: string[];
   clueText: Record<string, string>;
@@ -353,6 +354,7 @@ export const BOUNCE_BUDS_ROUNDS: Record<GradeBand, BounceRoundContent[]> = {
         en: "Which one helps a plant grow?",
         es: "¿Qué ayuda a crecer a una planta?",
       },
+      showWaterPath: true,
       correctLabel: { en: "Water", es: "Agua" },
       distractors: { en: ["Rock", "Metal"], es: ["Roca", "Metal"] },
       theme: { en: "plant-needs" },
@@ -363,6 +365,7 @@ export const BOUNCE_BUDS_ROUNDS: Record<GradeBand, BounceRoundContent[]> = {
         en: "Which part drinks water from the soil?",
         es: "¿Qué parte toma agua del suelo?",
       },
+      showWaterPath: true,
       correctLabel: { en: "Root", es: "Raíz" },
       distractors: { en: ["Cloud", "Button"], es: ["Nube", "Botón"] },
       theme: { en: "plant-parts" },
@@ -383,6 +386,7 @@ export const BOUNCE_BUDS_ROUNDS: Record<GradeBand, BounceRoundContent[]> = {
         en: "This part helps make food for the plant.",
         es: "¿Qué parte ayuda a producir alimento?",
       },
+      showWaterPath: true,
       correctLabel: { en: "Leaf", es: "Hoja" },
       distractors: { en: ["Sand", "Coin"], es: ["Arena", "Moneda"] },
       theme: { en: "plant-parts" },
@@ -455,6 +459,7 @@ export const BOUNCE_BUDS_ROUNDS: Record<GradeBand, BounceRoundContent[]> = {
         es: "¿Qué parte de la planta lleva agua desde las raíces hasta las hojas?",
         en: "Which part of a plant carries water from roots to leaves?",
       },
+      showWaterPath: true,
       correctLabel: { es: "Xilema", en: "Xylem" },
       distractors: {
         es: ["Pétalo", "Semilla", "Corteza"],
